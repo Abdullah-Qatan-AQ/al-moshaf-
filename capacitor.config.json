@@ -1,0 +1,8 @@
+{
+  "appId": "com.qatan.quranoffline",
+  "appName": "المصحف",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

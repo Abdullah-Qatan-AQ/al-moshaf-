@@ -7,3 +7,8 @@
 *.p12
 *.apk
 *.aab
+quran_final.keystore
+android/app/quran_final.keystore
+node_modules/
+www/
+android/

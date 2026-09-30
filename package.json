@@ -1,0 +1,11 @@
+{
+  "name": "my-quran-app",
+  "version": "2.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^5.0.0",
+    "@capacitor/cli": "^5.0.0",
+    "@capacitor/core": "^5.0.0",
+    "@capacitor/preferences": "^5.0.0"
+  }
+}

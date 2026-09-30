@@ -31,7 +31,7 @@ jobs:
         env:
           KEYSTORE: ${{ runner.temp }}/release.keystore
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_ALIAS: quran_alias
         run: ./gradlew bundleRelease -PversionCode=${{ github.run_number }} --no-daemon
       - name: Upload signed AAB as workflow artifact
         uses: actions/upload-artifact@v4

@@ -19,7 +19,3 @@ jobs:
           packages: 'platforms;android-35 build-tools;35.0.0'
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: al-moshaf-debug
-          path: app/build/outputs/apk/debug/app-debug.apk

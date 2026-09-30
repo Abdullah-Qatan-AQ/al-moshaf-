@@ -20,12 +20,19 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platforms;android-35 build-tools;35.0.0'
-      - name: Build signed Android App Bundle
+      - name: Build signed Android App Bundle and APK
         env:
           KEYSTORE: ${{ github.workspace }}/quran_final.keystore
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: quran_alias
-        run: ./gradlew bundleRelease -PversionCode=${{ github.run_number }} --no-daemon
+        run: ./gradlew bundleRelease assembleRelease -PversionCode=${{ github.run_number }} --no-daemon
+      - name: Upload signed APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: al-moshaf-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
       - name: Upload release to Google Play internal track
         uses: r0adkll/upload-google-play@v1
         with:

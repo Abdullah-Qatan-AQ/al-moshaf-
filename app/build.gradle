@@ -2,6 +2,6 @@ plugins { id 'com.android.application' }
 
 android { namespace 'com.qatan.quranoffline'; compileSdk 35
     defaultConfig { applicationId 'com.qatan.quranoffline'; minSdk 23; targetSdk 35; versionCode (project.findProperty('versionCode') ?: '1').toInteger(); versionName '2.0.0'; testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner' }
-    signingConfigs { release { def ks = System.getenv('KEYSTORE'); if (ks != null && file(ks).exists()) { storeFile file(ks); storePassword System.getenv('STORE_PASSWORD'); keyAlias System.getenv('KEY_ALIAS'); keyPassword System.getenv('STORE_PASSWORD') } } }
+    signingConfigs { release { def ks = System.getenv('KEYSTORE'); def pw = System.getenv('STORE_PASSWORD'); def alias = System.getenv('KEY_ALIAS'); if (ks != null && pw != null && alias != null && file(ks).exists()) { storeFile file(ks); storePassword pw; keyAlias alias; keyPassword pw } } }
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'; signingConfig signingConfigs.release } }
 }

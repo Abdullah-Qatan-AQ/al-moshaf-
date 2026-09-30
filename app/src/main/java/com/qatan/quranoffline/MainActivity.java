@@ -1,4 +1,4 @@
-package com.qatan.almoshaf;
+package com.qatan.quranoffline;
 
 import android.app.*;
 import android.os.Bundle;

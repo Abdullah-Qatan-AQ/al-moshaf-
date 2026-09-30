@@ -9,7 +9,7 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,6 +33,13 @@ jobs:
           name: al-moshaf-release-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+      - name: Publish APK as GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: Al-Moshaf Android APK v2.0.${{ github.run_number }}
+          generate_release_notes: true
+          files: app/build/outputs/apk/release/app-release.apk
       - name: Upload release to Google Play internal track
         uses: r0adkll/upload-google-play@v1
         with:

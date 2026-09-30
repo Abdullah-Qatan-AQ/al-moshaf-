@@ -4,6 +4,7 @@ def releaseKeyStore = System.getenv('KEYSTORE')
 def releaseStorePassword = System.getenv('STORE_PASSWORD')
 def releaseKeyAlias = System.getenv('KEY_ALIAS')
 def hasReleaseSigning = releaseKeyStore != null && releaseStorePassword != null && releaseKeyAlias != null && file(releaseKeyStore).exists()
+def appVersionCode = project.hasProperty('versionCode') ? project.property('versionCode').toString().toInteger() : 1
 
 android {
     namespace 'com.qatan.quranoffline'
@@ -12,7 +13,7 @@ android {
         applicationId 'com.qatan.quranoffline'
         minSdk 23
         targetSdk 35
-        versionCode (project.findProperty('versionCode') ?: '1').toInteger()
+        versionCode appVersionCode
         versionName '2.0.0'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }

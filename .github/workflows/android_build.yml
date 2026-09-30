@@ -1,121 +1,33 @@
-name: Build قرآن بدون نت APK
+name: Android Native Build
 on:
   push:
-    branches: [ main ]
-
+    branches: [main]
+  pull_request:
+    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Source Code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with: { packages: 'platforms;android-35 build-tools;35.0.0' }
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Prepare signing key
+        if: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env: { KEY_B64: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' }
+        run: echo "$KEY_B64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+      - name: Build signed release APK
+        if: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE: ${{ runner.temp }}/release.keystore
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
         with:
-          node-version: 20
-
-      - name: Install Essential Tools
-        run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          
-      - name: Build Web and Android
-        run: |
-          mkdir -p www
-          cp index.html www/
-          
-          # 🚀 خطوة أساسية: تحويل روابط السيرفر داخل الكود إلى https لمنع حظر أندرويد الصارم
-          sed -i 's|http://api.alquran.cloud|https://api.alquran.cloud|g' www/index.html
-
-          # تهيئة كاباسيتور باستخدام اسم الحزمة الصحيح تماماً وتفعيل الـ cleartext
-          npx cap init "قرآن بدون نت" "com.qatan.quranoffline" --web-dir www
-          
-          # إعداد التكوين لكاباسيتور للسماح بالاتصالات الخارجية والاختلاط الآمن
-          cat << 'EOF' > capacitor.config.json
-          {
-            "appId": "com.qatan.quranoffline",
-            "appName": "قرآن بدون نت",
-            "webDir": "www",
-            "server": {
-              "cleartext": true,
-              "allowNavigation": [
-                "api.alquran.cloud",
-                "*.alquran.cloud"
-              ]
-            }
-          }
-          EOF
-
-          npx cap add android
-          
-          # مسح أيقونات الأندرويد الافتراضية تماماً
-          rm -rf android/app/src/main/res/mipmap-*
-          
-          # إنشاء المجلدات من جديد ووضع صورتك فيها بالقوة
-          mkdir -p android/app/src/main/res/mipmap-hdpi
-          cp icon.png android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          cp icon.png android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
-          
-          # تكرار العملية لضمان ظهورها في كل الهواتف
-          mkdir -p android/app/src/main/res/mipmap-mdpi && cp icon.png android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          mkdir -p android/app/src/main/res/mipmap-xhdpi && cp icon.png android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          mkdir -p android/app/src/main/res/mipmap-xxhdpi && cp icon.png android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          mkdir -p android/app/src/main/res/mipmap-xxxhdpi && cp icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-
-      - name: 📥 حقن صلاحيات الإنترنت والـ Cleartext داخل الـ AndroidManifest لمنع حظر الـ APIs
-        run: |
-          cat << 'EOF' > android/app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-              <uses-permission android:name="android.permission.INTERNET" />
-              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-              <application
-                  android:allowBackup="true"
-                  android:icon="@mipmap/ic_launcher"
-                  android:label="@string/app_name"
-                  android:roundIcon="@mipmap/ic_launcher_round"
-                  android:supportsRtl="true"
-                  android:usesCleartextTraffic="true"
-                  android:theme="@style/AppTheme">
-
-                  <activity
-                      android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
-                      android:name="com.qatan.quraniffline.MainActivity"
-                      android:label="@string/title_activity_main"
-                      android:exported="true"
-                      android:launchMode="singleTop">
-
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-
-                  </activity>
-
-                  <provider
-                      android:name="androidx.core.content.FileProvider"
-                      android:authorities="${applicationId}.fileprovider"
-                      android:exported="false"
-                      android:grantUriPermissions="true">
-                      <meta-data
-                          android:name="android.support.FILE_PROVIDER_PATHS"
-                          android:resource="@xml/file_paths" />
-                  </provider>
-
-              </application>
-          </manifest>
-          EOF
-
-      - name: Final Compilation
-        run: |
-          npx cap copy
-          npx cap sync android
-          cd android && ./gradlew assembleDebug
-
-      - name: Download APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Quran-Final-App
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: al-moshaf-apks
+          path: app/build/outputs/apk/**/*.apk

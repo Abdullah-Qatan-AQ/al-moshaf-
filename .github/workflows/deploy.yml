@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
+      APP_VERSION_NAME: '1.0.5'
+      APP_VERSION_CODE: '105'
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -53,8 +55,7 @@ jobs:
           python3 scripts/check_inline_js.py
           python3 scripts/check_bundled_tafsir.py
 
-      - name: Validate and stage signing secrets for the Play upload
-        if: ${{ inputs.publish_internal }}
+      - name: Validate and stage signing secrets
         env:
           KEYSTORE_PATH: ${{ runner.temp }}/android-upload-key.jks
         run: |
@@ -62,9 +63,8 @@ jobs:
           test -n "$ANDROID_KEYSTORE_BASE64" \
             && test -n "$ANDROID_KEYSTORE_PASSWORD" \
             && test -n "$ANDROID_KEY_PASSWORD" \
-            && test -n "$ANDROID_KEY_ALIAS" \
-            && test -n "$PLAY_STORE_JSON_KEY" || {
-              echo 'Required GitHub Actions signing/Play secrets are not configured.'
+            && test -n "$ANDROID_KEY_ALIAS" || {
+              echo 'Required GitHub Actions signing secrets are not configured.'
               exit 1
             }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
@@ -93,8 +93,28 @@ jobs:
           done
           npx cap copy android
 
-      - name: Build signed release bundle
-        run: cd android && ./gradlew --no-daemon bundleRelease
+      - name: Build signed release APK and bundle
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleRelease bundleRelease \
+            -PversionName="$APP_VERSION_NAME" \
+            -PversionCode="$APP_VERSION_CODE"
+
+      - name: Verify signed release outputs
+        run: |
+          set -euo pipefail
+          apksigner verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload signed release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-moshaf-${{ env.APP_VERSION_NAME }}-signed-android
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload to Google Play internal track
         if: ${{ inputs.publish_internal }}

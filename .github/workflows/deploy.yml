@@ -102,7 +102,7 @@ jobs:
       - name: Verify signed release outputs
         run: |
           set -euo pipefail
-          apksigner verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
           test -s android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload signed release artifacts

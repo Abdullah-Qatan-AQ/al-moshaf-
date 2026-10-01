@@ -76,7 +76,7 @@ def main() -> None:
         release_signing = "\n            signingConfig signingConfigs.envRelease\n"
 
         def configure_android(body: str) -> str:
-            body = body + signing_block
+            body = signing_block + body
 
             def configure_build_types(build_body: str) -> str:
                 return replace_block(build_body, r"\brelease\s*\{", lambda release_body: release_body + release_signing)

@@ -52,7 +52,7 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 ## التوقيع وأمن النشر
 
-لا تُحفظ مفاتيح التوقيع أو كلمات المرور في شجرة الملفات الحالية. يستخدم البناء أسرار GitHub Actions `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD`، ويقبل `ANDROID_KEY_PASSWORD` اختيارياً (افتراضه كلمة مرور المخزن). alias ليس سراً؛ الافتراضي `quran_alias` ويمكن تجاوزه بسر `ANDROID_KEY_ALIAS`. يجب أن يكون keystore هو نفسه المستخدم في الإصدارات السابقة حتى تُقبل التحديثات. لا ترسل المفتاح أو كلمات المرور في Issues أو Pull Requests أو المحادثات.
+لا تُحفظ مفاتيح التوقيع أو كلمات المرور في شجرة الملفات الحالية. يستخدم البناء أسرار GitHub Actions `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD`، ويقبل `ANDROID_KEY_PASSWORD` اختيارياً (افتراضه كلمة مرور المخزن). يحاول workflow استخراج alias لمدخل المفتاح الخاص من keystore؛ ويمكن تحديده صراحةً بسر `ANDROID_KEY_ALIAS` إذا كان الملف يحوي أكثر من مفتاح أو تعذر اكتشافه. يجب أن يكون keystore هو نفسه المستخدم في الإصدارات السابقة حتى تُقبل التحديثات. لا ترسل المفتاح أو كلمات المرور في Issues أو Pull Requests أو المحادثات.
 
 لإضافة/تحديث الأسرار بنفسك، افتح **GitHub → المستودع → Settings → Secrets and variables → Actions → New repository secret**. أدخل اسم السر وقيمته مباشرة في GitHub. لإنشاء `ANDROID_KEYSTORE_BASE64` من ملف keystore الصحيح محلياً على Linux:
 
@@ -64,7 +64,7 @@ base64 -w0 /path/to/quran-release.keystore | gh secret set ANDROID_KEYSTORE_BASE
 ```sh
 read -rsp 'Keystore password: ' secret; printf '\n'; printf '%s' "$secret" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo Abdullah-Qatan-AQ/al-moshaf-; unset secret
 ```
-إذا كان alias مختلفاً عن `quran_alias`، أضف السر `ANDROID_KEY_ALIAS` بقيمته. لا ترفع ملف keystore نفسه إلى المستودع ولا ترسل المفتاح أو كلمة المرور لي؛ بعد إعداد الأسرار، أعد تشغيل الـworkflow من **Actions**.
+إذا لم يكن `ANDROID_KEY_PASSWORD` هو نفسه كلمة مرور keystore، أضف السر بقيمته الصحيحة. إذا احتوى الملف على مفاتيح متعددة أو تعذر اكتشاف alias، أضف `ANDROID_KEY_ALIAS` بقيمة alias الصحيح. لا ترفع ملف keystore نفسه إلى المستودع ولا ترسل المفتاح أو كلمات المرور لي؛ بعد إعداد الأسرار، أعد تشغيل الـworkflow من **Actions**.
 
 ## وصف الإصدار
 

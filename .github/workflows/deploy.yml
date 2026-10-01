@@ -249,13 +249,19 @@ jobs:
           EOF
 
       - name: Build and Sign Android App Bundle (AAB)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          KEYSTORE_FILE="${{ github.workspace }}/android/app/quran_final.keystore"
+          KEY_ALIAS=$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | awk -F': ' '/^Alias name:/{print $2; exit}')
+          test -n "$KEY_ALIAS" || { echo "تعذر قراءة alias من ملف التوقيع؛ تحقق من ANDROID_KEYSTORE_PASSWORD وANDROID_KEYSTORE_BASE64"; exit 1; }
+          echo "Signing alias detected (value hidden)"
           cd android
           ./gradlew bundleRelease assembleRelease \
-            -Pandroid.injected.signing.store.file="${{ github.workspace }}/android/app/quran_final.keystore" \
-            -Pandroid.injected.signing.store.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
-            -Pandroid.injected.signing.key.alias="quran_alias" \
-            -Pandroid.injected.signing.key.password="${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+            -Pandroid.injected.signing.store.file="$KEYSTORE_FILE" \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
 
       - name: Publish signed APK as GitHub Release
         uses: softprops/action-gh-release@v2

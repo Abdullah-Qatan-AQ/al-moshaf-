@@ -48,7 +48,7 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 بيانات التفسير الإنجليزي مستخرجة من قاعدة Tafsir Center for Quranic Studies التي تعلن **CC BY 4.0**؛ الإسناد المطلوب هو “Tafsir Center for Quranic Studies (https://tafsir.net)” مع رابط الرخصة وبيان أن الحقل أعيد ترتيبه إلى JSON. مصدر الطبعة يذكر King Fahd Complex for the Printing of the Holy Quran. ينص ملف `DATA_SOURCES.md` لدى المصدر أيضاً على أن إعادة التوزيع التجاري لنصوص التفسير تتطلب إذن أصحاب الحقوق؛ وبسبب هذا القيد الإضافي، **لا تعتبر النسخة مصفّاة تجارياً حتى تأكيد الحق كتابياً**.
 
-بيانات القرآن والترجمات والصوت التي يطلبها التطبيق من AlQuran.cloud تخضع لشروط ومصادر مستقلة عن رخصتي MIT وCC BY. لا يعني وجود إشعار إسناد أن هذه البيانات أصبحت مرخصة MIT أو CC BY. كما أن provenance نصوص الأذكار والرقية والترجمات المضمنة يحتاج استكمالاً قبل التوزيع التجاري. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[شروط AlQuran.cloud](https://alquran.cloud/terms-and-conditions) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+محتوى الأذكار والرقية غير المنسوب إلى مصدر محدد في هذا المستودع أصلي ومرخّص MIT © Abdullah Qatan مع الكود. أما بيانات القرآن والترجمات والصوت التي يطلبها التطبيق من AlQuran.cloud فتخضع لشروط ومصادر مستقلة؛ لا يعني الإسناد أنها أصبحت MIT أو CC BY. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[شروط AlQuran.cloud](https://alquran.cloud/terms-and-conditions) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## التوقيع وأمن النشر
 

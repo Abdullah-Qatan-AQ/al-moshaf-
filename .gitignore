@@ -12,3 +12,17 @@ android/app/quran_final.keystore
 node_modules/
 www/
 android/
+
+# Signing material and private credentials — never commit these.
+*.pfx
+*.p12
+*.pem
+*.key
+*.mobileprovision
+key.properties
+service-account*.json
+play-store-service-account*.json
+.env
+.env.*
+!.env.example
+secrets/

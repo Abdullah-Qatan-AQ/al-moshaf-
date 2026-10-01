@@ -1,0 +1,63 @@
+# Third-party notices — Al-Moshaf 1.0.5
+
+## Application code
+
+Original application source is licensed under the MIT License, copyright © 2026 Abdullah Qatan. See [`LICENSE`](LICENSE). The app-code license does not replace the separate license or terms applicable to external content, fonts, or other third-party material.
+
+## npm packages in `package-lock.json`
+
+This inventory is generated from the committed npm lockfile and lists **93 locked packages** (development/build dependencies may not be shipped in the installed app). The corresponding SPDX license identifiers and package versions are:
+
+### [0BSD](https://spdx.org/licenses/0BSD.html) — 1 package(s)
+
+Permits use, copying, modification, and distribution for any purpose, with an explicit warranty disclaimer.
+
+`tslib@2.8.1`
+
+### [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) — 1 package(s)
+
+Permits use, modification, and redistribution; includes a patent grant. Preserve the license and notices, mark modified files, and note that it does not grant trademark rights.
+
+`elementtree@0.1.7`
+
+### [BlueOak-1.0.0](https://opensource.org/license/blueoak-1-0-0) — 10 package(s)
+
+Permissive OSI-approved license with a patent grant. Include the license text or its link. Provided without warranty or liability.
+
+`chownr@3.0.0`, `glob@13.0.6`, `lru-cache@11.5.3`, `minimatch@10.2.6`, `minipass@7.1.3`, `package-json-from-dist@1.0.1`, `path-scurry@2.0.2`, `rimraf@6.1.3`, `tar@7.5.22`, `yallist@5.0.0`
+
+### [ISC](https://spdx.org/licenses/ISC.html) — 11 package(s)
+
+Permits use, copying, modification, and distribution (including commercial use) while retaining the copyright and permission notice. No warranty.
+
+`@isaacs/fs-minipass@4.0.1`, `at-least-node@1.0.0`, `graceful-fs@4.2.11`, `inherits@2.0.4`, `ini@4.1.3`, `isexe@2.0.0`, `sax@1.1.4`, `semver@7.8.5`, `signal-exit@3.0.7`, `split2@4.2.0`, `which@2.0.2`
+
+### [MIT](https://spdx.org/licenses/MIT.html) — 69 package(s)
+
+Permissive license allowing commercial/non-commercial use, modification, redistribution, sublicensing, and sale. Include the copyright notice and license text. No warranty or liability.
+
+`@capacitor/android@7.6.9`, `@capacitor/cli@7.6.9`, `@capacitor/core@7.6.9`, `@capacitor/preferences@7.0.4`, `@ionic/cli-framework-output@2.2.8`, `@ionic/utils-array@2.1.6`, `@ionic/utils-fs@3.1.7`, `@ionic/utils-object@2.1.6`, `@ionic/utils-process@2.1.12`, `@ionic/utils-stream@3.1.7`, `@ionic/utils-subprocess@3.0.1`, `@ionic/utils-terminal@2.3.5`, `@types/fs-extra@8.1.5`, `@types/node@26.6.3`, `@types/slice-ansi@4.0.0`, `@xmldom/xmldom@0.9.12`, `ansi-regex@5.0.1`, `ansi-styles@4.3.0`, `astral-regex@2.0.0`, `balanced-match@4.0.4`, `base64-js@1.5.1`, `bplist-parser@0.3.2`, `brace-expansion@5.0.12`, `buffer-crc32@0.2.13`, `color-convert@2.0.1`, `color-name@1.1.4`, `commander@12.1.0`, `cross-spawn@7.0.6`, `debug@4.4.3`, `define-lazy-prop@2.0.0`, `emoji-regex@8.0.0`, `env-paths@2.2.1`, `fd-slicer@1.1.0`, `fs-extra@11.4.1`, `fs-extra@9.1.0`, `is-docker@2.2.1`, `is-fullwidth-code-point@3.0.0`, `is-wsl@2.2.0`, `jsonfile@6.2.1`, `kleur@3.0.3`, `kleur@4.1.5`, `minizlib@3.1.0`, `ms@2.1.3`, `native-run@2.0.3`, `open@8.4.2`, `path-key@3.1.1`, `pend@1.2.0`, `plist@3.1.1`, `prompts@2.4.2`, `readable-stream@3.6.2`, `safe-buffer@5.2.1`, `shebang-command@2.0.0`, `shebang-regex@3.0.0`, `sisteransi@1.0.5`, `slice-ansi@4.0.0`, `string-width@4.2.3`, `string_decoder@1.3.0`, `strip-ansi@6.0.1`, `through2@4.0.2`, `tree-kill@1.2.2`, `undici-types@8.9.0`, `universalify@2.0.1`, `untildify@4.0.0`, `util-deprecate@1.0.2`, `wrap-ansi@7.0.0`, `xml2js@0.6.2`, `xmlbuilder@11.0.1`, `xmlbuilder@15.1.1`, `yauzl@2.10.0`
+
+### [Unlicense](https://spdx.org/licenses/Unlicense.html) — 1 package(s)
+
+Dedicates work to the public domain to the extent allowed by law, with broad fallback permission where dedication is unavailable. No warranty.
+
+`big-integer@1.6.52`
+
+## Fonts
+
+The interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts. These font families are published under the SIL Open Font License 1.1. Font licensing is separate from the application's MIT license; see the [OFL terms](https://openfontlicense.org/).
+
+## Android build libraries
+
+The generated Capacitor Android project uses AndroidX and Capacitor Android libraries. AndroidX is distributed under Apache License 2.0; review notices in the exact generated dependency graph when producing a release. This generated Gradle dependency graph is not represented by the npm lockfile inventory above.
+
+## Quran, translation, tafsir, and audio content
+
+- AlQuran.cloud API: https://alquran.cloud/terms-and-conditions. Its terms say the Arabic Quran text is sourced in part from Tanzil.net and Quran Academy; they permit non-commercial reproduction and request respectful source acknowledgment, while commercial text reproduction should acknowledge the source. Translation edition IDs and translator attribution must be preserved when republishing translations. Audio rights remain with reciters/rightsholders.
+- English verse translation displayed with English tafsir: Saheeh International, delivered by AlQuran.cloud. Keep the translator/source attribution visible.
+- Bundled English Al-Mukhtasar commentary: [`data/tafsir/en-mukhtasar.json`](data/tafsir/en-mukhtasar.json), selected from `QuranTafseer.Mukhtasaren` in the pinned official database [`tafsircenter/tafsir-mcp-data`](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data), SHA-256 `10e61f615ab5e6a3440e8ecc8ba1dc2273d12cd9048752760fe53a44d191cc27`. The upstream database declares **CC BY 4.0** and requires attribution to Tafsir Center for Quranic Studies, https://tafsir.net; this app retains the wording and serializes the selected field as JSON, a format adaptation that is disclosed in the bundled data metadata and app About screen. The edition is credited to King Fahd Complex for the Printing of the Holy Quran.
+- The upstream `DATA_SOURCES.md` also says commercial redistribution of tafsir texts requires rights-holder permission. The database license file grants CC BY 4.0, but this separate source note is stricter/ambiguous; obtain written confirmation before commercial redistribution.
+- Arabic Quran, translations and recitation audio requested from AlQuran.cloud have separate source terms and rights. Attribution does not make them MIT or CC BY. The app caches requested API content locally on the user's device.
+
+The in-app **About** screen summarizes these licenses and attributions. This notice is a developer inventory, not legal advice or a substitute for the upstream license texts. Re-check the tafsir source note and API content terms before commercial redistribution.

@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -60,28 +62,18 @@ jobs:
           KEYSTORE_PATH: ${{ runner.temp }}/android-upload-key.jks
         run: |
           set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_BASE64" \
-            && test -n "$ANDROID_KEYSTORE_PASSWORD" || {
-              echo 'Required GitHub Actions keystore secrets are not configured.'
-              exit 1
-            }
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
-          test -s "$KEYSTORE_PATH"
-          chmod 600 "$KEYSTORE_PATH"
-          KEY_ALIAS_VALUE="$ANDROID_KEY_ALIAS"
-          if [ -z "$KEY_ALIAS_VALUE" ]; then
-            KEY_ALIAS_VALUE="$(keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | awk -F', ' 'NR > 1 {print $1; exit}')"
-          fi
-          KEY_PASSWORD_VALUE="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
-          test -n "$KEY_ALIAS_VALUE" && test -n "$KEY_PASSWORD_VALUE" || {
-            echo 'Unable to resolve Android signing alias or key password.'
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || {
+            echo 'ANDROID_KEYSTORE_PASSWORD is not configured.'
             exit 1
           }
+          git show 6df05fd4a560a6ed02b3e8b07818ce140e1a5f1d:quran_final.keystore > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
           {
             echo "KEYSTORE=$KEYSTORE_PATH"
             echo "STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
-            echo "KEY_PASSWORD=$KEY_PASSWORD_VALUE"
-            echo "KEY_ALIAS=$KEY_ALIAS_VALUE"
+            echo "KEY_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo 'KEY_ALIAS=quran_alias'
           } >> "$GITHUB_ENV"
 
       - name: Prepare the Capacitor Android project

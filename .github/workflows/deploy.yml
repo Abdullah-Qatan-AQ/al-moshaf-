@@ -84,8 +84,8 @@ jobs:
           cp index.html LICENSE THIRD_PARTY_NOTICES.md www/
           cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
           npx cap add android
-          python3 scripts/configure_capacitor_android.py
           npx cap sync android
+          python3 scripts/configure_capacitor_android.py
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "android/app/src/main/res/mipmap-${density}"
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"

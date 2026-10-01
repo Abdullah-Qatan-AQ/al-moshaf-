@@ -1,6 +1,6 @@
-# المصحف — الإصدار 1.0.5
+# المصحف — الإصدار الحالي الافتراضي 1.0.5
 
-تطبيق مصحف إلكتروني مبني بواجهة HTML داخل Android/Capacitor. النسخة المعروضة في التطبيق وبيانات الحزمة والبناء هي **1.0.5** (`versionCode` 105). يجب زيادة `versionCode` في الإصدارات اللاحقة لأنه لا يجوز أن ينخفض في Google Play.
+تطبيق مصحف إلكتروني مبني بواجهة HTML داخل Android/Capacitor. قيمة **1.0.5 / 105** هي القيمة الافتراضية الحالية فقط وليست قيداً على الإصدارات اللاحقة؛ يمكن تمرير `versionName` و`versionCode` إلى Gradle وGitHub Actions في كل تحديث.
 
 ## ما يتضمنه الإصدار
 
@@ -11,13 +11,24 @@
 ```sh
 npm ci
 mkdir -p www/data/tafsir
-cp index.html LICENSE THIRD_PARTY_NOTICES.md www/
+cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
 cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
 npx cap add android
 python3 scripts/configure_capacitor_android.py
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
+
+لتجهيز إصدار مختلف دون تعديل المصدر:
+
+```sh
+export APP_VERSION_NAME=1.0.6 APP_VERSION_CODE=106
+python3 scripts/configure_capacitor_android.py
+cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
+  -PversionName=1.0.6 -PversionCode=106
+```
+
+ويقبل سير GitHub Actions مدخلَي `version_name` و`version_code` عند تشغيله يدوياً.
 
 ملف `data/tafsir/en-mukhtasar.json` مستخرج آلياً من الحقل `QuranTafseer.Mukhtasaren` في قاعدة البيانات الرسمية. لتكرار الاستخراج، نزّل `quran.db` من [Tafsir Center على Hugging Face](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) ثم نفّذ:
 
@@ -37,7 +48,7 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 بيانات التفسير الإنجليزي مستخرجة من قاعدة Tafsir Center for Quranic Studies التي تعلن **CC BY 4.0**؛ الإسناد المطلوب هو “Tafsir Center for Quranic Studies (https://tafsir.net)” مع رابط الرخصة وبيان أن الحقل أعيد ترتيبه إلى JSON. مصدر الطبعة يذكر King Fahd Complex for the Printing of the Holy Quran. ينص ملف `DATA_SOURCES.md` لدى المصدر أيضاً على أن إعادة التوزيع التجاري لنصوص التفسير تتطلب إذن أصحاب الحقوق؛ وبسبب هذا القيد الإضافي، **لا تعتبر النسخة مصفّاة تجارياً حتى تأكيد الحق كتابياً**.
 
-بيانات القرآن والترجمات والصوت التي يطلبها التطبيق من AlQuran.cloud تخضع لشروط ومصادر مستقلة عن رخصتي MIT وCC BY. لا يعني وجود إشعار إسناد أن هذه البيانات أصبحت مرخصة MIT أو CC BY. راجع [شروط AlQuran.cloud](https://alquran.cloud/terms-and-conditions) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي إعادة توزيع أو استخدام تجاري.
+بيانات القرآن والترجمات والصوت التي يطلبها التطبيق من AlQuran.cloud تخضع لشروط ومصادر مستقلة عن رخصتي MIT وCC BY. لا يعني وجود إشعار إسناد أن هذه البيانات أصبحت مرخصة MIT أو CC BY. كما أن provenance نصوص الأذكار والرقية والترجمات المضمنة يحتاج استكمالاً قبل التوزيع التجاري. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[شروط AlQuran.cloud](https://alquran.cloud/terms-and-conditions) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## التوقيع وأمن النشر
 

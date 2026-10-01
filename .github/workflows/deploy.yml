@@ -20,7 +20,7 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'quran_alias' }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       PLAY_STORE_JSON_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
     steps:
       - name: Check out source
@@ -84,10 +84,32 @@ jobs:
             echo 'ANDROID_KEYSTORE_PASSWORD is not configured.'
             exit 1
           }
-          KEY_ALIAS_VALUE="${ANDROID_KEY_ALIAS:-quran_alias}"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
+          KEY_ALIAS_VALUE="$ANDROID_KEY_ALIAS"
+          if [[ -z "$KEY_ALIAS_VALUE" ]]; then
+            KEY_ALIAS_VALUE="$(LC_ALL=C keytool -list -v -keystore "$KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD | awk -F': ' '/^Alias name: / {alias=$2} /^Entry type: PrivateKeyEntry/ {print alias; exit}')"
+          fi
+          test -n "$KEY_ALIAS_VALUE" || { echo 'No private-key alias could be detected; set ANDROID_KEY_ALIAS explicitly.'; exit 1; }
+          printf 'Using Android signing alias: %s\n' "$KEY_ALIAS_VALUE"
+          KEY_PASSWORD_VALUE="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          CERT_SHA256="$(keytool -exportcert -alias "$KEY_ALIAS_VALUE" -keystore "$KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD | sha256sum | awk '{print $1}')"
+          if [[ "${CERT_SHA256,,}" != 'acc4b13e18a1513a1614936d178df09cff989415d33106e2803ab180d401e837' ]]; then
+            echo 'The configured keystore does not contain the certificate used by published updates.'
+            exit 1
+          fi
+          export ANDROID_KEY_PASSWORD="$KEY_PASSWORD_VALUE"
+          TMP_SIGN_DIR="$(mktemp -d)"
+          mkdir -p "$TMP_SIGN_DIR/content"
+          printf 'validation\n' > "$TMP_SIGN_DIR/content/probe.txt"
+          jar --create --file "$TMP_SIGN_DIR/probe.jar" -C "$TMP_SIGN_DIR/content" .
+          if ! jarsigner -keystore "$KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -signedjar "$TMP_SIGN_DIR/probe-signed.jar" "$TMP_SIGN_DIR/probe.jar" "$KEY_ALIAS_VALUE" >/dev/null 2>&1; then
+            rm -rf "$TMP_SIGN_DIR"
+            echo 'The signing key could not be unlocked; verify ANDROID_KEY_PASSWORD and ANDROID_KEY_ALIAS.'
+            exit 1
+          fi
+          rm -rf "$TMP_SIGN_DIR"
           {
             echo "KEYSTORE=$KEYSTORE_PATH"
             echo "STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"

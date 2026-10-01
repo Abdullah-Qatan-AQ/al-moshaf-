@@ -34,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           latest_tag="$(git tag --list 'v1.*' --sort=-v:refname | head -1)"
-          latest_tag="${latest_tag:-v1.0.5}"
+          latest_tag="${latest_tag:-v0.0.0}"
           version="${latest_tag#v}"
           IFS=. read -r major minor patch <<< "$version"
           next_patch=$((patch + 1))

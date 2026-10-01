@@ -26,10 +26,10 @@ npx cap copy android
 (cd android && ./gradlew assembleDebug)
 ```
 
-لإنشاء نسخة بإصدار محدد دون تعديل المصدر:
+لإنشاء نسخة محلية بقيم اختبارية دون تعديل المصدر؛ يحقن CI قيم النشر تلقائيًا:
 
 ```sh
-export APP_VERSION_NAME=1.0.6 APP_VERSION_CODE=110006
+export APP_VERSION_NAME=dev APP_VERSION_CODE=1
 python3 scripts/configure_capacitor_android.py
 (cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
   -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE")
@@ -38,7 +38,7 @@ python3 scripts/configure_capacitor_android.py
 ## GitHub Actions والإصدار
 
 - `android_build.yml` يعمل عند كل Push إلى `main`، وكل Pull Request إلى `main`، أو يدويًا. يفحص الرخص والمحتوى وJavaScript، ثم ينشئ APK debug وAPK release غير موقّع وAAB كـ artifacts مؤقتة.
-- `automatic_release.yml` يعمل عند كل Push إلى `main` أو يدويًا. يحسب patch التالي من آخر وسم `v1.*`، ويحسب `versionCode` بشكل متزايد، ويحقن الإصدار في التطبيق وحزمة Android، ثم يبني APK/AAB موقّعين وينشئ **GitHub Release مسودة فقط**.
+- `automatic_release.yml` يعمل عند كل Push إلى `main` أو يدويًا. يحسب رقم الإصدار التالي من وسوم Git السابقة، ويحسب `versionCode` بشكل متزايد، ويضع القيم في بيانات Android أثناء البناء، ثم يبني APK/AAB موقّعين وينشئ **GitHub Release مسودة فقط**.
 - المسودة تحتوي على checksums وبيانات البناء ووصف أولي. راجع APK والوصف ثم اضغط **Publish release** يدويًا.
 - `deploy.yml` مخصص لتشغيل بناء موقّع يدويًا، مع خيار مستقل لرفع AAB إلى Google Play Internal Track. الخيار الافتراضي لا يرفع إلى Google Play.
 

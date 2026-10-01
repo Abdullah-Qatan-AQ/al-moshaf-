@@ -31,9 +31,13 @@ jobs:
       - name: Calculate next version
         id: version
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          latest_tag="$(git tag --list 'v1.*' --sort=-v:refname | head -1)"
+          # Include draft releases as well as Git tags; a draft may not have a
+          # tag ref yet, and reusing its version can overwrite an older draft.
+          latest_tag="$({ git tag --list 'v1.*'; gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName'; } | grep -E '^v1\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
           latest_tag="${latest_tag:-v0.0.0}"
           version="${latest_tag#v}"
           IFS=. read -r major minor patch <<< "$version"

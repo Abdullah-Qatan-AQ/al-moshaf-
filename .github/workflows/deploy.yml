@@ -22,7 +22,7 @@ jobs:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'quran_alias' }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       PLAY_STORE_JSON_KEY: ${{ secrets.PLAY_STORE_JSON_KEY }}
     steps:
       - name: Check out source
@@ -61,20 +61,27 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$ANDROID_KEYSTORE_BASE64" \
-            && test -n "$ANDROID_KEYSTORE_PASSWORD" \
-            && test -n "$ANDROID_KEY_PASSWORD" \
-            && test -n "$ANDROID_KEY_ALIAS" || {
-              echo 'Required GitHub Actions signing secrets are not configured.'
+            && test -n "$ANDROID_KEYSTORE_PASSWORD" || {
+              echo 'Required GitHub Actions keystore secrets are not configured.'
               exit 1
             }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
+          KEY_ALIAS_VALUE="$ANDROID_KEY_ALIAS"
+          if [ -z "$KEY_ALIAS_VALUE" ]; then
+            KEY_ALIAS_VALUE="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/^Alias name:/{print $2; exit}')"
+          fi
+          KEY_PASSWORD_VALUE="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          test -n "$KEY_ALIAS_VALUE" && test -n "$KEY_PASSWORD_VALUE" || {
+            echo 'Unable to resolve Android signing alias or key password.'
+            exit 1
+          }
           {
             echo "KEYSTORE=$KEYSTORE_PATH"
             echo "STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
-            echo "KEY_PASSWORD=$ANDROID_KEY_PASSWORD"
-            echo "KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "KEY_PASSWORD=$KEY_PASSWORD_VALUE"
+            echo "KEY_ALIAS=$KEY_ALIAS_VALUE"
           } >> "$GITHUB_ENV"
 
       - name: Prepare the Capacitor Android project

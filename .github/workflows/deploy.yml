@@ -253,7 +253,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           KEYSTORE_FILE="${{ github.workspace }}/android/app/quran_final.keystore"
-          KEY_ALIAS=$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | awk -F': ' '/^Alias name:/{print $2; exit}')
+          KEY_ALIAS=$(keytool -list -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | awk -F', ' '/PrivateKeyEntry/{print $1; exit}')
           test -n "$KEY_ALIAS" || { echo "تعذر قراءة alias من ملف التوقيع؛ تحقق من ANDROID_KEYSTORE_PASSWORD وANDROID_KEYSTORE_BASE64"; exit 1; }
           echo "Signing alias detected (value hidden)"
           cd android

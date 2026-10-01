@@ -1644,10 +1644,70 @@ function saveReadingPosition(kind, value) {
 const defaultSettings = {theme:'gold',fontSize:26,reciterIndex:0,autoPlay:false};
 settings = {...defaultSettings, ...settings};
 
-// ==================== IndexedDB ====================
+// ==================== LOCAL CONTENT STORAGE ====================
+// Android uses Capacitor Filesystem/Directory.Data (private app storage). IndexedDB is
+// retained only for the browser build, where no native filesystem plugin exists.
 let db;
+const nativeFilesystem = window.Capacitor?.Plugins?.Filesystem || null;
+const nativeDataDirectory = 'DATA';
+const nativeDbRoot = 'mushaf-data';
+
+function encodeStorageKey(value) {
+return btoa(unescape(encodeURIComponent(String(value)))).replace(/[^a-zA-Z0-9_-]/g, '_');
+}
+function nativeRecordPath(store, key) {
+return `${nativeDbRoot}/${store}/${encodeStorageKey(key)}.json`;
+}
+function nativeRecordKey(store, data) {
+if (store === 'pages') return data.pageNum;
+if (store === 'surahs') return data.n;
+return data.key;
+}
+async function nativeDbPut(store, data) {
+const key = nativeRecordKey(store, data);
+if (key === undefined || key === null) throw new Error(`Missing native storage key for ${store}`);
+await nativeFilesystem.writeFile({
+path: nativeRecordPath(store, key),
+directory: nativeDataDirectory,
+data: JSON.stringify(data),
+encoding: 'utf8',
+recursive: true
+});
+}
+async function nativeDbGet(store, key) {
+try {
+const result = await nativeFilesystem.readFile({path: nativeRecordPath(store, key), directory: nativeDataDirectory, encoding: 'utf8'});
+return JSON.parse(result.data);
+} catch (e) { return null; }
+}
+async function nativeDbGetAll(store) {
+try {
+const result = await nativeFilesystem.readdir({path: `${nativeDbRoot}/${store}`, directory: nativeDataDirectory});
+const entries = Array.isArray(result.files) ? result.files : [];
+return (await Promise.all(entries.filter(entry => typeof entry === 'string' ? entry.endsWith('.json') : entry.name?.endsWith('.json')).map(entry => {
+const name = typeof entry === 'string' ? entry : entry.name;
+return nativeFilesystem.readFile({path: `${nativeDbRoot}/${store}/${name}`, directory: nativeDataDirectory, encoding: 'utf8'}).then(file => JSON.parse(file.data)).catch(() => null);
+}))).filter(Boolean);
+} catch (e) { return []; }
+}
+async function nativeDbClear(store) {
+try {
+const result = await nativeFilesystem.readdir({path: `${nativeDbRoot}/${store}`, directory: nativeDataDirectory});
+const entries = Array.isArray(result.files) ? result.files : [];
+await Promise.all(entries.map(entry => {
+const name = typeof entry === 'string' ? entry : entry.name;
+return name ? nativeFilesystem.deleteFile({path: `${nativeDbRoot}/${store}/${name}`, directory: nativeDataDirectory}) : null;
+}));
+} catch (e) { /* Empty or missing native directory. */ }
+}
+
 function openDB() {
+if (nativeFilesystem) {
+db = {native: true};
+return Promise.resolve(db);
+}
 return new Promise((resolve, reject) => {
+if (typeof indexedDB === 'undefined') { reject(new Error('No local storage backend available')); return; }
 const request = indexedDB.open('MushafDB', 4);
 request.onupgradeneeded = (e) => {
 const d = e.target.result;
@@ -1661,8 +1721,9 @@ request.onerror = (e) => reject(e);
 });}
 
 function dbPut(store, data) {
+if (!db) return Promise.resolve();
+if (db.native) return nativeDbPut(store, data);
 return new Promise((resolve, reject) => {
-if (!db) { resolve(); return; }
 const tx = db.transaction(store, 'readwrite');
 tx.objectStore(store).put(data);
 tx.oncomplete = () => resolve();
@@ -1671,8 +1732,9 @@ tx.onerror = (e) => reject(e);
 }
 
 function dbGet(store, key) {
+if (!db) return Promise.resolve(null);
+if (db.native) return nativeDbGet(store, key);
 return new Promise((resolve, reject) => {
-if (!db) { resolve(null); return; }
 const tx = db.transaction(store, 'readonly');
 const req = tx.objectStore(store).get(key);
 req.onsuccess = () => resolve(req.result);
@@ -1681,8 +1743,9 @@ req.onerror = () => resolve(null);
 }
 
 function dbGetAll(store) {
+if (!db) return Promise.resolve([]);
+if (db.native) return nativeDbGetAll(store);
 return new Promise((resolve, reject) => {
-if (!db) { resolve([]); return; }
 const tx = db.transaction(store, 'readonly');
 const req = tx.objectStore(store).getAll();
 req.onsuccess = () => resolve(req.result || []);
@@ -1691,8 +1754,9 @@ req.onerror = () => resolve([]);
 }
 
 function dbClear(store) {
+if (!db) return Promise.resolve();
+if (db.native) return nativeDbClear(store);
 return new Promise((resolve, reject) => {
-if (!db) { resolve(); return; }
 const tx = db.transaction(store, 'readwrite');
 tx.objectStore(store).clear();
 tx.oncomplete = () => resolve();
@@ -1815,11 +1879,11 @@ currentTafsirSource = localStorage.getItem('mq_tafsirSource') || 'ar.jalalayn';
 const storedLang = localStorage.getItem('mq_language') || 'ar';
 const savedLang = ['ar', 'en', 'id'].includes(storedLang) ? storedLang : 'ar';
 try {
-if (typeof indexedDB !== 'undefined') {
+if (nativeFilesystem || typeof indexedDB !== 'undefined') {
 await openDB();
 }
 } catch(e) {
-console.log('IndexedDB not supported');
+console.log('Local content storage is unavailable', e);
 }
 setLanguage(savedLang);
 window.addEventListener('online', updateOnlineStatus);

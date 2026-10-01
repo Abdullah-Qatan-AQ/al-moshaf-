@@ -6,7 +6,7 @@ def releaseKeyPassword = System.getenv('KEY_PASSWORD')
 def releaseKeyAlias = System.getenv('KEY_ALIAS')
 def hasReleaseSigning = releaseKeyStore != null && releaseStorePassword != null && releaseKeyPassword != null && releaseKeyAlias != null && file(releaseKeyStore).exists()
 def appVersionName = project.hasProperty('versionName') ? project.property('versionName').toString() : (System.getenv('APP_VERSION_NAME') ?: '1.0.5')
-def appVersionCode = project.hasProperty('versionCode') ? project.property('versionCode').toString().toInteger() : (System.getenv('APP_VERSION_CODE') ?: '105').toInteger()
+def appVersionCode = project.hasProperty('versionCode') ? project.property('versionCode').toString().toInteger() : (System.getenv('APP_VERSION_CODE') ?: '112').toInteger()
 
 android {
     namespace 'com.qatan.quranoffline'

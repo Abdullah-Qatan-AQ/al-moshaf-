@@ -22,13 +22,13 @@ cd android && ./gradlew assembleDebug
 لتجهيز إصدار مختلف دون تعديل المصدر:
 
 ```sh
-export APP_VERSION_NAME=1.0.6 APP_VERSION_CODE=106
+export APP_VERSION_NAME=1.0.6 APP_VERSION_CODE=110006
 python3 scripts/configure_capacitor_android.py
 cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
-  -PversionName=1.0.6 -PversionCode=106
+  -PversionName=1.0.6 -PversionCode=110006
 ```
 
-يعمل `automatic_release.yml` تلقائياً عند كل `push` إلى `main`: يحسب النسخة التالية، ويبني APK/AAB موقّعين، ويرفعهما إلى GitHub Release **مسودة** فقط. يظل النشر النهائي بيدك عبر زر **Publish release**. كما يعمل `android_build.yml` للفحص وبناء artifacts عند Push وPull Request.
+يعمل `automatic_release.yml` تلقائياً عند كل `push` إلى `main`: يزيد رقم patch من آخر tag `v1.*`، ويحسب `versionCode`، ويضع النسخة نفسها داخل التطبيق وحزمة Android، ثم يبني APK/AAB موقّعين. ينشئ GitHub Release **مسودة فقط** مع وصف أولي وملفات checksums وبيانات البناء؛ راجع الملفات واكتب وصفك ثم انشرها بنفسك بزر **Publish release**. يعمل `android_build.yml` للفحوص وبناء نسخة CI باستخدام ترقيم تلقائي مماثل عند Push وPull Request. لا يجري رفعاً تلقائياً إلى Google Play.
 
 ملف `data/tafsir/en-mukhtasar.json` مستخرج آلياً من الحقل `QuranTafseer.Mukhtasaren` في قاعدة البيانات الرسمية. لتكرار الاستخراج، نزّل `quran.db` من [Tafsir Center على Hugging Face](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) ثم نفّذ:
 
@@ -52,18 +52,19 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 ## التوقيع وأمن النشر
 
-لا تُحفظ مفاتيح التوقيع أو كلمات المرور في الشجرة الحالية؛ يستخدم البناء متغيرات GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD` و`ANDROID_KEY_PASSWORD` و`ANDROID_KEY_ALIAS` و`PLAY_STORE_JSON_KEY`. لا تضع أي قيمة سرية في Issues أو Pull Requests أو ملفات المستودع. يجب أن يكون keystore المرفوع هو نفسه المستخدم في الإصدارات السابقة حتى تُقبل التحديثات.
+لا تُحفظ مفاتيح التوقيع أو كلمات المرور في شجرة الملفات الحالية. يستخدم البناء أسرار GitHub Actions `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD`، ويقبل `ANDROID_KEY_PASSWORD` اختيارياً (افتراضه كلمة مرور المخزن). alias ليس سراً؛ الافتراضي `quran_alias` ويمكن تجاوزه بسر `ANDROID_KEY_ALIAS`. يجب أن يكون keystore هو نفسه المستخدم في الإصدارات السابقة حتى تُقبل التحديثات. لا ترسل المفتاح أو كلمات المرور في Issues أو Pull Requests أو المحادثات.
 
-لإضافة الأسرار من جهازك دون إرسالها في المحادثة، استخرج نسخة keystore الصحيحة محلياً ثم نفّذ:
+لإضافة/تحديث الأسرار بنفسك، افتح **GitHub → المستودع → Settings → Secrets and variables → Actions → New repository secret**. أدخل اسم السر وقيمته مباشرة في GitHub. لإنشاء `ANDROID_KEYSTORE_BASE64` من ملف keystore الصحيح محلياً على Linux:
 
 ```sh
 base64 -w0 /path/to/quran-release.keystore | gh secret set ANDROID_KEYSTORE_BASE64 --repo Abdullah-Qatan-AQ/al-moshaf-
-printf '%s' 'ضع كلمة مرور keystore هنا' | gh secret set ANDROID_KEYSTORE_PASSWORD --repo Abdullah-Qatan-AQ/al-moshaf-
-printf '%s' 'ضع كلمة مرور المفتاح هنا' | gh secret set ANDROID_KEY_PASSWORD --repo Abdullah-Qatan-AQ/al-moshaf-
-printf '%s' 'اسم alias، مثل quran_alias' | gh secret set ANDROID_KEY_ALIAS --repo Abdullah-Qatan-AQ/al-moshaf-
 ```
 
-يمكن تنفيذ ذلك من **GitHub → Settings → Secrets and variables → Actions → New repository secret** بدلاً من CLI. لا ترسل كلمات المرور أو ملف keystore لي؛ يكفي أن تضيفها بنفسك ثم تعيد تشغيل workflow.
+لـCLI، يمكن إدخال كلمة المرور دون إظهارها أو وضعها في سجل الأوامر:
+```sh
+read -rsp 'Keystore password: ' secret; printf '\n'; printf '%s' "$secret" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo Abdullah-Qatan-AQ/al-moshaf-; unset secret
+```
+إذا كان alias مختلفاً عن `quran_alias`، أضف السر `ANDROID_KEY_ALIAS` بقيمته. لا ترفع ملف keystore نفسه إلى المستودع ولا ترسل المفتاح أو كلمة المرور لي؛ بعد إعداد الأسرار، أعد تشغيل الـworkflow من **Actions**.
 
 ## وصف الإصدار
 

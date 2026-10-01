@@ -83,7 +83,8 @@ jobs:
           set -euo pipefail
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo 'Missing ANDROID_KEYSTORE_BASE64'; exit 1; }
           test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo 'Missing ANDROID_KEYSTORE_PASSWORD'; exit 1; }
-          test -n "$ANDROID_KEY_ALIAS" || { echo 'Missing ANDROID_KEY_ALIAS'; exit 1; }
+          # The historic update keystore uses this non-secret alias by default.
+          KEY_ALIAS_VALUE="${ANDROID_KEY_ALIAS:-quran_alias}"
           KEY_PASSWORD_VALUE="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
@@ -92,7 +93,7 @@ jobs:
             echo "KEYSTORE=$KEYSTORE_PATH"
             echo "STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
             echo "KEY_PASSWORD=$KEY_PASSWORD_VALUE"
-            echo "KEY_ALIAS=$ANDROID_KEY_ALIAS"
+            echo "KEY_ALIAS=$KEY_ALIAS_VALUE"
           } >> "$GITHUB_ENV"
 
       - name: Prepare Capacitor Android project
@@ -128,11 +129,28 @@ jobs:
       - name: Verify signature and package metadata
         env:
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
-          test -s android/app/build/outputs/bundle/release/app-release.aab
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -F "versionCode='${VERSION_CODE}'"
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          SIGNATURE_REPORT="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK")"
+          printf '%s\n' "$SIGNATURE_REPORT"
+          printf '%s\n' "$SIGNATURE_REPORT" | grep -iFq 'Signer #1 certificate SHA-256 digest: acc4b13e18a1513a1614936d178df09cff989415d33106e2803ab180d401e837' || {
+            echo 'The APK signing certificate does not match the previously published update key.'
+            exit 1
+          }
+          test -s "$AAB"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.qatan.quranoffline' versionCode='${VERSION_CODE}' versionName='${VERSION_NAME}'"
+          mkdir -p release-metadata
+          sha256sum "$APK" "$AAB" > release-metadata/SHA256SUMS.txt
+          {
+            printf 'Application: com.qatan.quranoffline\n'
+            printf 'Version name: %s\n' "$VERSION_NAME"
+            printf 'Version code: %s\n' "$VERSION_CODE"
+            printf 'Source commit: %s\n' "$GITHUB_SHA"
+            cat release-metadata/SHA256SUMS.txt
+          } > release-metadata/BUILD-METADATA.txt
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -141,6 +159,8 @@ jobs:
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
+            release-metadata/SHA256SUMS.txt
+            release-metadata/BUILD-METADATA.txt
           if-no-files-found: error
           retention-days: 30
 
@@ -166,4 +186,6 @@ jobs:
           files: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
+            release-metadata/SHA256SUMS.txt
+            release-metadata/BUILD-METADATA.txt
           fail_on_unmatched_files: true

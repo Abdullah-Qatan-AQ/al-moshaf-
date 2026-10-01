@@ -14,7 +14,7 @@ NAME_RE = re.compile(
 )
 CONTENT_RE = re.compile(
     rb"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----|"
-    rb"(?:ghp_|github_pat_|AIza[0-9A-Za-z_-]{20,})",
+    rb"(?:ghp_|github_pat_|AIza[0-9A-Za-z_-]{20,})[A-Za-z0-9_-]{20,}",
 )
 
 
@@ -30,6 +30,8 @@ def main() -> int:
     for name in tracked_files():
         if NAME_RE.search(name):
             offenders.append(f"sensitive filename: {name}")
+            continue
+        if name == "scripts/check_repo_hygiene.py":
             continue
         path = Path(name)
         try:

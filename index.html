@@ -298,7 +298,7 @@ body{font-family:var(--uf);background:var(--bg);color:var(--tx);font-size:15px;o
 .lang-btn:hover{background:var(--bgs)}
 .lang-btn svg{width:18px;height:18px;fill:currentColor}</style>
 </head>
-<body data-theme="light">
+<body data-theme="gold">
 <div class="status-bar">
 <span id="statusBarTitle">📖 المصحف الإلكتروني</span>
 <div class="online-indicator"><div class="online-dot" id="onlineDot"></div><span id="onlineText">متصل</span></div>
@@ -515,19 +515,19 @@ body{font-family:var(--uf);background:var(--bg);color:var(--tx);font-size:15px;o
 <audio id="ruqyahAudio" preload="none"></audio>
 <script>
 
-// Native persistence bridge: Capacitor Preferences on Android, browser storage only as web fallback.
+// Native persistence bridge: Android uses Capacitor Preferences exclusively; browser storage is only a web fallback.
 (function(){
   const browserStore = window.localStorage;
   const nativePrefs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
   const memory = Object.create(null);
   const persist = () => nativePrefs && nativePrefs.set({key:'mushaf_state', value:JSON.stringify(memory)}).catch(()=>{});
   const shim = {
-    getItem(k){ return Object.prototype.hasOwnProperty.call(memory,k) ? memory[k] : browserStore.getItem(k); },
+    getItem(k){ return Object.prototype.hasOwnProperty.call(memory,k) ? memory[k] : (nativePrefs ? null : browserStore.getItem(k)); },
     setItem(k,v){ memory[k]=String(v); if(nativePrefs) persist(); else browserStore.setItem(k,String(v)); },
     removeItem(k){ delete memory[k]; if(nativePrefs) persist(); else browserStore.removeItem(k); },
     clear(){ Object.keys(memory).forEach(k=>delete memory[k]); if(nativePrefs) persist(); else browserStore.clear(); },
-    key(i){ return Object.keys(memory)[i] || browserStore.key(i); },
-    get length(){ return Object.keys(memory).length || browserStore.length; }
+    key(i){ return Object.keys(memory)[i] || (nativePrefs ? null : browserStore.key(i)); },
+    get length(){ return Object.keys(memory).length; }
   };
   try { Object.defineProperty(window,'localStorage',{configurable:true,value:shim}); } catch(e) { window.localStorage=shim; }
   window.__nativeStorageReady = nativePrefs ? nativePrefs.get({key:'mushaf_state'}).then(r=>{ if(r.value){ try{ Object.assign(memory,JSON.parse(r.value)||{}); }catch(e){} } }).catch(()=>{}) : Promise.resolve();
@@ -1534,6 +1534,11 @@ let ruqyahSearchTimeout = null;
 let currentTafsirSource = localStorage.getItem('mq_tafsirSource') || 'ar.jalalayn';
 let focusMode = false;
 let currentAyahText = '';
+let readingPositions = JSON.parse(localStorage.getItem('mq_readingPositions') || '{}');
+function saveReadingPosition(kind, value) {
+  readingPositions[kind] = {...value, updatedAt: Date.now()};
+  localStorage.setItem('mq_readingPositions', JSON.stringify(readingPositions));
+}
 const defaultSettings = {theme:'gold',fontSize:26,reciterIndex:0,autoPlay:true};
 settings = {...defaultSettings, ...settings};
 
@@ -1668,6 +1673,7 @@ bookmarks = JSON.parse(localStorage.getItem('mq_bk') || '[]');
 settings = {...defaultSettings, ...JSON.parse(localStorage.getItem('mq_settings') || '{}')};
 lastRead = JSON.parse(localStorage.getItem('mq_lastRead') || 'null');
 notes = JSON.parse(localStorage.getItem('mq_notes') || '[]');
+readingPositions = JSON.parse(localStorage.getItem('mq_readingPositions') || '{}');
 athkarProgress = JSON.parse(localStorage.getItem('mq_athkarProgress') || '{}');
 ruqyahProgress = JSON.parse(localStorage.getItem('mq_ruqyahProgress') || '{}');
 ruqyahCounters = JSON.parse(localStorage.getItem('mq_ruqyahCounters') || '{}');
@@ -1865,7 +1871,7 @@ if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !==
 html += `<div class="basmala">${t('basmala')}</div>`;
 }
 const text = ayah.text || '';
-html += `<span${isLTR?' class="ltr-text"':''}>${text}</span>`;
+html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${text}</span>`;
 if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
 html += ` ﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾ `;
 });
@@ -2001,7 +2007,9 @@ return athkarProgress[catKey].filter(d => d).filter(Boolean).length;
 
 function openAthkar(key) {
 const cat = athkarData[key];
-if(!cat) return;const title = document.getElementById('athkarReaderTitle');
+if(!cat) return;
+saveReadingPosition('athkar', {key});
+const title = document.getElementById('athkarReaderTitle');
 if(title) title.textContent = getAthkarTitle(cat);document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const readerPage = document.getElementById('athkarReaderPage');
 if(readerPage) readerPage.classList.add('active');
@@ -2458,14 +2466,25 @@ if (page === 'bookmarks') renderBookmarks();
 if (page === 'notes') renderNotes();
 if (page === 'stats') renderStats();
 if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); }
-if (page === 'athkar') renderAthkarCategories();
+if (page === 'athkar') {
+renderAthkarCategories();
+const savedAthkar = readingPositions.athkar?.key;
+if (savedAthkar && athkarData[savedAthkar]) setTimeout(() => openAthkar(savedAthkar), 0);
+}
 if (page === 'settings') renderSettings();
 if (page === 'tafsir') {
 initTafsirPage();
+const savedTafsir = readingPositions.tafsir;
+if (savedTafsir?.surahNum) {
+const select = document.getElementById('tafsirSurahSelect');
+if (select) { select.value = String(savedTafsir.surahNum); loadTafsirSurah(); }
+}
 updateTafsirDownloadStatus();
 }
 if (page === 'ruqyah') {
 initRuqyahPage();
+const savedRuqyah = readingPositions.ruqyah?.catId;
+if (savedRuqyah && ruqyahData[savedRuqyah]) setTimeout(() => openRuqyahCategory(savedRuqyah), 0);
 updateRuqyahDownloadStatus();
 }
 window.scrollTo(0, 0);
@@ -2795,7 +2814,9 @@ const surahSelect = document.getElementById('tafsirSurahSelect');
 const content = document.getElementById('tafsirContent');
 if(!surahSelect || !content) return;
 const surahNum = surahSelect.value;
-if (!surahNum) return;const surah = surahs.find(s => s.n === parseInt(surahNum));
+if (!surahNum) return;
+saveReadingPosition('tafsir', {surahNum: parseInt(surahNum), source: currentTafsirSource});
+const surah = surahs.find(s => s.n === parseInt(surahNum));
 const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
 const sourceName = sources.find(t=>t.id===currentTafsirSource)?.name || currentTafsirSource;
 content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('loading')} ${t('surah_with_name')}${getSurahName(surah||surahs[0])} - ${sourceName}...</div></div>`;
@@ -2861,6 +2882,33 @@ ${ayah.sajdah ? `<span class="tafsir-badge">${t('sajdah')}</span>` : ''}
 content.innerHTML = html;
 }
 
+async function showAyahTafsir(surahNum, ayahNum) {
+const overlay = document.getElementById('modalOverlay');
+const title = document.getElementById('modalTitle');
+const content = document.getElementById('modalContent');
+if(!overlay || !title || !content) return;
+const surah = surahs.find(s => s.n === Number(surahNum));
+title.textContent = `${t('open_tafsir')}: ${getSurahName(surah || surahs[0])} - ${t('ayah_word')} ${ayahNum}`;
+content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('loading')}...</div></div>`;
+overlay.classList.add('active');
+const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
+const results = [];
+for (const source of sources) {
+  const cacheKey = `ayah_tafsir_${source.id}_${surahNum}_${ayahNum}`;
+  let text = db ? (await dbGet('tafsir', cacheKey))?.text : null;
+  if (!text && isOnline) {
+    try {
+      const resp = await fetch(`https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/${source.id}`);
+      const data = await resp.json();
+      text = data.code === 200 ? (data.data?.tafsir || data.data?.text || '') : '';
+      if (text && db) await dbPut('tafsir', {key: cacheKey, text, source: source.id, surahNum, ayahNum, timestamp: Date.now()});
+    } catch(e) { text = ''; }
+  }
+  results.push({name: source.name, text: text || t('no_tafsir_ayah')});
+}
+content.innerHTML = results.map(r => `<section style="padding:12px 0;border-bottom:1px solid var(--bd)"><h4 style="color:var(--p);margin-bottom:6px">${escapeHtml(r.name)}</h4><p style="line-height:1.9;color:var(--tx2);white-space:pre-wrap">${escapeHtml(r.text)}</p></section>`).join('');
+saveReadingPosition('tafsir', {surahNum: Number(surahNum), ayahNum: Number(ayahNum), source: currentTafsirSource});
+}
 async function searchTafsir(query) {
 if (query.length < 3) {
 const content = document.getElementById('tafsirContent');
@@ -3056,6 +3104,7 @@ return ruqyahProgress[catId].filter(d => d).filter(Boolean).length;
 function openRuqyahCategory(catId) {
 const cat = ruqyahData[catId];
 if(!cat) return;
+saveReadingPosition('ruqyah', {catId});
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const ruqyahPage = document.getElementById('ruqyahPage');
 if(ruqyahPage) ruqyahPage.classList.add('active');

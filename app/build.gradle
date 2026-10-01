@@ -2,9 +2,10 @@ plugins { id 'com.android.application' }
 
 def releaseKeyStore = System.getenv('KEYSTORE')
 def releaseStorePassword = System.getenv('STORE_PASSWORD')
+def releaseKeyPassword = System.getenv('KEY_PASSWORD')
 def releaseKeyAlias = System.getenv('KEY_ALIAS')
-def hasReleaseSigning = releaseKeyStore != null && releaseStorePassword != null && releaseKeyAlias != null && file(releaseKeyStore).exists()
-def appVersionCode = project.hasProperty('versionCode') ? project.property('versionCode').toString().toInteger() : 1
+def hasReleaseSigning = releaseKeyStore != null && releaseStorePassword != null && releaseKeyPassword != null && releaseKeyAlias != null && file(releaseKeyStore).exists()
+def appVersionCode = project.hasProperty('versionCode') ? project.property('versionCode').toString().toInteger() : 105
 
 android {
     namespace 'com.qatan.quranoffline'
@@ -14,7 +15,7 @@ android {
         minSdk 23
         targetSdk 35
         versionCode appVersionCode
-        versionName '2.0.0'
+        versionName '1.0.5'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     if (hasReleaseSigning) {
@@ -23,7 +24,7 @@ android {
                 storeFile file(releaseKeyStore)
                 storePassword releaseStorePassword
                 keyAlias releaseKeyAlias
-                keyPassword releaseStorePassword
+                keyPassword releaseKeyPassword
             }
         }
     }

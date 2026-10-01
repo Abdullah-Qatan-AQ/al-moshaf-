@@ -1,21 +1,48 @@
-# المصحف
+# المصحف — الإصدار 1.0.5
 
-تطبيق المصحف الإلكتروني الشامل يعمل كتطبيق Android عبر Capacitor، مع واجهة ويب احتياطية للتطوير فقط.
+تطبيق مصحف إلكتروني مبني بواجهة HTML داخل Android/Capacitor. النسخة المعروضة في التطبيق وبيانات الحزمة والبناء هي **1.0.5** (`versionCode` 105). يجب زيادة `versionCode` في الإصدارات اللاحقة لأنه لا يجوز أن ينخفض في Google Play.
 
-## المزايا
+## ما يتضمنه الإصدار
 
-- قراءة القرآن، البحث، التفسير، الأذكار، الأدعية، والرقية.
-- حفظ مواضع القراءة والتفسير والرقية والأذكار والعلامات المرجعية.
-- ملاحظات شخصية محفوظة محلياً.
-- التخزين على Android عبر **Capacitor Preferences** حصراً، ولا يعتمد على تخزين المتصفح للمعلومات الشخصية.
-- حفظ آخر موضع في التفسير والرقية والأذكار، مع عرض جميع مصادر التفسير عند النقر على أي آية.
-- الثيم الذهبي هو الافتراضي، مع ثيمات فاتحة وداكنة وSepia وأزرق ووردي وMidnight.
-- بناء APK للتجربة وAAB لمسار Google Play عبر GitHub Actions.
+تحسين عرض التطبيق على الهواتف والأجهزة الأوسع، مع إتاحة التكبير وتمرير شريط الأقسام أفقياً والتفاف الثيمات على عدة أسطر. يتضمن التطبيق تفسير **المختصر بالإنجليزية** كاملاً للاستخدام دون اتصال، مع ترقيم الآيات والإسناد. أزرار الرجوع في قارئ الأذكار والرقية تعيد إلى قوائم الفئات بدلاً من فتح الفئة المحفوظة تلقائياً. أُضيفت شاشة «عن التطبيق» لشرح الرخص والمصادر.
 
-## الترخيص
+## التطوير والبناء
 
-المصدر مرخّص بموجب **MIT License** باسم **Abdullah Qatan**. يسمح الترخيص بالاستخدام والنسخ والتعديل والتوزيع، بشرط إبقاء إشعار حقوق النشر ونص الترخيص، مع تقديم البرنامج كما هو دون ضمانات.
+```sh
+npm ci
+mkdir -p www/data/tafsir
+cp index.html LICENSE THIRD_PARTY_NOTICES.md www/
+cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
+npx cap add android
+python3 scripts/configure_capacitor_android.py
+npx cap sync android
+cd android && ./gradlew assembleDebug
+```
 
-## Google Play
+ملف `data/tafsir/en-mukhtasar.json` مستخرج آلياً من الحقل `QuranTafseer.Mukhtasaren` في قاعدة البيانات الرسمية. لتكرار الاستخراج، نزّل `quran.db` من [Tafsir Center على Hugging Face](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) ثم نفّذ:
 
-سير عمل `.github/workflows/deploy.yml` يبني AAB موقّعاً ويرفعه إلى المسار الداخلي في Google Play باستخدام أسرار GitHub الموجودة في إعدادات المستودع.
+```sh
+python3 scripts/export_english_tafsir.py /path/to/quran.db
+```
+
+يرفض السكربت أي قاعدة لا تطابق بصمة SHA-256 المثبتة فيه، ويتحقق من سلامة SQLite ووجود 6,236 مدخلاً غير فارغ. لا تُضمّن قاعدة البيانات الأصلية البالغة نحو 234 MB؛ يضم التطبيق فقط JSON التفسير الإنجليزي.
+
+`python3 scripts/generate_third_party_notices.py --check` يتحقق من جرد رخص npm، و`python3 scripts/check_inline_js.py` يفحص تركيب JavaScript المضمن. يشغّل CI الفحصين قبل البناء، وينشئ APK تصحيح مؤقتاً لسبعة أيام فقط. سير الإصدار `deploy.yml` يدوي؛ الرفع إلى Google Play الداخلي معطل افتراضياً ولا يحدث إلا باختيار صريح عند تشغيله.
+
+## الرخص وإسناد المحتوى
+
+كود التطبيق الأصلي مرخّص بـ **MIT © 2026 Abdullah Qatan**. تسمح MIT بالاستخدام التجاري وغير التجاري والنسخ والتعديل والتوزيع والترخيص من الباطن والبيع، مع إبقاء إشعار حقوق النشر ونص الرخصة. البرنامج مقدم بلا ضمان. النص الكامل في [`LICENSE`](LICENSE).
+
+يوثق [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) كل الحزم الـ93 وإصداراتها في `package-lock.json`: 69 MIT و11 ISC و10 Blue Oak وواحدة لكل من Apache-2.0 وUnlicense و0BSD. كما يشرح رخصة SIL Open Font License 1.1 للخطوط ورخصة Apache-2.0 لمكتبات AndroidX. تفاصيل البيانات الإنجليزية محفوظة في ملف JSON وإشعاراته.
+
+بيانات التفسير الإنجليزي مستخرجة من قاعدة Tafsir Center for Quranic Studies التي تعلن **CC BY 4.0**؛ الإسناد المطلوب هو “Tafsir Center for Quranic Studies (https://tafsir.net)” مع رابط الرخصة وبيان أن الحقل أعيد ترتيبه إلى JSON. مصدر الطبعة يذكر King Fahd Complex for the Printing of the Holy Quran. ينص ملف `DATA_SOURCES.md` لدى المصدر أيضاً على أن إعادة التوزيع التجاري لنصوص التفسير تتطلب إذن أصحاب الحقوق؛ وبسبب هذا القيد الإضافي، **لا تعتبر النسخة مصفّاة تجارياً حتى تأكيد الحق كتابياً**.
+
+بيانات القرآن والترجمات والصوت التي يطلبها التطبيق من AlQuran.cloud تخضع لشروط ومصادر مستقلة عن رخصتي MIT وCC BY. لا يعني وجود إشعار إسناد أن هذه البيانات أصبحت مرخصة MIT أو CC BY. راجع [شروط AlQuran.cloud](https://alquran.cloud/terms-and-conditions) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي إعادة توزيع أو استخدام تجاري.
+
+## التوقيع وأمن النشر
+
+لا تُحفظ مفاتيح التوقيع أو كلمات المرور في الشجرة الحالية؛ يستخدم بناء الإصدار متغيرات GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD` و`ANDROID_KEY_PASSWORD` و`ANDROID_KEY_ALIAS` و`PLAY_STORE_JSON_KEY`. لا يرفع سير CI ملفات APK/AAB إلى GitHub Releases، وسير إصدار المتجر يدوي. **تنبيه:** عُثر على ملف keystore في تاريخ Git السابق للمستودع الخاص؛ إيقاف استخدامه في workflow الحالي لا يمحو نسخ التاريخ ولا يبطل المفتاح. يلزم تدوير مفتاح الرفع عند الحاجة وتنظيف السجل بالتنسيق مع من لديه مستنسخات قبل اعتبار الإجراء الأمني مكتملاً.
+
+## وصف الإصدار
+
+النص المقترح لصفحة الإصدار موجود في [`RELEASE_NOTES_v1.0.5.md`](RELEASE_NOTES_v1.0.5.md). تجهيز هذه الملاحظات لا يحذف ملفات الإصدارات السابقة ولا ينشر إصدار GitHub/Google Play تلقائياً.

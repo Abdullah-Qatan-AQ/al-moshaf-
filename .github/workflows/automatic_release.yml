@@ -138,6 +138,9 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 scripts/configure_capacitor_android.py
+          # The generated adaptive XML is Capacitor's placeholder icon and
+          # overrides the PNGs on Android 8+; use the repository icon instead.
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "android/app/src/main/res/mipmap-${density}"
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"

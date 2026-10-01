@@ -95,7 +95,16 @@ jobs:
           cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
           npx cap add android
           npx cap sync android
+          # Use the repository icon; remove Capacitor's adaptive placeholder so
+          # Android does not prefer it over the density PNGs below.
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+          done
           python3 scripts/configure_capacitor_android.py
+          npx cap copy android
       - name: Build APK and AAB (unsigned release plus debug APK)
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}

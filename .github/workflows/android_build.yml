@@ -1,64 +1,80 @@
-name: Android CI (debug only)
+name: Android build artifacts
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name, for example 1.0.6'
+        required: true
+        default: '1.0.5'
+        type: string
+      version_code:
+        description: 'Integer version code, for example 106'
+        required: true
+        default: '105'
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  build-debug:
+  build-artifacts:
     runs-on: ubuntu-latest
+    env:
+      APP_VERSION_NAME: ${{ inputs.version_name || '1.0.5' }}
+      APP_VERSION_CODE: ${{ inputs.version_code || '105' }}
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Set up Android SDK 35
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
           accept-android-sdk-licenses: true
-
       - name: Install locked dependencies
         run: npm ci
-
-      - name: Validate notices and inline JavaScript
+      - name: Validate notices, content metadata, and inline JavaScript
         run: |
           python3 scripts/generate_third_party_notices.py --check
           python3 scripts/check_inline_js.py
           python3 scripts/check_bundled_tafsir.py
-
+          python3 scripts/audit_content_licenses.py
       - name: Prepare the Capacitor web app
         run: |
+          set -euo pipefail
           mkdir -p www/data/tafsir
-          cp index.html LICENSE THIRD_PARTY_NOTICES.md www/
+          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
           cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
+          sed -i "s#<head>#<head><script>window.__AL_MOSHAF_VERSION__='${APP_VERSION_NAME}';</script>#" www/index.html
           npx cap add android
           python3 scripts/configure_capacitor_android.py
           npx cap sync android
-
-      - name: Build a debug APK for CI verification
-        run: cd android && ./gradlew --no-daemon assembleDebug
-
-      - name: Store temporary CI artifact
+      - name: Build APK and AAB (unsigned release plus debug APK)
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
+            -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE"
+      - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: al-moshaf-debug-ci
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: al-moshaf-${{ env.APP_VERSION_NAME }}-android
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14

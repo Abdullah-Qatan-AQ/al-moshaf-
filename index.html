@@ -551,6 +551,7 @@ img,video,canvas,iframe{max-width:100%}
   window.__nativeStorageReady = nativePrefs ? nativePrefs.get({key:'mushaf_state'}).then(r=>{ if(r.value){ try{ Object.assign(memory,JSON.parse(r.value)||{}); }catch(e){} } }).catch(()=>{}) : Promise.resolve();
 })();
 // ==================== TRANSLATIONS (UI) ====================
+const APP_VERSION = window.__AL_MOSHAF_VERSION__ || '1.0.5';
 const UI = {
 ar: {
 app_title: '📖 المصحف الإلكتروني',
@@ -615,7 +616,7 @@ general: 'عام',
 clear_data: 'مسح جميع البيانات',
 clear_data_desc: 'حذف التحميل والمحفوظات',
 about: 'عن التطبيق',
-about_desc: 'المصحف الإلكتروني الشامل — الإصدار 1.0.5',
+about_desc: 'المصحف الإلكتروني الشامل — الإصدار ' + APP_VERSION,
 download_section: '📥 قسم التنزيلات',
 download_section_desc: 'حمّل المحتوى للعمل بدون إنترنت',
 download_quran_athkar: 'تحميل المصحف والأذكار',
@@ -782,7 +783,7 @@ notes: 'My Notes', note_title: 'Note title', note_body: 'Write your note...', sa
 general: 'General',clear_data: 'Clear All Data',
 clear_data_desc: 'Delete downloads and bookmarks',
 about: 'About App',
-about_desc: 'Comprehensive Digital Quran — version 1.0.5',
+about_desc: 'Comprehensive Digital Quran — version ' + APP_VERSION,
 download_section: '📥 Downloads Section',
 download_section_desc: 'Download content for offline use',
 download_quran_athkar: 'Download Quran & Athkar',
@@ -950,7 +951,7 @@ general: 'Umum',
 clear_data: 'Hapus Semua Data',
 clear_data_desc: 'Hapus unduhan dan penanda',
 about: 'Tentang Aplikasi',
-about_desc: 'Quran Digital Lengkap — versi 1.0.5',
+about_desc: 'Quran Digital Lengkap — versi ' + APP_VERSION,
 download_section: '📥 Bagian Unduhan',
 download_section_desc: 'Unduh konten untuk penggunaan offline',
 download_quran_athkar: 'Unduh Quran & Dzikir',
@@ -2802,7 +2803,7 @@ const content = document.getElementById('modalContent');
 if (!overlay || !title || !content) return;
 const copy = {
 ar: {
-title: 'عن التطبيق والتراخيص', intro: 'المصحف — إصدار 1.0.5', owner: 'كود التطبيق: MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والنسخ والتعديل والدمج والنشر والتوزيع والترخيص من الباطن والبيع، بشرط إبقاء إشعار حقوق النشر ونص الرخصة مع النسخ الجوهرية. يقدَّم البرنامج كما هو، بلا ضمان، ولا يتحمل المؤلفون مسؤولية الأضرار وفق حدود الرخصة.',
+title: 'عن التطبيق والتراخيص', intro: 'المصحف — إصدار ' + APP_VERSION, owner: 'كود التطبيق: MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والنسخ والتعديل والدمج والنشر والتوزيع والترخيص من الباطن والبيع، بشرط إبقاء إشعار حقوق النشر ونص الرخصة مع النسخ الجوهرية. يقدَّم البرنامج كما هو، بلا ضمان، ولا يتحمل المؤلفون مسؤولية الأضرار وفق حدود الرخصة.',
 licenses: [
 ['MIT — رخصة كود التطبيق والتبعيات', 'رخصة مفتوحة متساهلة تسمح بالاستخدام التجاري وغير التجاري والتعديل والتوزيع والدمج والبيع والترخيص من الباطن. الشرط الأساسي هو إرفاق إشعار حقوق النشر ونص الرخصة. لا يوجد ضمان أو مسؤولية عن الأضرار. <a href="https://spdx.org/licenses/MIT.html" target="_blank" rel="noreferrer">نص MIT الكامل</a>.'],
 ['Apache-2.0 — أباتشي 2.0', 'تسمح بالاستخدام والتعديل والتوزيع، وتتضمن منحة براءات اختراع صريحة. يجب إرفاق الرخصة والإشعارات، وبيان التغييرات في الملفات المعدلة، ولا تمنح حقوق العلامات التجارية. لا يوجد ضمان. <a href="https://spdx.org/licenses/Apache-2.0.html" target="_blank" rel="noreferrer">النص الكامل</a>.'],
@@ -2817,7 +2818,7 @@ deps: 'ملف القفل يثبت 93 حزمة npm: 69 MIT و11 ISC و10 Blue Oak
 data: 'المختصر الإنجليزي المرفق مرخّص CC BY 4.0، مصدره قاعدة Tafsir Center for Quranic Studies، ونسبة النص إلى King Fahd Complex for the Printing of the Holy Quran. بيانات التفسير غير متصلة بالإنترنت وتُعاد صياغة تنسيقها فقط إلى JSON. ترجمة Saheeh International ونصوص القرآن والصوتيات عبر AlQuran.cloud لها شروط وحقوق منفصلة عن MIT وCC BY؛ راجع المصادر قبل إعادة التوزيع التجاري. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">رخصة البيانات وإسنادها</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">شروط AlQuran.cloud</a>.'
 },
 en: {
-title: 'About the app & licenses', intro: 'Al-Moshaf — version 1.0.5', owner: 'Application code: MIT © 2026 Abdullah Qatan. You may use, copy, modify, merge, publish, distribute, sublicense, and sell copies, provided the copyright notice and license text remain with substantial copies. The software is provided as-is, without warranty or liability as stated in the license.',
+title: 'About the app & licenses', intro: 'Al-Moshaf — version ' + APP_VERSION, owner: 'Application code: MIT © 2026 Abdullah Qatan. You may use, copy, modify, merge, publish, distribute, sublicense, and sell copies, provided the copyright notice and license text remain with substantial copies. The software is provided as-is, without warranty or liability as stated in the license.',
 licenses: [
 ['MIT — app code and dependencies', 'Permissive open-source license allowing commercial and non-commercial use, modification, redistribution, sublicensing, and sale. Keep the copyright notice and license text. No warranty or liability. <a href="https://spdx.org/licenses/MIT.html" target="_blank" rel="noreferrer">Full text</a>.'],
 ['Apache-2.0', 'Permits use, modification, and redistribution; includes an express patent grant. Include the license and notices, mark modified files, and do not imply trademark rights. No warranty. <a href="https://spdx.org/licenses/Apache-2.0.html" target="_blank" rel="noreferrer">Full text</a>.'],
@@ -2832,7 +2833,7 @@ deps: 'The lockfile records 93 npm packages: 69 MIT, 11 ISC, 10 Blue Oak, and on
 data: 'The bundled English Al-Mukhtasar commentary is from Tafsir Center for Quranic Studies’ database and credits the King Fahd Complex for the Printing of the Holy Quran. The text is CC BY 4.0 and is bundled offline as JSON without altering its wording. Saheeh International translation, Quran text, and audio requested from AlQuran.cloud have separate terms and rights, not covered by MIT or CC BY. Review source terms before commercial redistribution. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license and attribution</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">AlQuran.cloud terms</a>.'
 },
 id: {
-title: 'Tentang aplikasi & lisensi', intro: 'Al-Moshaf — versi 1.0.5', owner: 'Kode aplikasi: MIT © 2026 Abdullah Qatan. Penggunaan, penyalinan, perubahan, distribusi, sublicensing, dan penjualan diizinkan selama pemberitahuan hak cipta dan teks lisensi disertakan. Perangkat lunak disediakan apa adanya tanpa jaminan atau tanggung jawab sesuai lisensi.',
+title: 'Tentang aplikasi & lisensi', intro: 'Al-Moshaf — versi ' + APP_VERSION, owner: 'Kode aplikasi: MIT © 2026 Abdullah Qatan. Penggunaan, penyalinan, perubahan, distribusi, sublicensing, dan penjualan diizinkan selama pemberitahuan hak cipta dan teks lisensi disertakan. Perangkat lunak disediakan apa adanya tanpa jaminan atau tanggung jawab sesuai lisensi.',
 licenses: [
 ['MIT', 'Lisensi sumber terbuka permisif yang mengizinkan penggunaan komersial/nonkomersial, perubahan, distribusi, dan penjualan. Sertakan pemberitahuan hak cipta dan teks lisensi; tanpa jaminan. <a href="https://spdx.org/licenses/MIT.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
 ['Apache-2.0', 'Mengizinkan penggunaan, perubahan, dan distribusi serta memberikan lisensi paten eksplisit. Sertakan lisensi dan pemberitahuan, tandai perubahan, dan tidak memberikan hak merek dagang. <a href="https://spdx.org/licenses/Apache-2.0.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],

@@ -1,6 +1,6 @@
 # المصحف — الإصدار الحالي الافتراضي 1.0.5
 
-تطبيق مصحف إلكتروني مبني بواجهة HTML داخل Android/Capacitor. قيمة **1.0.5 / 105** هي القيمة الافتراضية الحالية فقط وليست قيداً على الإصدارات اللاحقة؛ يمكن تمرير `versionName` و`versionCode` إلى Gradle وGitHub Actions في كل تحديث.
+تطبيق مصحف إلكتروني مبني بواجهة HTML داخل Android/Capacitor. قيمة **1.0.5 / 112** هي القيمة الافتراضية الحالية؛ رُفع `versionCode` فوق آخر إصدار منشور حتى يُقبل كتحديث دون حذف النسخة السابقة. يمكن تمرير `versionName` و`versionCode` إلى Gradle وGitHub Actions في كل تحديث.
 
 ## ما يتضمنه الإصدار
 
@@ -28,7 +28,7 @@ cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
   -PversionName=1.0.6 -PversionCode=106
 ```
 
-ويقبل سير GitHub Actions مدخلَي `version_name` و`version_code` عند تشغيله يدوياً.
+ويقبل سير GitHub Actions مدخلَي `version_name` و`version_code` عند تشغيله يدوياً، مع ضرورة أن يكون `versionCode` أكبر من آخر نسخة مثبتة.
 
 ملف `data/tafsir/en-mukhtasar.json` مستخرج آلياً من الحقل `QuranTafseer.Mukhtasaren` في قاعدة البيانات الرسمية. لتكرار الاستخراج، نزّل `quran.db` من [Tafsir Center على Hugging Face](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) ثم نفّذ:
 
@@ -38,7 +38,7 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 يرفض السكربت أي قاعدة لا تطابق بصمة SHA-256 المثبتة فيه، ويتحقق من سلامة SQLite ووجود 6,236 مدخلاً غير فارغ. لا تُضمّن قاعدة البيانات الأصلية البالغة نحو 234 MB؛ يضم التطبيق فقط JSON التفسير الإنجليزي.
 
-`python3 scripts/generate_third_party_notices.py --check` يتحقق من جرد رخص npm، و`python3 scripts/check_inline_js.py` يفحص تركيب JavaScript المضمن. يشغّل CI الفحصين قبل البناء، وينشئ APK تصحيح مؤقتاً لسبعة أيام فقط. سير الإصدار `deploy.yml` يدوي؛ الرفع إلى Google Play الداخلي معطل افتراضياً ولا يحدث إلا باختيار صريح عند تشغيله.
+`python3 scripts/generate_third_party_notices.py --check` يتحقق من جرد رخص npm، و`python3 scripts/check_inline_js.py` يفحص تركيب JavaScript المضمن. يشغّل CI الفحصين قبل البناء، وينشئ artifacts مؤقتة لمدة 14 يوماً. سير الإصدار `deploy.yml` يدوي؛ الرفع إلى Google Play الداخلي معطل افتراضياً ولا يحدث إلا باختيار صريح عند تشغيله.
 
 ## الرخص وإسناد المحتوى
 

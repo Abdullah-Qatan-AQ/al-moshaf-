@@ -1,0 +1,169 @@
+name: Automatic signed Android draft release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: automatic-release-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-draft-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+    steps:
+      - name: Check out source and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Calculate next version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest_tag="$(git tag --list 'v1.*' --sort=-v:refname | head -1)"
+          latest_tag="${latest_tag:-v1.0.5}"
+          version="${latest_tag#v}"
+          IFS=. read -r major minor patch <<< "$version"
+          next_patch=$((patch + 1))
+          version_name="${major}.${minor}.${next_patch}"
+          # Monotonically higher than the existing 1.0.5/versionCode 112.
+          version_code=$((100000 + major * 10000 + minor * 100 + next_patch))
+          tag="v${version_name}"
+          {
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+          echo "Building $version_name (versionCode $version_code)"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK 35
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate project and content licenses
+        run: |
+          python3 scripts/generate_third_party_notices.py --check
+          python3 scripts/check_inline_js.py
+          python3 scripts/check_bundled_tafsir.py
+          python3 scripts/audit_content_licenses.py
+
+      - name: Stage signing keystore from GitHub Secret
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/android-release.keystore
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo 'Missing ANDROID_KEYSTORE_BASE64'; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo 'Missing ANDROID_KEYSTORE_PASSWORD'; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo 'Missing ANDROID_KEY_ALIAS'; exit 1; }
+          KEY_PASSWORD_VALUE="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          {
+            echo "KEYSTORE=$KEYSTORE_PATH"
+            echo "STORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            echo "KEY_PASSWORD=$KEY_PASSWORD_VALUE"
+            echo "KEY_ALIAS=$ANDROID_KEY_ALIAS"
+          } >> "$GITHUB_ENV"
+
+      - name: Prepare Capacitor Android project
+        env:
+          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          mkdir -p www/data/tafsir
+          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
+          cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
+          sed -i "s#<head>#<head><script>window.__AL_MOSHAF_VERSION__='${APP_VERSION_NAME}';</script>#" www/index.html
+          npx cap add android
+          npx cap sync android
+          python3 scripts/configure_capacitor_android.py
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+          done
+          npx cap copy android
+
+      - name: Build signed APK and AAB
+        env:
+          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleRelease bundleRelease \
+            -PversionName="$APP_VERSION_NAME" \
+            -PversionCode="$APP_VERSION_CODE"
+
+      - name: Verify signature and package metadata
+        env:
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+          test -s android/app/build/outputs/bundle/release/app-release.aab
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging android/app/build/outputs/apk/release/app-release.apk | grep -F "versionCode='${VERSION_CODE}'"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-moshaf-${{ steps.version.outputs.version_name }}-signed-android
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or replace draft GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: المصحف — الإصدار ${{ steps.version.outputs.version_name }}
+          draft: true
+          prerelease: false
+          generate_release_notes: true
+          body: |
+            ## حالة الإصدار
+
+            هذه نسخة مسودة أنشأها البناء التلقائي من commit `${{ github.sha }}`.
+            راجع الملفات والوصف واختبر APK قبل الضغط على **Publish release**.
+
+            - **versionName:** `${{ steps.version.outputs.version_name }}`
+            - **versionCode:** `${{ steps.version.outputs.version_code }}`
+            - تم التحقق من توقيع APK عبر `apksigner`.
+            - تم إنشاء AAB للنشر في Google Play.
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+          fail_on_unmatched_files: true

@@ -28,7 +28,7 @@ cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
   -PversionName=1.0.6 -PversionCode=106
 ```
 
-ويقبل سير GitHub Actions مدخلَي `version_name` و`version_code` عند تشغيله يدوياً، مع ضرورة أن يكون `versionCode` أكبر من آخر نسخة مثبتة.
+يعمل `automatic_release.yml` تلقائياً عند كل `push` إلى `main`: يحسب النسخة التالية، ويبني APK/AAB موقّعين، ويرفعهما إلى GitHub Release **مسودة** فقط. يظل النشر النهائي بيدك عبر زر **Publish release**. كما يعمل `android_build.yml` للفحص وبناء artifacts عند Push وPull Request.
 
 ملف `data/tafsir/en-mukhtasar.json` مستخرج آلياً من الحقل `QuranTafseer.Mukhtasaren` في قاعدة البيانات الرسمية. لتكرار الاستخراج، نزّل `quran.db` من [Tafsir Center على Hugging Face](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) ثم نفّذ:
 
@@ -38,7 +38,7 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 يرفض السكربت أي قاعدة لا تطابق بصمة SHA-256 المثبتة فيه، ويتحقق من سلامة SQLite ووجود 6,236 مدخلاً غير فارغ. لا تُضمّن قاعدة البيانات الأصلية البالغة نحو 234 MB؛ يضم التطبيق فقط JSON التفسير الإنجليزي.
 
-`python3 scripts/generate_third_party_notices.py --check` يتحقق من جرد رخص npm، و`python3 scripts/check_inline_js.py` يفحص تركيب JavaScript المضمن. يشغّل CI الفحصين قبل البناء، وينشئ artifacts مؤقتة لمدة 14 يوماً. سير الإصدار `deploy.yml` يدوي؛ الرفع إلى Google Play الداخلي معطل افتراضياً ولا يحدث إلا باختيار صريح عند تشغيله.
+`python3 scripts/generate_third_party_notices.py --check` يتحقق من جرد رخص npm، و`python3 scripts/check_inline_js.py` يفحص تركيب JavaScript المضمن. يشغّل CI الفحوص قبل البناء، وينشئ artifacts مؤقتة. سير `deploy.yml` اليدوي مخصص للتشغيل عند الحاجة، والرفع إلى Google Play الداخلي معطل افتراضياً ولا يحدث إلا باختيار صريح.
 
 ## الرخص وإسناد المحتوى
 
@@ -52,8 +52,19 @@ python3 scripts/export_english_tafsir.py /path/to/quran.db
 
 ## التوقيع وأمن النشر
 
-لا تُحفظ مفاتيح التوقيع أو كلمات المرور في الشجرة الحالية؛ يستخدم بناء الإصدار متغيرات GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD` و`ANDROID_KEY_PASSWORD` و`ANDROID_KEY_ALIAS` و`PLAY_STORE_JSON_KEY`. لا يرفع سير CI ملفات APK/AAB إلى GitHub Releases، وسير إصدار المتجر يدوي. **تنبيه:** عُثر على ملف keystore في تاريخ Git السابق للمستودع الخاص؛ إيقاف استخدامه في workflow الحالي لا يمحو نسخ التاريخ ولا يبطل المفتاح. يلزم تدوير مفتاح الرفع عند الحاجة وتنظيف السجل بالتنسيق مع من لديه مستنسخات قبل اعتبار الإجراء الأمني مكتملاً.
+لا تُحفظ مفاتيح التوقيع أو كلمات المرور في الشجرة الحالية؛ يستخدم البناء متغيرات GitHub Actions Secrets: `ANDROID_KEYSTORE_BASE64` و`ANDROID_KEYSTORE_PASSWORD` و`ANDROID_KEY_PASSWORD` و`ANDROID_KEY_ALIAS` و`PLAY_STORE_JSON_KEY`. لا تضع أي قيمة سرية في Issues أو Pull Requests أو ملفات المستودع. يجب أن يكون keystore المرفوع هو نفسه المستخدم في الإصدارات السابقة حتى تُقبل التحديثات.
+
+لإضافة الأسرار من جهازك دون إرسالها في المحادثة، استخرج نسخة keystore الصحيحة محلياً ثم نفّذ:
+
+```sh
+base64 -w0 /path/to/quran-release.keystore | gh secret set ANDROID_KEYSTORE_BASE64 --repo Abdullah-Qatan-AQ/al-moshaf-
+printf '%s' 'ضع كلمة مرور keystore هنا' | gh secret set ANDROID_KEYSTORE_PASSWORD --repo Abdullah-Qatan-AQ/al-moshaf-
+printf '%s' 'ضع كلمة مرور المفتاح هنا' | gh secret set ANDROID_KEY_PASSWORD --repo Abdullah-Qatan-AQ/al-moshaf-
+printf '%s' 'اسم alias، مثل quran_alias' | gh secret set ANDROID_KEY_ALIAS --repo Abdullah-Qatan-AQ/al-moshaf-
+```
+
+يمكن تنفيذ ذلك من **GitHub → Settings → Secrets and variables → Actions → New repository secret** بدلاً من CLI. لا ترسل كلمات المرور أو ملف keystore لي؛ يكفي أن تضيفها بنفسك ثم تعيد تشغيل workflow.
 
 ## وصف الإصدار
 
-النص المقترح لصفحة الإصدار موجود في [`RELEASE_NOTES_v1.0.5.md`](RELEASE_NOTES_v1.0.5.md). تجهيز هذه الملاحظات لا يحذف ملفات الإصدارات السابقة ولا ينشر إصدار GitHub/Google Play تلقائياً.
+ينشئ workflow التلقائي مسودة مع وصف أولي وروابط APK/AAB. راجع الوصف واختبر APK ثم اضغط **Publish release**. لا يرفع AAB إلى Google Play تلقائياً؛ رفع المتجر يظل خطوة يدوية محمية.

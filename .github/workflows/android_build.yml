@@ -61,8 +61,8 @@ jobs:
           cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
           sed -i "s#<head>#<head><script>window.__AL_MOSHAF_VERSION__='${APP_VERSION_NAME}';</script>#" www/index.html
           npx cap add android
-          python3 scripts/configure_capacitor_android.py
           npx cap sync android
+          python3 scripts/configure_capacitor_android.py
       - name: Build APK and AAB (unsigned release plus debug APK)
         run: |
           cd android

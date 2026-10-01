@@ -83,7 +83,8 @@ jobs:
 
       - name: 🔐 تجهيز مفتاح التوقيع التاريخي داخل Runner
         run: |
-          git show 6df05fd:quran_final.keystore > android/app/quran_final.keystore
+          git fetch --no-tags origin 6df05fd4a560a6ed02b3e8b07818ce140e1a5f1d
+          git show 6df05fd4a560a6ed02b3e8b07818ce140e1a5f1d:quran_final.keystore > android/app/quran_final.keystore
           test -s android/app/quran_final.keystore || { echo "تعذر استعادة ملف التوقيع التاريخي"; exit 1; }
           chmod 600 android/app/quran_final.keystore
 

@@ -70,7 +70,7 @@ jobs:
           chmod 600 "$KEYSTORE_PATH"
           KEY_ALIAS_VALUE="$ANDROID_KEY_ALIAS"
           if [ -z "$KEY_ALIAS_VALUE" ]; then
-            KEY_ALIAS_VALUE="$(keytool -list -v -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | awk -F': ' '/^Alias name:/{print $2; exit}')"
+            KEY_ALIAS_VALUE="$(keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" | awk -F', ' 'NR > 1 {print $1; exit}')"
           fi
           KEY_PASSWORD_VALUE="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
           test -n "$KEY_ALIAS_VALUE" && test -n "$KEY_PASSWORD_VALUE" || {

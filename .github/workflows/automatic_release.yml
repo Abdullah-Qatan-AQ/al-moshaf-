@@ -86,9 +86,13 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
+          if ! KEYSTORE_DETAILS="$(LC_ALL=C keytool -list -v -keystore "$KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD 2>&1)"; then
+            echo 'Unable to open the decoded keystore with ANDROID_KEYSTORE_PASSWORD; verify the keystore Base64 and matching store password.'
+            exit 1
+          fi
           KEY_ALIAS_VALUE="$ANDROID_KEY_ALIAS"
           if [[ -z "$KEY_ALIAS_VALUE" ]]; then
-            KEY_ALIAS_VALUE="$(LC_ALL=C keytool -list -v -keystore "$KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD | awk -F': ' '/^Alias name: / {alias=$2} /^Entry type: PrivateKeyEntry/ {print alias; exit}')"
+            KEY_ALIAS_VALUE="$(printf '%s\n' "$KEYSTORE_DETAILS" | awk -F': ' '/^Alias name: / {alias=$2} /^Entry type: PrivateKeyEntry/ {print alias; exit}')"
           fi
           test -n "$KEY_ALIAS_VALUE" || { echo 'No private-key alias could be detected; set ANDROID_KEY_ALIAS explicitly.'; exit 1; }
           printf 'Using Android signing alias: %s\n' "$KEY_ALIAS_VALUE"

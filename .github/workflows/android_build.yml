@@ -35,6 +35,7 @@ jobs:
         env:
           MANUAL_VERSION_NAME: ${{ inputs.version_name }}
           MANUAL_VERSION_CODE: ${{ inputs.version_code }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [[ -n "$MANUAL_VERSION_NAME" || -n "$MANUAL_VERSION_CODE" ]]; then
@@ -45,7 +46,9 @@ jobs:
             version_name="$MANUAL_VERSION_NAME"
             version_code="$MANUAL_VERSION_CODE"
           else
-            latest_tag="$(git tag --list 'v1.*' --sort=-v:refname | head -1)"
+            # Draft releases may not have a Git tag ref yet, so include both
+            # repository tags and existing release/draft names.
+            latest_tag="$({ git tag --list 'v1.*'; gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName'; } | grep -E '^v1\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
             latest_tag="${latest_tag:-v0.0.0}"
             version="${latest_tag#v}"
             IFS=. read -r major minor patch <<< "$version"

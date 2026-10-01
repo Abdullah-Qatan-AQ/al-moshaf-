@@ -38,7 +38,7 @@ python3 scripts/configure_capacitor_android.py
 ## GitHub Actions والإصدار
 
 - `android_build.yml` يعمل عند كل Push إلى `main`، وكل Pull Request إلى `main`، أو يدويًا. يفحص الرخص والمحتوى وJavaScript، ثم ينشئ APK debug وAPK release غير موقّع وAAB كـ artifacts مؤقتة.
-- `automatic_release.yml` يعمل عند كل Push إلى `main` أو يدويًا. يحسب رقم الإصدار التالي من وسوم Git السابقة، ويحسب `versionCode` بشكل متزايد، ويضع القيم في بيانات Android أثناء البناء، ثم يبني APK/AAB موقّعين وينشئ **GitHub Release مسودة فقط**.
+- `automatic_release.yml` يعمل عند كل Push إلى `main` أو يدويًا. يحسب رقم الإصدار التالي من وسوم Git ومسودات GitHub الموجودة، ويحسب `versionCode` بشكل متزايد، ثم يبني APK/AAB موقّعين وينشئ **GitHub Release مسودة فقط**.
 - المسودة تحتوي على checksums وبيانات البناء ووصف أولي. راجع APK والوصف ثم اضغط **Publish release** يدويًا.
 - `deploy.yml` مخصص لتشغيل بناء موقّع يدويًا، مع خيار مستقل لرفع AAB إلى Google Play Internal Track. الخيار الافتراضي لا يرفع إلى Google Play.
 

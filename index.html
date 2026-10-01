@@ -454,7 +454,7 @@ body{font-family:var(--uf);background:var(--bg);color:var(--tx);font-size:15px;o
 </div>
 <div class="page" id="notesPage">
 <div class="search-ct"><div class="search-box"><span>📝</span><input type="text" id="notesSearchInput" placeholder="ملاحظاتي" readonly></div></div>
-<div class="notes-editor"><input id="noteTitle" placeholder="عنوان الملاحظة"><textarea id="noteBody" placeholder="اكتب ملاحظتك هنا..."></textarea><button class="download-btn" onclick="saveNote()">حفظ الملاحظة</button></div>
+<div class="notes-editor"><input id="noteTitle" placeholder="عنوان الملاحظة"><textarea id="noteBody" placeholder="اكتب ملاحظتك هنا..."></textarea><button class="download-btn" id="saveNoteBtn" onclick="saveNote()">حفظ الملاحظة</button></div>
 <div class="notes-list" id="notesList"></div>
 </div>
 <div class="page" id="settingsPage">
@@ -520,7 +520,13 @@ body{font-family:var(--uf);background:var(--bg);color:var(--tx);font-size:15px;o
   const browserStore = window.localStorage;
   const nativePrefs = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
   const memory = Object.create(null);
-  const persist = () => nativePrefs && nativePrefs.set({key:'mushaf_state', value:JSON.stringify(memory)}).catch(()=>{});
+  let saveQueue = Promise.resolve();
+  const persist = () => {
+    if (!nativePrefs) return Promise.resolve();
+    const snapshot = JSON.stringify(memory);
+    saveQueue = saveQueue.catch(() => {}).then(() => nativePrefs.set({key:'mushaf_state', value:snapshot}));
+    return saveQueue;
+  };
   const shim = {
     getItem(k){ return Object.prototype.hasOwnProperty.call(memory,k) ? memory[k] : (nativePrefs ? null : browserStore.getItem(k)); },
     setItem(k,v){ memory[k]=String(v); if(nativePrefs) persist(); else browserStore.setItem(k,String(v)); },
@@ -592,6 +598,7 @@ quran_font: 'خط المصحف',
 audio: 'الصوت',
 reciter: 'القارئ',
 auto_play: 'التشغيل التلقائي',
+notes: 'ملاحظاتي', note_title: 'عنوان الملاحظة', note_body: 'اكتب ملاحظتك هنا...', save_note: 'حفظ الملاحظة', delete_note: 'حذف', no_notes: 'لا توجد ملاحظات', add_first_note: 'أضف ملاحظتك الأولى', note_required: 'اكتب نص الملاحظة أولاً', note_saved: 'تم حفظ الملاحظة', note_title_default: 'ملاحظة', dhikr_item: 'الذكر', no_fixed_repeat: 'لا يوجد عدد محدد',
 general: 'عام',
 clear_data: 'مسح جميع البيانات',
 clear_data_desc: 'حذف التحميل والمحفوظات',
@@ -618,6 +625,7 @@ reset_athkar: '↺ إعادة تعيين تقدم الأذكار',
 reset_ruqyah: '↺ إعادة تعيين تقدم الرقية',
 general_settings: '⚙️ إعدادات عامة',
 athkar_reset_done: 'تم إعادة تعيين الأذكار',
+ruqyah_reset_done: 'تم إعادة تعيين تقدم الرقية',
 clear_confirm: 'هل تريد مسح جميع البيانات؟',
 data_cleared: 'تم مسح جميع البيانات',
 done: '✅ تم',
@@ -757,7 +765,8 @@ theme: 'Theme',
 quran_font: 'Quran Font',
 audio: 'Audio',
 reciter: 'Reciter',
-auto_play: 'Auto Play',
+auto_play: 'Continue to next verse',
+notes: 'My Notes', note_title: 'Note title', note_body: 'Write your note...', save_note: 'Save note', delete_note: 'Delete', no_notes: 'No notes yet', add_first_note: 'Add your first note', note_required: 'Write a note first', note_saved: 'Note saved', note_title_default: 'Note', dhikr_item: 'Dhikr', no_fixed_repeat: 'No fixed count',
 general: 'General',clear_data: 'Clear All Data',
 clear_data_desc: 'Delete downloads and bookmarks',
 about: 'About App',
@@ -784,6 +793,7 @@ reset_athkar: '↺ Reset Athkar Progress',
 reset_ruqyah: '↺ Reset Ruqyah Progress',
 general_settings: '⚙️ General Settings',
 athkar_reset_done: 'Athkar has been reset',
+ruqyah_reset_done: 'Ruqyah progress has been reset',
 clear_confirm: 'Do you want to clear all data?',
 data_cleared: 'All data has been cleared',
 done: '✅ Done',
@@ -922,7 +932,8 @@ theme: 'Tema',
 quran_font: 'Font Quran',
 audio: 'Audio',
 reciter: 'Qari',
-auto_play: 'Putar Otomatis',
+auto_play: 'Lanjutkan ke ayat berikutnya',
+notes: 'Catatan Saya', note_title: 'Judul catatan', note_body: 'Tulis catatan Anda...', save_note: 'Simpan catatan', delete_note: 'Hapus', no_notes: 'Belum ada catatan', add_first_note: 'Tambahkan catatan pertama Anda', note_required: 'Tulis catatan terlebih dahulu', note_saved: 'Catatan tersimpan', note_title_default: 'Catatan', dhikr_item: 'Dzikir', no_fixed_repeat: 'Tanpa jumlah khusus',
 general: 'Umum',
 clear_data: 'Hapus Semua Data',
 clear_data_desc: 'Hapus unduhan dan penanda',
@@ -950,6 +961,7 @@ reset_athkar: '↺ Reset Progres Dzikir',
 reset_ruqyah: '↺ Reset Progres Ruqyah',
 general_settings: '⚙️ Pengaturan Umum',
 athkar_reset_done: 'Dzikir telah direset',
+ruqyah_reset_done: 'Progres ruqyah telah direset',
 clear_confirm: 'Apakah Anda ingin menghapus semua data?',
 data_cleared: 'Semua data telah dihapus',
 done: '✅ Selesai',
@@ -1034,7 +1046,17 @@ all_langs: 'Semua Bahasa',
 };
 
 function t(key) {
-return (UI[currentLang] && UI[currentLang][key]) || (UI.ar[key]) || key;
+return (UI[currentLang] && UI[currentLang][key]) || UI.ar[key] || key;
+}
+
+function readStoredJSON(key, fallback) {
+try {
+const value = localStorage.getItem(key);
+if (!value) return fallback;
+const parsed = JSON.parse(value);
+if (Array.isArray(fallback)) return Array.isArray(parsed) ? parsed : fallback;
+return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : fallback;
+} catch (e) { return fallback; }
 }
 
 // ==================== QURAN EDITIONS ====================
@@ -1233,7 +1255,8 @@ const athkarData = {
             {text:"اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ وَأُشْهِدُ حَمَلَةَ عَرْشِكَ وَمَلائِكَتَكَ وَجَمِيعَ خَلْقِكَ أَنَّكَ أَنْتَ اللهُ لاَ إِلَٰهَ إِلاَّ أَنْتَ وَحْدَكَ لاَ شَرِيكَ لَكَ وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",text_en:"O Allah, I have reached the evening and I call You to witness, and I call the carriers of Your Throne, Your angels and all of Your creation to witness that You are Allah, none has the right to be worshipped but You alone, having no partner, and that Muhammad is Your servant and Your Messenger.",text_id:"Ya Allah, aku memasuki sore hari dengan mempersaksikan-Mu dan mempersaksikan para pemikul Arsy-Mu, malaikat-malaikat-Mu dan seluruh makhluk-Mu, bahwa Engkau adalah Allah, tidak ada tuhan selain Engkau Yang Maha Esa, tidak ada sekutu bagi-Mu, dan bahwa Muhammad adalah hamba-Mu dan utusan-Mu.",count:4,ref:"أبو داود"},
             {text:"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لاَ إِلَٰهَ إِلاَّ أَنْتَ",text_en:"O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. None has the right to be worshipped but You.",text_id:"Ya Allah, sehatkanlah badanku. Ya Allah, sehatkanlah pendengaranku. Ya Allah, sehatkanlah penglihatanku. Tidak ada tuhan selain Engkau.",count:3,ref:"أبو داود"},
             {text:"حَسْبِيَ اللهُ لاَ إِلَٰهَ إِلاَّ هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",text_en:"Allah is sufficient for me. None has the right to be worshipped but He. In Him I put my trust and He is the Lord of the Mighty Throne.",text_id:"Cukuplah Allah bagiku, tidak ada tuhan selain Dia. Kepada-Nya aku bertawakal dan Dia adalah Tuhan Arsy yang agung.",count:7,ref:"أبو داود"},
-            {text:"بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",text_en:"In the name of Allah with whose name nothing is harmed on earth nor in heaven, and He is the All-Hearing, the All-Knowing.",text_id:"Dengan nama Allah yang dengan nama-Nya tidak ada sesuatu pun yang membahayakan di bumi maupun di langit, dan Dia Maha Mendengar lagi Maha Mengetahui.",count:3,ref:"أبو داود والترمذي"}
+            {text:"بِسْمِ اللهِ الَّذِي لاَ يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الأَرْضِ وَلاَ فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",text_en:"In the name of Allah with whose name nothing is harmed on earth nor in heaven, and He is the All-Hearing, the All-Knowing.",text_id:"Dengan nama Allah yang dengan nama-Nya tidak ada sesuatu pun yang membahayakan di bumi maupun di langit, dan Dia Maha Mendengar lagi Maha Mengetahui.",count:3,ref:"أبو داود والترمذي"},
+            {text:"رَضِيتُ بِاللَّهِ رَبًّا وَبِالإِسْلَامِ دِينًا وَبِمُحَمَّدٍ نَبِيًّا",text_en:"I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad as my Prophet.",text_id:"Aku ridha Allah sebagai Tuhanku, Islam sebagai agamaku, dan Muhammad sebagai nabiku.",count:1,ref:"الترمذي: 3389 (حسن غريب)"}
         ]
     },
     afterPrayer: {
@@ -1284,7 +1307,10 @@ const athkarData = {
             {text:"رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",text_en:"Our Lord, grant us from among our wives and offspring comfort to our eyes and make us an example for the righteous.",text_id:"Ya Tuhan kami, anugerahkanlah kepada kami istri-istri kami dan keturunan kami sebagai penyenang hati (kami), dan jadikanlah kami imam bagi orang-orang yang bertakwa.",count:1,ref:"الفرقان: 74"},
             {text:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",text_en:"O Allah, help me to remember You, to give thanks to You, and to worship You in the best way.",text_id:"Ya Allah, tolonglah aku untuk senantiasa mengingat-Mu, bersyukur kepada-Mu, dan beribadah dengan baik kepada-Mu.",count:1,ref:"أبو داود والنسائي"},
             {text:"يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ",text_en:"O Turner of hearts, keep my heart firm upon Your religion.",text_id:"Wahai Dzat yang membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu.",count:1,ref:"الترمذي"},
-            {text:"اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ وَرَحْمَتِكَ فَإِنَّهُ لاَ يَمْلِكُهَا إِلاَّ أَنْتَ",text_en:"O Allah, I ask You for Your bounty and Your mercy, for none possesses them but You.",text_id:"Ya Allah, aku memohon kepada-Mu karunia-Mu dan rahmat-Mu, karena tidak ada yang memilikinya kecuali Engkau.",count:1,ref:"الطبراني"}
+            {text:"اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ وَرَحْمَتِكَ فَإِنَّهُ لاَ يَمْلِكُهَا إِلاَّ أَنْتَ",text_en:"O Allah, I ask You for Your bounty and Your mercy, for none possesses them but You.",text_id:"Ya Allah, aku memohon kepada-Mu karunia-Mu dan rahmat-Mu, karena tidak ada yang memilikinya kecuali Engkau.",count:1,ref:"الطبراني"},
+            {text:"رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً إِنَّكَ أَنتَ الْوَهَّابُ",text_en:"Our Lord, let not our hearts deviate after You have guided us and grant us mercy from Yourself. Indeed, You are the Bestower.",text_id:"Ya Tuhan kami, janganlah Engkau jadikan hati kami condong kepada kesesatan setelah Engkau beri petunjuk kepada kami; karuniakanlah rahmat dari sisi-Mu. Sungguh, Engkaulah Maha Pemberi.",count:1,ref:"آل عمران: 8"},
+            {text:"رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي",text_en:"My Lord, expand for me my breast, ease my task, and untie the knot from my tongue so that they may understand my speech.",text_id:"Ya Tuhanku, lapangkanlah dadaku, mudahkanlah urusanku, dan lepaskanlah kekakuan dari lidahku agar mereka mengerti perkataanku.",count:1,ref:"طه: 25-28"},
+            {text:"رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ وَأَعُوذُ بِكَ رَبِّ أَنْ يَحْضُرُونِ",text_en:"My Lord, I seek refuge in You from the incitements of the devils, and I seek refuge in You, my Lord, lest they be present with me.",text_id:"Ya Tuhanku, aku berlindung kepada-Mu dari bisikan-bisikan setan, dan aku berlindung kepada-Mu, ya Tuhanku, agar mereka tidak mendatangiku.",count:1,ref:"المؤمنون: 97-98"}
         ]
     },
     extra: {
@@ -1344,6 +1370,13 @@ const ruqyahData = {
                 text_en: 'The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], \'We make no distinction between any of His messengers.\' And they say, \'We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.\'',
                 text_id: 'Rasul (Muhammad) beriman kepada apa yang diturunkan kepadanya (Al-Qur\'an) dari Tuhannya, demikian pula orang-orang yang beriman. Semua beriman kepada Allah, malaikat-malaikat-Nya, kitab-kitab-Nya dan rasul-rasul-Nya. (Mereka berkata), \'Kami tidak membeda-bedakan seorang pun dari rasul-rasul-Nya.\' Dan mereka berkata, \'Kami dengar dan kami taat. Ampunilah kami, ya Tuhan kami, dan kepada-Mu tempat kembali.\'',
                 ref: 'البقرة: 285', repeat: 1
+            },
+            {
+                id: 'refuge_whispers', title: 'دعاء الاستعاذة من الوساوس', title_en: 'Prayer for Refuge from Whispers', title_id: 'Doa Berlindung dari Bisikan',
+                text: 'وَقُلْ رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ وَأَعُوذُ بِكَ رَبِّ أَنْ يَحْضُرُونِ',
+                text_en: 'And say, My Lord, I seek refuge in You from the incitements of the devils, and I seek refuge in You, my Lord, lest they be present with me.',
+                text_id: 'Dan katakanlah, Ya Tuhanku, aku berlindung kepada-Mu dari bisikan-bisikan setan, dan aku berlindung kepada-Mu, ya Tuhanku, agar mereka tidak mendatangiku.',
+                ref: 'المؤمنون: 97-98', repeat: 0
             }
         ]
     },
@@ -1360,7 +1393,7 @@ const ruqyahData = {
                 text: 'وَدَّ كَثِيرٌ مِنْ أَهْلِ الْكِتَابِ لَوْ يَرُدُّونَهُمْ مِنْ بَعْدِ إِيمَانِكُمْ كُفَّارًا حَسَدًا مِنْ عِنْدِ أَنْفُسِهِمْ',
                 text_en: 'Many of the People of the Scripture wish they could turn you back to disbelief after you have believed, out of envy from themselves.',
                 text_id: 'Banyak di antara Ahli Kitab menginginkan sekiranya mereka dapat mengembalikan kamu setelah kamu beriman menjadi kafir kembali, karena rasa dengki dalam diri mereka.',
-                ref: 'البقرة: 109', repeat: 7
+                ref: 'البقرة: 109', repeat: 0
             },
             {
                 id: 'eye_verse',
@@ -1368,7 +1401,7 @@ const ruqyahData = {
                 text: 'وَإِنْ يَكَادُ الَّذِينَ كَفَرُوا لَيُزْلِقُونَكَ بِأَبْصَارِهِمْ لَمَّا سَمِعُوا الذِّكْرَ وَيَقُولُونَ إِنَّهُ لَمَجْنُونٌ',
                 text_en: 'And indeed, those who disbelieve would almost make you slip with their eyes when they hear the message, and they say, \'Indeed, he is mad.\'',
                 text_id: 'Dan sesungguhnya orang-orang kafir itu hampir menggelincirkanmu dengan pandangan mata mereka, ketika mereka mendengar Al-Qur\'an dan mereka berkata, \'Dia (Muhammad) itu benar-benar orang gila.\'',
-                ref: 'القلم: 51', repeat: 7
+                ref: 'القلم: 51', repeat: 0
             },
             {
                 id: 'tabarak_allah',
@@ -1376,7 +1409,7 @@ const ruqyahData = {
                 text: 'وَلَوْلَا إِذْ دَخَلْتَ جَنَّتَكَ قُلْتَ مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ',
                 text_en: 'And why did you, when you entered your garden, not say, \'What Allah willed [has occurred]; there is no power except with Allah\'?',
                 text_id: 'Dan mengapa kamu tidak mengatakan waktu kamu memasuki kebunmu \'Maasyaallaah, laa quwwata illaa billaah\' (Sungguh atas kehendak Allah semua ini terwujud, tiada kekuatan kecuali dengan pertolongan Allah).',
-                ref: 'الكهف: 39', repeat: 7
+                ref: 'الكهف: 39', repeat: 0
             }
         ]
     },
@@ -1393,7 +1426,7 @@ const ruqyahData = {
                 text: 'فَلَمَّا أَلْقَوْا سَحَرُوا أَعْيُنَ النَّاسِ وَاسْتَرْهَبُوهُمْ وَجَاءُوا بِسِحْرٍ عَظِيمٍ * وَأَوْحَيْنَا إِلَى مُوسَى أَنْ أَلْقِ عَصَاكَ فَإِذَا هِيَ تَلْقَفُ مَا يَأْفِكُونَ * فَوَقَعَ الْحَقُّ وَبَطَلَ مَا كَانُوا يَعْمَلُونَ',
                 text_en: 'So when they threw, they bewitched the eyes of the people and struck them with fear, and they presented a great magic. And We inspired to Moses, \'Throw your staff,\' and at once it devoured what they were falsifying. So the truth was established, and abolished was what they were doing.',
                 text_id: 'Maka setelah mereka melemparkan, mereka menyihir mata orang banyak dan menjadikan orang banyak itu takut, karena mereka memperlihatkan sihir yang besar (menakjubkan). Dan Kami wahyukan kepada Musa, \'Lemparkanlah tongkatmu!\' Maka tiba-tiba tongkat itu menelan apa yang mereka palsukan. Maka terjadilah kebenaran dan batallah apa yang telah mereka kerjakan.',
-                ref: 'الأعراف: 116-118', repeat: 7
+                ref: 'الأعراف: 116-118', repeat: 0
             },
             {
                 id: 'magic_verse_2',
@@ -1401,7 +1434,7 @@ const ruqyahData = {
                 text: 'فَلَمَّا أَلْقَوْا قَالَ مُوسَى مَا جِئْتُمْ بِهِ السِّحْرُ إِنَّ اللَّهَ سَيُبْطِلُهُ إِنَّ اللَّهَ لَا يُصْلِحُ عَمَلَ الْمُفْسِدِينَ',
                 text_en: 'When they had thrown, Moses said, \'What you have brought is [only] magic. Indeed, Allah will expose its worthlessness. Indeed, Allah does not amend the work of corrupters.\'',
                 text_id: 'Setelah mereka melemparkan, Musa berkata, \'Apa yang kamu bawa itu adalah sihir, sesungguhnya Allah akan menjadikannya tidak berfaedah. Sesungguhnya Allah tidak membiarkan terus berlangsungnya pekerjaan orang-orang yang membuat kerusakan.\'',
-                ref: 'يونس: 81', repeat: 7
+                ref: 'يونس: 81', repeat: 0
             },
             {
                 id: 'magic_verse_3',
@@ -1409,7 +1442,7 @@ const ruqyahData = {
                 text: 'إِنَّمَا صَنَعُوا كَيْدُ سَاحِرٍ ۖ وَلَا يُفْلِحُ السَّاحِرُ حَيْثُ أَتَىٰ',
                 text_en: 'What they have crafted is but the trick of a magician, and the magician will not succeed wherever he is.',
                 text_id: 'Sesungguhnya apa yang mereka perbuat itu adalah tipu daya tukang sihir (belaka). Dan tidak akan menang tukang sihir itu, dari mana saja ia datang.',
-                ref: 'طه: 69', repeat: 7
+                ref: 'طه: 69', repeat: 0
             }
         ]
     },
@@ -1427,6 +1460,13 @@ const ruqyahData = {
                 text_en: 'In the name of Allah, the Entirely Merciful, the Especially Merciful. [All] praise is [due] to Allah, Lord of the worlds - The Entirely Merciful, the Especially Merciful, Sovereign of the Day of Recompense. It is You we worship and You we ask for help. Guide us to the straight path - The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray.',
                 text_id: 'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang. Segala puji bagi Allah, Tuhan seluruh alam, Yang Maha Pengasih, Maha Penyayang, Pemilik hari pembalasan. Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan. Tunjukilah kami jalan yang lurus, (yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pula jalan) mereka yang sesat.',
                 ref: 'الفاتحة', repeat: 7
+            },
+            {
+                id: 'quran_healing', title: 'آية الشفاء والرحمة', title_en: 'Verse of Healing and Mercy', title_id: 'Ayat Kesembuhan dan Rahmat',
+                text: 'وَنُنَزِّلُ مِنَ الْقُرْآنِ مَا هُوَ شِفَاءٌ وَرَحْمَةٌ لِلْمُؤْمِنِينَ وَلَا يَزِيدُ الظَّالِمِينَ إِلَّا خَسَارًا',
+                text_en: 'We send down of the Quran that which is healing and mercy for the believers, but it does not increase the wrongdoers except in loss.',
+                text_id: 'Kami turunkan dari Al-Qur’an sesuatu yang menjadi penawar dan rahmat bagi orang-orang yang beriman, sedangkan bagi orang-orang zalim hal itu hanya menambah kerugian.',
+                ref: 'الإسراء: 82', repeat: 0
             },
             {
                 id: 'dua_healing_1',
@@ -1539,7 +1579,7 @@ function saveReadingPosition(kind, value) {
   readingPositions[kind] = {...value, updatedAt: Date.now()};
   localStorage.setItem('mq_readingPositions', JSON.stringify(readingPositions));
 }
-const defaultSettings = {theme:'gold',fontSize:26,reciterIndex:0,autoPlay:true};
+const defaultSettings = {theme:'gold',fontSize:26,reciterIndex:0,autoPlay:false};
 settings = {...defaultSettings, ...settings};
 
 // ==================== IndexedDB ====================
@@ -1600,6 +1640,17 @@ tx.onerror = () => reject();
 
 // ==================== LANGUAGE ====================
 function setLanguage(lang) {
+lang = ['ar', 'en', 'id'].includes(lang) ? lang : 'ar';
+const languageChanged = currentLang !== lang;
+if (languageChanged && typeof pageLoadToken === 'number') pageLoadToken++;
+if (languageChanged && typeof tafsirLoadToken === 'number') tafsirLoadToken++;
+if (languageChanged && typeof ayahTafsirToken === 'number') ayahTafsirToken++;
+if (languageChanged && typeof tafsirSearchToken === 'number') tafsirSearchToken++;
+if (languageChanged && typeof quranSearchToken === 'number') quranSearchToken++;
+const selectedTafsirSurah = document.getElementById('tafsirSurahSelect')?.value || '';
+const activePageId = document.querySelector('.page.active')?.id;
+const activeAthkarKey = readingPositions?.athkar?.key;
+const activeRuqyahCatId = activeRuqyahCategory;
 currentLang = lang;
 document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
@@ -1618,13 +1669,20 @@ renderCounter();
 renderBottomNav();
 renderSettings();
 renderStats();
+renderNotes();
 initTafsirPage();
+const tafsirSurahSelect = document.getElementById('tafsirSurahSelect');
+if (tafsirSurahSelect && selectedTafsirSurah && [...tafsirSurahSelect.options].some(o => o.value === selectedTafsirSurah)) tafsirSurahSelect.value = selectedTafsirSurah;
+if (languageChanged && tafsirSurahSelect?.value && document.getElementById('tafsirPage')?.classList.contains('active')) loadTafsirSurah();
 initRuqyahPage();
+if (languageChanged && activePageId === 'athkarReaderPage' && activeAthkarKey && athkarData[activeAthkarKey]) openAthkar(activeAthkarKey);
+if (languageChanged && activePageId === 'ruqyahPage' && activeRuqyahCatId && ruqyahData[activeRuqyahCatId]) openRuqyahCategory(activeRuqyahCatId);
 updateOnlineStatus();
 updateDownloadStatus();
 updateTafsirDownloadStatus();
 updateRuqyahDownloadStatus();
 updateMegaDownloadStatus();
+if (languageChanged && document.getElementById('readerPage')?.classList.contains('active')) openPage(currentPage);
 document.getElementById('statusBarTitle').textContent = t('app_title');
 document.getElementById('mainHeaderTitle').textContent = t('main_title');
 document.getElementById('homeSearch').placeholder = t('search_surah');
@@ -1637,6 +1695,10 @@ document.getElementById('statsSearchInput').placeholder = t('search_stats');
 document.getElementById('juzSearchInput').placeholder = t('search_juz');
 document.getElementById('tafsirSearch').placeholder = t('search_tafsir');
 document.getElementById('ruqyahSearch').placeholder = t('search_ruqyah');
+document.getElementById('notesSearchInput').placeholder = t('notes');
+document.getElementById('noteTitle').placeholder = t('note_title');
+document.getElementById('noteBody').placeholder = t('note_body');
+document.getElementById('saveNoteBtn').textContent = t('save_note');
 document.getElementById('searchInput').placeholder = t('search_quran');
 document.getElementById('pageLabel').textContent = t('page') + ':';
 document.getElementById('goToPageBtn').textContent = t('go_to');
@@ -1669,16 +1731,22 @@ document.getElementById('langSelector').classList.toggle('active');
 // ==================== INIT ====================
 async function init() {
 await (window.__nativeStorageReady || Promise.resolve());
-bookmarks = JSON.parse(localStorage.getItem('mq_bk') || '[]');
-settings = {...defaultSettings, ...JSON.parse(localStorage.getItem('mq_settings') || '{}')};
-lastRead = JSON.parse(localStorage.getItem('mq_lastRead') || 'null');
-notes = JSON.parse(localStorage.getItem('mq_notes') || '[]');
-readingPositions = JSON.parse(localStorage.getItem('mq_readingPositions') || '{}');
-athkarProgress = JSON.parse(localStorage.getItem('mq_athkarProgress') || '{}');
-ruqyahProgress = JSON.parse(localStorage.getItem('mq_ruqyahProgress') || '{}');
-ruqyahCounters = JSON.parse(localStorage.getItem('mq_ruqyahCounters') || '{}');
+bookmarks = readStoredJSON('mq_bk', []).filter(b => b && Number.isInteger(Number(b.page)) && Number(b.page) >= 1 && Number(b.page) <= 604).map(b => ({...b, page:Number(b.page), surahNames:String(b.surahNames || '')}));
+settings = {...defaultSettings, ...readStoredJSON('mq_settings', {})};
+if (!['gold','light','dark','sepia','blue','rose','midnight'].includes(settings.theme)) settings.theme = defaultSettings.theme;
+settings.fontSize = Math.max(18, Math.min(44, Number(settings.fontSize) || defaultSettings.fontSize));
+settings.reciterIndex = Math.max(0, Math.min(reciters.length - 1, Number(settings.reciterIndex) || 0));
+settings.autoPlay = settings.autoPlay === true;
+lastRead = readStoredJSON('mq_lastRead', null);
+if (!lastRead || !Number.isInteger(Number(lastRead.page)) || Number(lastRead.page) < 1 || Number(lastRead.page) > 604) lastRead = null; else lastRead = {...lastRead, page:Number(lastRead.page)};
+notes = (() => { try { const value = JSON.parse(localStorage.getItem('mq_notes') || '[]'); return Array.isArray(value) ? value : []; } catch (e) { return []; } })();
+readingPositions = readStoredJSON('mq_readingPositions', {});
+athkarProgress = readStoredJSON('mq_athkarProgress', {});
+ruqyahProgress = readStoredJSON('mq_ruqyahProgress', {});
+ruqyahCounters = readStoredJSON('mq_ruqyahCounters', {});
 currentTafsirSource = localStorage.getItem('mq_tafsirSource') || 'ar.jalalayn';
-const savedLang = localStorage.getItem('mq_language') || 'ar';
+const storedLang = localStorage.getItem('mq_language') || 'ar';
+const savedLang = ['ar', 'en', 'id'].includes(storedLang) ? storedLang : 'ar';
 try {
 if (typeof indexedDB !== 'undefined') {
 await openDB();
@@ -1689,6 +1757,7 @@ console.log('IndexedDB not supported');
 setLanguage(savedLang);
 window.addEventListener('online', updateOnlineStatus);
 window.addEventListener('offline', updateOnlineStatus);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 }
 
 function applySettings() {
@@ -1811,7 +1880,10 @@ const a = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];return n.toString(
 }
 
 // ==================== PAGE LOADING ====================
+let pageLoadToken = 0;
 async function openPage(p) {if (p < 1 || p > 604) return;
+const loadToken = ++pageLoadToken;
+const requestLang = currentLang;
 currentPage = p;
 document.querySelectorAll('.page').forEach(pg => pg.classList.remove('active'));
 const readerPage = document.getElementById('readerPage');
@@ -1829,10 +1901,10 @@ const readerTitle = document.getElementById('readerTitle');
 if(readerTitle) readerTitle.textContent = surahsOnPage.map(s => t('surah_with_name') + getSurahName(s)).join(' • ') || 'القرآن الكريم';
 const goToInput = document.getElementById('goToPageInput');
 if(goToInput) goToInput.value = p;
-const edition = quranEditions[currentLang] || quranEditions.ar;
+const edition = quranEditions[requestLang] || quranEditions.ar;
 try {
 let pageData = null;
-const cacheKey = `page_${currentLang}_${p}`;
+const cacheKey = `page_${requestLang}_${p}`;
 if (db) {
 pageData = await dbGet('pages', cacheKey);
 }
@@ -1840,24 +1912,27 @@ if (!pageData && isOnline) {
 const resp = await fetch(`https://api.alquran.cloud/v1/page/${p}/${edition}`);
 const data = await resp.json();
 if (data.code === 200 && data.data && data.data.ayahs) {
-pageData = {pageNum: cacheKey, lang: currentLang, ayahs: data.data.ayahs, timestamp: Date.now()};
+pageData = {pageNum: cacheKey, lang: requestLang, ayahs: data.data.ayahs, timestamp: Date.now()};
 if (db) {
 await dbPut('pages', pageData);
 updateCachedCount();
 }
 }
 }
+if (loadToken !== pageLoadToken) return;
 if (pageData && pageData.ayahs) {
 renderPage(pageData);
+lastRead = {page: p, timestamp: Date.now()};
+localStorage.setItem('mq_lastRead', JSON.stringify(lastRead));
+renderLastReadCard();
 } else {
-if(loading) loading.innerHTML = `<div class="spinner"></div><div class="loading-text">${t('load_error')}</div>`;
+if(loading) loading.innerHTML = `<div class="loading-text">${t('load_error')}</div><button onclick="openPage(${p})" style="margin-top:12px;padding:8px 20px;background:var(--p);color:#fff;border:none;border-radius:8px;cursor:pointer">${t('retry')}</button>`;
 }
 } catch(e) {
+if (loadToken !== pageLoadToken) return;
 console.error('Error loading page:', e);
-if(loading) loading.innerHTML = `<div class="spinner"></div><div class="loading-text">${t('load_fail')}</div><button onclick="openPage(${p})" style="margin-top:12px;padding:8px 20px;background:var(--p);color:#fff;border:none;border-radius:8px;cursor:pointer">${t('retry')}</button>`;
+if(loading) loading.innerHTML = `<div class="loading-text">${t('load_fail')}</div><button onclick="openPage(${p})" style="margin-top:12px;padding:8px 20px;background:var(--p);color:#fff;border:none;border-radius:8px;cursor:pointer">${t('retry')}</button>`;
 }
-lastRead = {page: p, timestamp: Date.now()};localStorage.setItem('mq_lastRead', JSON.stringify(lastRead));
-renderLastReadCard();
 }
 
 function renderPage(pageData) {const ayahs = pageData.ayahs;
@@ -1871,7 +1946,7 @@ if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !==
 html += `<div class="basmala">${t('basmala')}</div>`;
 }
 const text = ayah.text || '';
-html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${text}</span>`;
+html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
 if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
 html += ` ﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾ `;
 });
@@ -1912,18 +1987,20 @@ else showToast(t('enter_valid_page'));
 }
 async function preloadAdjacentPages() {
 if (!isOnline || !db) return;
-const edition = quranEditions[currentLang] || quranEditions.ar;
-const pages = [currentPage-1, currentPage+1, currentPage-2, currentPage+2];
+const requestLang = currentLang;
+const basePage = currentPage;
+const edition = quranEditions[requestLang] || quranEditions.ar;
+const pages = [basePage-1, basePage+1, basePage-2, basePage+2];
 for (const p of pages) {
 if (p >= 1 && p <= 604) {
-const cacheKey = `page_${currentLang}_${p}`;
+const cacheKey = `page_${requestLang}_${p}`;
 try {
 const cached = await dbGet('pages', cacheKey);
 if (!cached) {
 fetch(`https://api.alquran.cloud/v1/page/${p}/${edition}`)
 .then(r => r.json()).then(data => {
 if (data.code === 200 && data.data && data.data.ayahs) {
-dbPut('pages', {pageNum: cacheKey, lang: currentLang, ayahs: data.data.ayahs, timestamp: Date.now()});
+dbPut('pages', {pageNum: cacheKey, lang: requestLang, ayahs: data.data.ayahs, timestamp: Date.now()});
 updateCachedCount();
 }
 }).catch(() => {});
@@ -1962,7 +2039,7 @@ list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</d
 <div class="bookmark-item" onclick="openPage(${b.page})">
 <div class="bookmark-icon-box">🔖</div>
 <div class="bookmark-info">
-<div class="bookmark-surah">${b.surahNames}</div>
+<div class="bookmark-surah">${escapeHtml(b.surahNames)}</div>
 <div class="bookmark-detail">${t('page')} ${b.page} ${t('page_of')}</div>
 </div>
 <button class="bookmark-del" onclick="event.stopPropagation();removeBookmark(${b.page})">🗑️</button>
@@ -2021,7 +2098,7 @@ content.innerHTML = cat.items.map((item, i) => `
 <div class="athkar-card">
 <div class="athkar-card-header" onclick="toggleAthkarCard(this)">
 <div>
-<div class="athkar-card-title">${currentLang==='ar'?'الذكر':'Dzikir'} ${i + 1}</div>
+<div class="athkar-card-title">${t('dhikr_item')} ${i + 1}</div>
 <div class="athkar-card-count">${item.ref} • ${t('repeat')}: ${item.count > 1 ? item.count + ' ' + t('times') : t('once')}</div>
 </div>
 <span style="font-size:18px;color:var(--txm)">▼</span>
@@ -2123,6 +2200,7 @@ text.textContent = counterTarget;
 
 // ==================== AUDIO ====================
 function playAyahAudio(surahNum, ayahNum) {
+stopRuqyahAudio();
 const reciter = reciters[settings.reciterIndex];
 let absAyah = 0;for (let i = 0; i < surahNum - 1; i++) {
 absAyah += surahs[i].v;
@@ -2134,7 +2212,12 @@ if(!audio) return;
 audio.src = url;
 audio.play().catch(e => {
 console.log('Audio play error:', e);
+if (currentAudioSurah === surahNum && currentAudioAyah === ayahNum) {
+isPlaying = false;
+const player = document.getElementById('audioPlayer'); if (player) player.classList.remove('active');
+const button = document.getElementById('playPauseBtn'); if (button) button.textContent = '▶';
 showToast(t('audio_error'));
+}
 });
 isPlaying = true;
 currentAudioAyah = ayahNum;
@@ -2144,7 +2227,7 @@ const audioSurahName = document.getElementById('audioSurahName');
 const audioReciterName = document.getElementById('audioReciterName');
 const audioPlayer = document.getElementById('audioPlayer');
 const playPauseBtn = document.getElementById('playPauseBtn');
-if(audioSurahName) audioSurahName.textContent = `${t('surah_with_name')}${getSurahName(surah||surahs[0])} - ${t('ayah_word')} ${ayahNum}`;
+if(audioSurahName) audioSurahName.textContent = `${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))} - ${t('ayah_word')} ${ayahNum}`;
 if(audioReciterName) audioReciterName.textContent = getReciterName(reciter);
 if(audioPlayer) audioPlayer.classList.add('active');
 if(playPauseBtn) playPauseBtn.textContent = '⏸';
@@ -2176,7 +2259,7 @@ if (isPlaying) {
 audio.pause();isPlaying = false;
 btn.textContent = '▶';
 } else {
-audio.play().catch(()=>{});
+audio.play().catch(()=>{isPlaying=false;btn.textContent='▶';showToast(t('audio_error'));});
 isPlaying = true;
 btn.textContent = '⏸';
 }
@@ -2200,9 +2283,11 @@ const audio = document.getElementById('audioElement');
 const player = document.getElementById('audioPlayer');
 if(audio) {
 audio.pause();
-audio.src = '';
+audio.onended = null; audio.onerror = null; audio.ontimeupdate = null;
+audio.removeAttribute('src'); audio.load();
 }
-isPlaying = false;
+isPlaying = false; currentAudioAyah = 0; currentAudioSurah = 0;
+const button = document.getElementById('playPauseBtn'); if (button) button.textContent = '▶';
 if(player) player.classList.remove('active');
 }
 
@@ -2212,7 +2297,10 @@ const input = document.getElementById('searchInput');
 if(input) input.focus();
 }, 300); }
 
+let quranSearchToken = 0;
 async function searchQuran(query) {
+const searchToken = ++quranSearchToken;
+query = String(query || '').trim();
 if (query.length < 2) {const results = document.getElementById('searchResults');
 if(results) results.innerHTML = '';
 return;
@@ -2226,11 +2314,12 @@ try {
 const edition = quranEditions[currentLang] || 'ar';
 const resp = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/${edition}`);
 const data = await resp.json();
+if (searchToken !== quranSearchToken) return;
 if (data.code === 200 && data.data && data.data.count > 0) {r.innerHTML = data.data.matches.slice(0, 50).map(m => {
 const s = surahs.find(x => x.n === m.surah.number);
-const hl = m.text.replace(new RegExp(`(${query})`, 'gi'), '<span class="hl">$1</span>');
+const hl = highlightHtml(m.text, query, 'hl');
 return `<div class="search-result-item" onclick="openPage(${s?.sp || 1})">
-<div class="search-result-header"><span class="search-result-surah">${t('surah_with_name')}${getSurahName(s||surahs[0])}</span><span class="search-result-ayah-num">${t('ayah_word')} ${m.numberInSurah}</span></div>
+<div class="search-result-header"><span class="search-result-surah">${t('surah_with_name')}${escapeHtml(getSurahName(s||surahs[0]))}</span><span class="search-result-ayah-num">${t('ayah_word')} ${m.numberInSurah}</span></div>
 <div class="search-result-text">${hl}</div>
 </div>`;
 }).join('');
@@ -2238,6 +2327,7 @@ return `<div class="search-result-item" onclick="openPage(${s?.sp || 1})">
 r.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">${t('no_results')}</div></div>`;
 }
 } catch(e) {
+if (searchToken !== quranSearchToken) return;
 r.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('search_error')}</div></div>`;
 }
 }, 600);
@@ -2433,7 +2523,7 @@ const items = [
 {id:'home', icon:'<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>', label:t('home')},
 {id:'counter', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('counter_short')},
 {id:'athkar', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('athkar_short')},
-{id:'notes', icon:'<svg viewBox="0 0 24 24"><path d="M4 4h16v13H7l-3 3V4zm3 3v2h10V7H7zm0 4v2h7v-2H7z"/></svg>', label:'ملاحظات'},
+{id:'notes', icon:'<svg viewBox="0 0 24 24"><path d="M4 4h16v13H7l-3 3V4zm3 3v2h10V7H7zm0 4v2h7v-2H7z"/></svg>', label:t('notes')},
 {id:'bookmarks', icon:'<svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>', label:t('bookmarks_short')},
 {id:'search', icon:'<svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>', label:t('search')},
 {id:'tafsir', icon:'<svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>', label:t('tafsir')},
@@ -2450,6 +2540,10 @@ const activeId = activePage ? activePage.id.replace('Page','') : 'home';nav.inne
 }
 
 function showPage(page) {
+activeRuqyahCategory = null;
+if (typeof pageLoadToken === 'number') pageLoadToken++;
+closeAudio();
+stopRuqyahAudio();
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const map = {
 home:'homePage',juz:'juzPage',bookmarks:'bookmarksPage',notes:'notesPage',
@@ -2718,6 +2812,7 @@ showToast(t('reciter_changed'));
 function toggleAthkarSettings() {const modalTitle = document.getElementById('modalTitle');
 const modalContent = document.getElementById('modalContent');const modalOverlay = document.getElementById('modalOverlay');
 if(!modalTitle || !modalContent || !modalOverlay) return;
+if (modalOverlay.classList.contains('active') && modalTitle.textContent === t('athkar_settings')) return;
 modalTitle.textContent = t('athkar_settings');
 modalContent.innerHTML = `
 <button class="download-btn" onclick="resetAthkarProgress()" style="margin-bottom:10px">${t('reset_athkar')}</button>
@@ -2736,35 +2831,35 @@ renderAthkarCategories();
 
 async function clearAllData() {
 if (confirm(t('clear_confirm'))) {
-localStorage.removeItem('mq_bk');
-localStorage.removeItem('mq_settings');
-localStorage.removeItem('mq_lastRead');
-localStorage.removeItem('mq_athkarProgress');
-localStorage.removeItem('mq_counterCount');
-localStorage.removeItem('mq_counterPhrase');
-localStorage.removeItem('mq_tafsirSource');
-localStorage.removeItem('mq_ruqyahProgress');
-localStorage.removeItem('mq_ruqyahCounters');
-localStorage.removeItem('mq_ruqyahDownloaded');
-localStorage.removeItem('mq_megaDownloaded');
+closeAudio();
+stopRuqyahAudio();
+const languageToKeep = currentLang;
+if (typeof pageLoadToken === 'number') pageLoadToken++;
+localStorage.clear();
+localStorage.setItem('mq_language', languageToKeep);
 if (db) {
 try { await dbClear('pages'); } catch(e) {}
 try { await dbClear('athkar'); } catch(e) {}
 try { await dbClear('tafsir'); } catch(e) {}
 try { await dbClear('ruqyah'); } catch(e) {}
 }
-bookmarks = []; lastRead = null; athkarProgress = {};
-counterCount = 0; counterPhrase = 'سبحان الله';
+bookmarks = []; lastRead = null; notes = []; readingPositions = {}; athkarProgress = {}; ruqyahProgress = {}; ruqyahCounters = {};
+counterCount = 0; counterPhrase = 'سبحان الله'; counterTarget = 33;
+currentTafsirSource = 'ar.jalalayn';
 settings = {...defaultSettings};
 applySettings();
 renderSurahList(); renderLastReadCard(); renderAthkarCategories();
 renderCounter();
+renderNotes();
+renderBookmarks();
+renderSettings();
+renderStats();
 showToast(t('data_cleared'));
 }
 }
 
 // ==================== MODAL & TOAST ====================
-function closeModal(e) { if (e && e.target !== e.currentTarget) return; const overlay = document.getElementById('modalOverlay'); if(overlay) overlay.classList.remove('active'); }
+function closeModal(e) { if (e && e.target !== e.currentTarget) return; ayahTafsirToken++; const overlay = document.getElementById('modalOverlay'); if(overlay) overlay.classList.remove('active'); }
 function showToast(msg) {
 const tt = document.getElementById('toast');
 if(!tt) return;tt.textContent = msg;
@@ -2785,6 +2880,8 @@ if (diff > 0) nextPage(); else prevPage();
 }, {passive:true});
 
 // ==================== TAFSIR ====================
+let tafsirLoadToken = 0;
+let ayahTafsirToken = 0;
 function initTafsirPage() {
 const select = document.getElementById('tafsirSurahSelect');
 if (!select) return;
@@ -2815,38 +2912,44 @@ const content = document.getElementById('tafsirContent');
 if(!surahSelect || !content) return;
 const surahNum = surahSelect.value;
 if (!surahNum) return;
-saveReadingPosition('tafsir', {surahNum: parseInt(surahNum), source: currentTafsirSource});
+const requestToken = ++tafsirLoadToken;
+const requestSource = currentTafsirSource;
+const requestLang = currentLang;
+saveReadingPosition('tafsir', {surahNum: parseInt(surahNum), source: requestSource});
 const surah = surahs.find(s => s.n === parseInt(surahNum));
-const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
-const sourceName = sources.find(t=>t.id===currentTafsirSource)?.name || currentTafsirSource;
-content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('loading')} ${t('surah_with_name')}${getSurahName(surah||surahs[0])} - ${sourceName}...</div></div>`;
+const sources = tafsirSourcesByLang[requestLang] || tafsirSourcesByLang.ar;
+const sourceName = sources.find(t=>t.id===requestSource)?.name || requestSource;
+content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('loading')} ${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))} - ${escapeHtml(sourceName)}...</div></div>`;
 try {
-let tafsirData = null;const cacheKey = `tafsir_${currentTafsirSource}_${surahNum}`;
+let tafsirData = null;const cacheKey = `tafsir_${requestSource}_${surahNum}`;
 if (db) {
 tafsirData = await dbGet('tafsir', cacheKey);
 }
 if (!tafsirData && isOnline) {
-const resp = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/${currentTafsirSource}`);
+const resp = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/${requestSource}`);
 const data = await resp.json();
+if (requestToken !== tafsirLoadToken || requestLang !== currentLang || requestSource !== currentTafsirSource) return;
 if (data.code === 200 && data.data?.ayahs) {
 tafsirData = {
 key: cacheKey,
 surahNum: parseInt(surahNum),
-source: currentTafsirSource,
+source: requestSource,
 ayahs: data.data.ayahs,
 timestamp: Date.now()
 };
 if (db) await dbPut('tafsir', tafsirData);
 }
 }
+if (requestToken !== tafsirLoadToken || requestLang !== currentLang || requestSource !== currentTafsirSource) return;
 if (tafsirData?.ayahs) {
 renderTafsir(tafsirData);
 } else {
 content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('tafsir_load_error')}</div><div class="empty-state-desc">${t('tafsir_load_error_desc')}</div></div>`;
 }
 } catch(e) {
+if (requestToken !== tafsirLoadToken) return;
 console.error('Tafsir error:', e);
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">${t('load_fail')}</div><div class="empty-state-desc">${e.message || t('retry')}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">${t('load_fail')}</div><div class="empty-state-desc">${escapeHtml(e.message || t('retry'))}</div></div>`;
 }
 }
 
@@ -2859,8 +2962,8 @@ const sourceName = sources.find(t => t.id === data.source)?.name || data.source;
 const isLTR = currentLang !== 'ar';
 let html = `
 <div class="tafsir-header">
-<h3>📖 ${t('surah_with_name')}${getSurahName(surah||surahs[0])}</h3>
-<div class="meta">${sourceName} • ${surah?.v || 0} ${t('ayah')} • ${surah?.type==='makki'?t('makki'):t('madani')}</div>
+<h3>📖 ${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))}</h3>
+<div class="meta">${escapeHtml(sourceName)} • ${surah?.v || 0} ${t('ayah')} • ${surah?.type==='makki'?t('makki'):t('madani')}</div>
 </div>`;
 data.ayahs.forEach(ayah => {
 const tafsirText = ayah.tafsir || ayah.text || t('no_tafsir');
@@ -2870,12 +2973,12 @@ html += `<div class="tafsir-ayah-card">
 <span class="tafsir-ayah-num">${t('ayah_word')} ${ayah.numberInSurah}</span>
 ${ayah.sajdah ? `<span class="tafsir-badge">${t('sajdah')}</span>` : ''}
 </div>
-<div class="tafsir-ayah-text${isLTR?' ltr':''}">${ayah.text}</div></div>
+<div class="tafsir-ayah-text${isLTR?' ltr':''}">${escapeHtml(ayah.text)}</div></div>
 <span class="toggle-icon" style="font-size:18px;color:var(--txm);transition:transform 0.2s">▼</span>
 </div>
 <div class="tafsir-ayah-body open">
-<div class="tafsir-ayah-tafsir">${tafsirText}</div>
-<div class="tafsir-ayah-source">${t('source')}: ${sourceName}</div>
+<div class="tafsir-ayah-tafsir">${escapeHtml(tafsirText)}</div>
+<div class="tafsir-ayah-source">${t('source')}: ${escapeHtml(sourceName)}</div>
 </div>
 </div>`;
 });
@@ -2888,12 +2991,13 @@ const title = document.getElementById('modalTitle');
 const content = document.getElementById('modalContent');
 if(!overlay || !title || !content) return;
 const surah = surahs.find(s => s.n === Number(surahNum));
+const requestToken = ++ayahTafsirToken;
+const requestLang = currentLang;
 title.textContent = `${t('open_tafsir')}: ${getSurahName(surah || surahs[0])} - ${t('ayah_word')} ${ayahNum}`;
 content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('loading')}...</div></div>`;
 overlay.classList.add('active');
-const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
-const results = [];
-for (const source of sources) {
+const sources = tafsirSourcesByLang[requestLang] || tafsirSourcesByLang.ar;
+const results = await Promise.all(sources.map(async source => {
   const cacheKey = `ayah_tafsir_${source.id}_${surahNum}_${ayahNum}`;
   let text = db ? (await dbGet('tafsir', cacheKey))?.text : null;
   if (!text && isOnline) {
@@ -2904,12 +3008,16 @@ for (const source of sources) {
       if (text && db) await dbPut('tafsir', {key: cacheKey, text, source: source.id, surahNum, ayahNum, timestamp: Date.now()});
     } catch(e) { text = ''; }
   }
-  results.push({name: source.name, text: text || t('no_tafsir_ayah')});
-}
+  return {name: source.name, text: text || t('no_tafsir_ayah')};
+}));
+if (requestToken !== ayahTafsirToken || requestLang !== currentLang) return;
 content.innerHTML = results.map(r => `<section style="padding:12px 0;border-bottom:1px solid var(--bd)"><h4 style="color:var(--p);margin-bottom:6px">${escapeHtml(r.name)}</h4><p style="line-height:1.9;color:var(--tx2);white-space:pre-wrap">${escapeHtml(r.text)}</p></section>`).join('');
 saveReadingPosition('tafsir', {surahNum: Number(surahNum), ayahNum: Number(ayahNum), source: currentTafsirSource});
 }
+let tafsirSearchToken = 0;
 async function searchTafsir(query) {
+const searchToken = ++tafsirSearchToken;
+query = String(query || '').trim();
 if (query.length < 3) {
 const content = document.getElementById('tafsirContent');
 if(content) content.innerHTML = '';
@@ -2919,17 +3027,18 @@ clearTimeout(tafsirSearchTimeout);
 tafsirSearchTimeout = setTimeout(async () => {
 const content = document.getElementById('tafsirContent');
 if(!content) return;
-content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('search_tafsir_for')}${query}"...</div></div>`;
+content.innerHTML = `<div class="loading"><div class="spinner"></div><div class="loading-text">${t('search_tafsir_for')}${escapeHtml(query)}"...</div></div>`;
 try {
 const edition = quranEditions[currentLang] || 'ar';
 const resp = await fetch(`https://api.alquran.cloud/v1/search/${encodeURIComponent(query)}/all/${edition}`);
 const data = await resp.json();
+if (searchToken !== tafsirSearchToken) return;
 if (data.code === 200 && data.data?.matches?.length > 0) {
 let html = `<div style="margin-bottom:16px;padding:12px;background:var(--bgc);border-radius:var(--rs);border:1px solid var(--bd);font-size:13px;color:var(--tx2)">
-🔍 ${t('results_found')}: <strong>${data.data.matches.length}</strong> ${t('result')} ${t('about_word')} "<strong>${query}</strong>"
+🔍 ${t('results_found')}: <strong>${data.data.matches.length}</strong> ${t('result')} ${t('about_word')} "<strong>${escapeHtml(query)}</strong>"
 </div>`;
 const grouped = {};
-data.data.matches.forEach(m => {
+data.data.matches.slice(0, 10).forEach(m => {
 if (!grouped[m.surah.number]) grouped[m.surah.number] = [];
 grouped[m.surah.number].push(m);
 });
@@ -2937,26 +3046,27 @@ for (const [sNum, matches] of Object.entries(grouped)) {
 const surah = surahs.find(s => s.n === parseInt(sNum));
 html += `<div style="margin-bottom:24px">
 <h4 style="font-family:var(--qf);color:var(--p);margin-bottom:12px;font-size:19px;border-bottom:2px solid var(--ac);padding-bottom:8px">
-📖 ${t('surah_with_name')}${getSurahName(surah||surahs[0])}
+📖 ${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))}
 </h4>`;
-for (const m of matches) {
-let tafsirText = t('loading');
+const tafsirResults = await Promise.all(matches.map(async m => {
+let tafsirText = t('no_tafsir_ayah');
 if (isOnline) {try {
 const tafsirResp = await fetch(`https://api.alquran.cloud/v1/ayah/${m.surah.number}:${m.numberInSurah}/${currentTafsirSource}`);
 const tafsirData = await tafsirResp.json();
-if (tafsirData.code === 200 && tafsirData.data?.tafsir) {
-tafsirText = tafsirData.data.tafsir || t('no_tafsir_ayah');
-}} catch(e) {
-tafsirText = t('no_tafsir_ayah');
+if (tafsirData.code === 200 && tafsirData.data?.tafsir) tafsirText = tafsirData.data.tafsir;
+} catch(e) { /* Keep the search result usable if a Tafsir source is unavailable. */ }
 }
-}
-const hl = tafsirText.replace(new RegExp(`(${query})`, 'gi'), '<span class="tafsir-search-highlight">$1</span>');
+return {m, tafsirText};
+}));
+if (searchToken !== tafsirSearchToken) return;
+for (const {m, tafsirText} of tafsirResults) {
+const hl = highlightHtml(tafsirText, query, 'tafsir-search-highlight');
 html += `
 <div class="search-result-item" onclick="document.getElementById('tafsirSurahSelect').value='${sNum}';loadTafsirSurah();window.scrollTo({top:0,behavior:'smooth'})" style="margin-bottom:10px">
 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
 <span class="tafsir-ayah-num">${t('ayah_word')} ${m.numberInSurah}</span>
 </div>
-<div style="font-family:var(--qf);font-size:17px;margin-bottom:10px;line-height:2">${m.text}</div>
+<div style="font-family:var(--qf);font-size:17px;margin-bottom:10px;line-height:2">${escapeHtml(m.text)}</div>
 <div style="font-size:14px;color:var(--tx2);text-align:justify;line-height:1.8">${hl || `<span style="color:var(--txm)">${t('no_text')}</span>`}</div>
 </div>`;
 }
@@ -2967,7 +3077,8 @@ content.innerHTML = html;
 content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">${t('no_results')}</div><div class="empty-state-desc">${t('try_different_words')} ${t('try_different_tafsir')}</div></div>`;
 }
 } catch(e) {
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('search_error')}</div><div class="empty-state-desc">${e.message || t('check_internet')}</div></div>`;
+if (searchToken !== tafsirSearchToken) return;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('search_error')}</div><div class="empty-state-desc">${escapeHtml(e.message || t('check_internet'))}</div></div>`;
 }
 }, 500);
 }
@@ -3075,6 +3186,7 @@ status.classList.remove('active');
 }
 
 // ==================== RUQYAH ====================
+let activeRuqyahCategory = null;
 function initRuqyahPage() {
 const content = document.getElementById('ruqyahContent');
 if(!content) return;
@@ -3102,8 +3214,10 @@ return ruqyahProgress[catId].filter(d => d).filter(Boolean).length;
 }
 
 function openRuqyahCategory(catId) {
+stopRuqyahAudio();
 const cat = ruqyahData[catId];
 if(!cat) return;
+activeRuqyahCategory = catId;
 saveReadingPosition('ruqyah', {catId});
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const ruqyahPage = document.getElementById('ruqyahPage');
@@ -3138,7 +3252,7 @@ ${item.audio ? `<button class="ruqyah-play-btn" id="ruqyahPlay_${item.id}" oncli
 <div class="ruqyah-repeat-ct">
 <button class="ruqyah-repeat-btn" onclick="event.stopPropagation();decreaseRuqyahCount('${catId}', '${item.id}')">−</button>
 <span class="ruqyah-repeat-count" id="count_${catId}_${item.id}">${counter}</span>
-<button class="ruqyah-repeat-btn" onclick="event.stopPropagation();increaseRuqyahCount('${catId}', '${item.id}')">+</button><span style="font-size:11px;color:var(--txm);margin-right:4px">${t('required_repeat')}: ${item.repeat}x</span>
+<button class="ruqyah-repeat-btn" onclick="event.stopPropagation();increaseRuqyahCount('${catId}', '${item.id}')">+</button><span style="font-size:11px;color:var(--txm);margin-right:4px">${item.repeat > 0 ? `${t('required_repeat')}: ${item.repeat}x` : t('no_fixed_repeat')}</span>
 </div>
 <div style="display:flex;align-items:center;gap:8px">
 <button class="ruqyah-done-btn ${progress[i] ? 'done' : ''}" onclick="event.stopPropagation();toggleRuqyahDone('${catId}', ${i}, this)">
@@ -3146,7 +3260,7 @@ ${progress[i] ? t('done') : t('not_read_short')}
 </button>
 </div>
 </div>
-${counter >= item.repeat ? `<div style="margin-top:8px;font-size:11px;color:#27ae60;font-weight:600">${t('completed_repeat')}</div>` : ''}
+${item.repeat > 0 && counter >= item.repeat ? `<div style="margin-top:8px;font-size:11px;color:#27ae60;font-weight:600">${t('completed_repeat')}</div>` : ''}
 </div></div>
 `}).join('')}
 </div>
@@ -3180,7 +3294,7 @@ localStorage.setItem('mq_ruqyahCounters', JSON.stringify(ruqyahCounters));
 const el = document.getElementById(`count_${key}`);
 if(el) el.textContent = ruqyahCounters[key];
 const item = ruqyahData[catId].items.find(i => i.id === itemId);
-if(item && ruqyahCounters[key] === item.repeat) {
+if(item && item.repeat > 0 && ruqyahCounters[key] === item.repeat) {
 if(navigator.vibrate) navigator.vibrate([100,50,100]);
 showToast(t('completed_repeat'));
 }
@@ -3197,6 +3311,7 @@ if(el) el.textContent = ruqyahCounters[key];
 }
 
 function playRuqyahAudio(itemId, audioUrl) {
+closeAudio();
 const btn = document.getElementById(`ruqyahPlay_${itemId}`);
 const audio = document.getElementById('ruqyahAudio');
 if(!audio) return;
@@ -3212,6 +3327,7 @@ prevBtn.textContent = '▶';
 audio.src = audioUrl;
 audio.play().catch(e => {
 console.log('Ruqyah audio error:', e);
+isRuqyahPlaying = false; currentRuqyahAudio = null;
 showToast(t('audio_error'));
 if(btn) {
 btn.classList.remove('playing');
@@ -3249,7 +3365,10 @@ function stopRuqyahAudio() {
 const audio = document.getElementById('ruqyahAudio');
 if(audio) {
 audio.pause();
-audio.currentTime = 0;}
+audio.onended = null; audio.onerror = null;
+try { audio.currentTime = 0; } catch(e) {}
+audio.removeAttribute('src'); audio.load();
+}
 isRuqyahPlaying = false;
 if(currentRuqyahAudio) {
 const btn = document.getElementById(`ruqyahPlay_${currentRuqyahAudio}`);
@@ -3288,10 +3407,10 @@ catId: catKey
 });});
 if(results.length > 0) {
 let html = `<div style="margin-bottom:16px;padding:12px;background:var(--bgc);border-radius:var(--rs);border:1px solid var(--bd);font-size:13px;color:var(--tx2)">
-🔍 ${t('results_found')}: <strong>${results.length}</strong> ${t('result')} ${t('about_word')} "<strong>${query}</strong>"
+🔍 ${t('results_found')}: <strong>${results.length}</strong> ${t('result')} ${t('about_word')} "<strong>${escapeHtml(query)}</strong>"
 </div>`;
 results.forEach(r => {
-const hl = getRuqyahText(r.item).replace(new RegExp(`(${query})`, 'gi'), '<span class="ruqyah-highlight">$1</span>');
+const hl = highlightHtml(getRuqyahText(r.item), query, 'ruqyah-highlight');
 const counter = ruqyahCounters[`${r.catId}_${r.item.id}`] || 0;
 html += `
 <div class="ruqyah-search-item" onclick="openRuqyahCategory('${r.catId}')">
@@ -3300,7 +3419,7 @@ html += `
 <div class="ruqyah-search-text">${hl}</div>
 <div style="margin-top:8px;font-size:11px;color:var(--txm);display:flex;align-items:center;gap:8px"><span>${r.item.ref}</span>
 <span>•</span>
-<span>${t('repeat')}: ${counter}/${r.item.repeat}</span>
+<span>${t('repeat')}: ${r.item.repeat > 0 ? `${counter}/${r.item.repeat}` : counter}</span>
 </div>
 </div>`;
 });
@@ -3385,11 +3504,14 @@ initRuqyahPage();
 // ==================== NOTES ====================
 function renderNotes(){
  const list=document.getElementById('notesList'); if(!list)return;
- if(!notes.length){list.innerHTML='<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-title">لا توجد ملاحظات</div><div class="empty-state-desc">أضف ملاحظتك الأولى</div></div>';return;}
- list.innerHTML=notes.map(n=>`<article class="note-card"><h4>${escapeHtml(n.title||'ملاحظة')}</h4><p>${escapeHtml(n.body||'')}</p><div class="note-actions"><small>${new Date(n.updatedAt).toLocaleString('ar')}</small><button class="delete" onclick="deleteNote('${n.id}')">حذف</button></div></article>`).join('');
+ if(!notes.length){list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-title">${t('no_notes')}</div><div class="empty-state-desc">${t('add_first_note')}</div></div>`;return;}
+ list.innerHTML=notes.map(n=>`<article class="note-card"><h4>${escapeHtml(n.title||t('note_title_default'))}</h4><p>${escapeHtml(n.body||'')}</p><div class="note-actions"><small>${new Date(n.updatedAt || Date.now()).toLocaleString(currentLang==='ar'?'ar':currentLang==='id'?'id-ID':'en')}</small><button class="delete" data-note-delete="${escapeHtml(n.id)}">${t('delete_note')}</button></div></article>`).join('');
+ list.querySelectorAll('[data-note-delete]').forEach(button=>button.addEventListener('click',()=>deleteNote(button.dataset.noteDelete)));
 }
-function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function saveNote(){const title=document.getElementById('noteTitle'),body=document.getElementById('noteBody');if(!body||!body.value.trim())return showToast('اكتب نص الملاحظة أولاً');notes.unshift({id:String(Date.now()),title:title.value.trim()||'ملاحظة',body:body.value.trim(),updatedAt:Date.now()});localStorage.setItem('mq_notes',JSON.stringify(notes));title.value='';body.value='';renderNotes();showToast('تم حفظ الملاحظة');}
+function escapeHtml(v){return String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function escapeRegExp(v){return String(v).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+function highlightHtml(text, query, className){const safe=escapeHtml(text);const q=String(query||'').trim();return q ? safe.replace(new RegExp(`(${escapeRegExp(q)})`,'gi'), `<span class="${className}">$1</span>`) : safe;}
+function saveNote(){const title=document.getElementById('noteTitle'),body=document.getElementById('noteBody');if(!body||!body.value.trim())return showToast(t('note_required'));notes.unshift({id:(globalThis.crypto?.randomUUID?.() || String(Date.now())),title:title.value.trim()||t('note_title_default'),body:body.value.trim(),updatedAt:Date.now()});localStorage.setItem('mq_notes',JSON.stringify(notes));title.value='';body.value='';renderNotes();showToast(t('note_saved'));}
 function deleteNote(id){notes=notes.filter(n=>n.id!==id);localStorage.setItem('mq_notes',JSON.stringify(notes));renderNotes();}
 
 // ==================== START ====================

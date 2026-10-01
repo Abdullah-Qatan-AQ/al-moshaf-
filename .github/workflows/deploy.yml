@@ -70,6 +70,7 @@ jobs:
           python3 scripts/generate_third_party_notices.py --check
           python3 scripts/check_inline_js.py
           python3 scripts/check_bundled_tafsir.py
+          python3 scripts/check_repo_hygiene.py
 
       - name: Validate and stage signing secrets
         env:

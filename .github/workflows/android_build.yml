@@ -80,6 +80,7 @@ jobs:
           python3 scripts/check_inline_js.py
           python3 scripts/check_bundled_tafsir.py
           python3 scripts/audit_content_licenses.py
+          python3 scripts/check_repo_hygiene.py
       - name: Prepare the Capacitor web app
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}

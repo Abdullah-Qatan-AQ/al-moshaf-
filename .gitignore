@@ -10,6 +10,8 @@
 quran_final.keystore
 android/app/quran_final.keystore
 node_modules/
+__pycache__/
+*.py[cod]
 www/
 android/
 
@@ -22,6 +24,11 @@ android/
 key.properties
 service-account*.json
 play-store-service-account*.json
+google-services.json
+**/google-services.json
+**/key.properties
+*.der
+*.asc
 .env
 .env.*
 !.env.example

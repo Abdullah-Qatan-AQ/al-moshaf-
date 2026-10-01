@@ -1,6 +1,6 @@
 {
   "name": "al-moshaf",
-  "version": "1.0.5",
+  "version": "0.0.0",
   "private": true,
   "dependencies": {
     "@capacitor/android": "7.6.9",

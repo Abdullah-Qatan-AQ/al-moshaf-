@@ -7,8 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-VERSION_NAME = os.getenv("APP_VERSION_NAME", "1.0.5")
-VERSION_CODE = int(os.getenv("APP_VERSION_CODE", "112"))
+VERSION_NAME = os.getenv("APP_VERSION_NAME", "dev")
+VERSION_CODE = int(os.getenv("APP_VERSION_CODE", "1"))
 GRADLE_FILE = Path(sys.argv[1] if len(sys.argv) > 1 else "android/app/build.gradle")
 
 

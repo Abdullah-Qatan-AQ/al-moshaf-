@@ -1,4 +1,4 @@
-# Third-party notices — Al-Moshaf 1.0.5
+# Third-party notices — Al-Moshaf
 
 ## Application code
 

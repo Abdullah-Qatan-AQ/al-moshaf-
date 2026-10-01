@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: 'Version name, for example 1.0.6'
+        description: 'Version name, for example X.Y.Z'
         required: false
         default: ''
         type: string
@@ -46,7 +46,7 @@ jobs:
             version_code="$MANUAL_VERSION_CODE"
           else
             latest_tag="$(git tag --list 'v1.*' --sort=-v:refname | head -1)"
-            latest_tag="${latest_tag:-v1.0.5}"
+            latest_tag="${latest_tag:-v0.0.0}"
             version="${latest_tag#v}"
             IFS=. read -r major minor patch <<< "$version"
             next_patch=$((patch + 1))
@@ -90,7 +90,6 @@ jobs:
           mkdir -p www/data/tafsir
           cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
           cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
-          sed -i "s#<head>#<head><script>window.__AL_MOSHAF_VERSION__='${APP_VERSION_NAME}';</script>#" www/index.html
           npx cap add android
           npx cap sync android
           python3 scripts/configure_capacitor_android.py

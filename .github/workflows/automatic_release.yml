@@ -34,12 +34,12 @@ jobs:
         run: |
           set -euo pipefail
           latest_tag="$(git tag --list 'v1.*' --sort=-v:refname | head -1)"
-          latest_tag="${latest_tag:-v1.0.5}"
+          latest_tag="${latest_tag:-v0.0.0}"
           version="${latest_tag#v}"
           IFS=. read -r major minor patch <<< "$version"
           next_patch=$((patch + 1))
           version_name="${major}.${minor}.${next_patch}"
-          # Monotonically higher than the existing 1.0.5/versionCode 112.
+          # Keep Android versionCode monotonically increasing across releases.
           version_code=$((100000 + major * 10000 + minor * 100 + next_patch))
           tag="v${version_name}"
           {
@@ -131,7 +131,6 @@ jobs:
           mkdir -p www/data/tafsir
           cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
           cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
-          sed -i "s#<head>#<head><script>window.__AL_MOSHAF_VERSION__='${APP_VERSION_NAME}';</script>#" www/index.html
           npx cap add android
           npx cap sync android
           python3 scripts/configure_capacitor_android.py

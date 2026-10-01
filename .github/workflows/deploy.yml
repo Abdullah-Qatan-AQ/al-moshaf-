@@ -116,7 +116,7 @@ jobs:
           echo "android.suppressUnsupportedCompileSdk=35" >> android/gradle.properties
           echo "android.disableJdkImageTransform=true" >> android/gradle.properties
 
-          # 3. تحديث الـ AGP لنسخة 8.1.0 في ملف build.gradle الرئيسي
+          # 3. تحديث AGP إلى النسخة المتوافقة مع Capacitor 7 وJava 21
           cat << 'EOF' > android/build.gradle
           buildscript {
               repositories {
@@ -124,8 +124,8 @@ jobs:
                   mavenCentral()
               }
               dependencies {
-                  classpath 'com.android.tools.build:gradle:8.1.0'
-                  classpath 'com.google.gms:google-services:4.4.0'
+                  classpath 'com.android.tools.build:gradle:8.7.2'
+                  classpath 'com.google.gms:google-services:4.4.2'
               }
           }
 

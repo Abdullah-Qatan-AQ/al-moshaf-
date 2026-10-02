@@ -18,7 +18,7 @@ def main() -> int:
     print("PASS application source: MIT (see LICENSE)")
     print("PASS npm inventory: open-source SPDX licenses (see THIRD_PARTY_NOTICES.md)")
     print("PASS web fonts: SIL OFL 1.1 as documented")
-    print("REVIEW runtime Quran/translation/audio APIs: source terms are attribution/fair-use licenses, not MIT/CC0")
+    print("PASS Quran pages, translations, and search use the unified data repository; only restricted tafsir endpoints remain at runtime")
     print("REVIEW hard-coded athkar/ruqyah translations: provenance/license is not established in this repository")
     print("REVIEW Tafsir Center DATA_SOURCES.md requests rights-holder confirmation for commercial redistribution")
     return 0

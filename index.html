@@ -1136,7 +1136,7 @@ id: 'id.indonesian'
 const tafsirSourcesByLang = {
 ar: [{id: 'arabic_moyassar', name: 'التفسير الميسر — QuranEnc / مركز رواد الترجمة', provider:'quranenc'}],
 en: [{id: 'en-tafsir-al-mukhtasar', name: 'Concise Quran Commentary (English) — King Fahd Complex / Tafsir Center', provider:'bundled-tafsir-center'}],
-id: [{id: 'indonesian_mokhtasar', name: 'Tafsir Al-Mukhtasar Bahasa Indonesia — QuranEnc / Tafsir Center', provider:'quranenc'}]
+id: [{id: 'en-tafsir-al-mukhtasar', name: 'English Concise Quran Commentary — legal fallback for Indonesian UI', provider:'bundled-tafsir-center'}]
 };
 
 let englishTafsirDatasetPromise = null;
@@ -1169,7 +1169,7 @@ catch (error) { englishTafsirDatasetPromise = null; throw error; }
 }
 
 async function fetchTafsirSurahData(surahNum, sourceId, lang = currentLang) {
-if (lang === 'en') {
+if (sourceId === 'en-tafsir-al-mukhtasar') {
 if (sourceId !== 'en-tafsir-al-mukhtasar') throw new Error('Unknown English tafsir edition.');
 const dataset = await loadEnglishTafsirDataset();
 const items = dataset.items.filter(entry => Number(entry.surah) === Number(surahNum));
@@ -1187,29 +1187,21 @@ if (result.code === 200 && Array.isArray(result.data?.ayahs)) translationByNumbe
 }
 return items.map(entry => ({numberInSurah:Number(entry.ayah), text:translationByNumber.get(Number(entry.ayah)) || '', tafsir:entry.text, sajdah:false}));
 }
-if (!['ar', 'id'].includes(lang)) throw new Error('Unknown tafsir language.');
+if (lang !== 'ar' || sourceId !== 'arabic_moyassar') throw new Error('Unknown tafsir language.');
 const response = await fetch(`https://quranenc.com/api/v1/translation/sura/${encodeURIComponent(sourceId)}/${surahNum}`);
 if (!response.ok) throw new Error(`QuranEnc request failed (${response.status}).`);
 const result = await response.json();
 if (!Array.isArray(result.result) || !result.result.length) throw new Error('QuranEnc tafsir edition is unavailable.');
-let verseTextByNumber = new Map();
-if (lang === 'id') {
-  try {
-    const verseResponse = await fetch(`https://quranenc.com/api/v1/translation/sura/indonesian_affairs/${surahNum}`);
-    const verseResult = await verseResponse.json();
-    if (Array.isArray(verseResult.result)) verseTextByNumber = new Map(verseResult.result.map(item => [Number(item.aya), item.translation || '']));
-  } catch (error) { /* Tafsir remains available if the optional Indonesian verse translation fails. */ }
-}
-return result.result.map(item => ({numberInSurah:Number(item.aya), text:lang === 'ar' ? (item.arabic_text || '') : (verseTextByNumber.get(Number(item.aya)) || item.translation || ''), tafsir:item.translation || '', sajdah:false}));
+return result.result.map(item => ({numberInSurah:Number(item.aya), text:item.arabic_text || '', tafsir:item.translation || '', sajdah:false}));
 }
 
 async function fetchTafsirAyahText(surahNum, ayahNum, sourceId, lang = currentLang) {
-if (lang === 'en') {
+if (sourceId === 'en-tafsir-al-mukhtasar') {
 if (sourceId !== 'en-tafsir-al-mukhtasar') throw new Error('Unknown English tafsir edition.');
 const dataset = await loadEnglishTafsirDataset();
 return dataset.items.find(entry => Number(entry.surah) === Number(surahNum) && Number(entry.ayah) === Number(ayahNum))?.text || '';
 }
-if (!['ar', 'id'].includes(lang)) throw new Error('Unknown tafsir language.');
+if (lang !== 'ar' || sourceId !== 'arabic_moyassar') throw new Error('Unknown tafsir language.');
 const response = await fetch(`https://quranenc.com/api/v1/translation/aya/${encodeURIComponent(sourceId)}/${surahNum}/${ayahNum}`);
 if (!response.ok) throw new Error(`QuranEnc request failed (${response.status}).`);
 const result = await response.json();
@@ -2978,7 +2970,7 @@ licenses: [
 ['0BSD', 'Nearly unrestricted permission to use, copy, modify, and distribute for any purpose, with an express disclaimer of warranty. <a href="https://spdx.org/licenses/0BSD.html" target="_blank" rel="noreferrer">Full text</a>.'],
 ['SIL Open Font License 1.1 — fonts', 'Amiri, Noto Naskh Arabic, and Harmattan use the open font license. Fonts may be used, embedded, and redistributed; retain notices and honor Reserved Font Name rules when modifying font files. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">License details</a>.'],
 ['CC BY 3.0 — Arabic Quran data repository', 'Arabic Quran pages and Uthmani text are served from the public data repository and attributed to the Tanzil Project. Tanzil permits verbatim copying and distribution but does not allow changing the text; retain attribution and the Tanzil link. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">Data repository</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">Tanzil terms</a>.'],
-['QuranEnc — tafsir and translations', 'The Arabic At-Tafsir Al-Muyassar and Indonesian Tafsir Al-Mukhtasar editions, plus the English Rowwad translation and Indonesian Ministry of Religious Affairs translation are distributed from the unified data repository under QuranEnc source terms. Keep each text verbatim with attribution, version information, and upstream notices; these translations are not MIT or CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">QuranEnc terms</a>.'],
+['QuranEnc — tafsir and translations', 'The Arabic At-Tafsir Al-Muyassar edition is fetched from QuranEnc under its source terms. The Indonesian UI uses the bundled English commentary instead of Indonesian Tafsir Al-Mukhtasar because QuranEnc does not state commercial permission explicitly. The English Rowwad and Indonesian Ministry of Religious Affairs translations remain verbatim repository data with source notices; none of these QuranEnc texts is MIT or CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">QuranEnc terms</a>.'],
 ['CC BY 4.0 — English tafsir data', 'The bundled Al-Mukhtasar English commentary is from Tafsir Center for Quranic Studies’ database and credits King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 permits sharing, adaptation, redistribution, and commercial use with attribution, a license link, and notice of changes; the app serializes the source wording as JSON without changing the wording. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license notice</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 text</a>. The official dataset card explicitly permits commercial use with attribution.']
 ],
 deps: 'The lockfile records 95 npm packages: 70 MIT, 12 ISC, 10 Blue Oak, and one each Apache-2.0, Unlicense, and 0BSD. Most are build tools; AndroidX libraries use Apache-2.0. Exact names and versions are listed in THIRD_PARTY_NOTICES.md in the source.',
@@ -2996,7 +2988,7 @@ licenses: [
 ['0BSD', 'Hampir tanpa syarat untuk menggunakan, menyalin, mengubah, dan mendistribusikan untuk tujuan apa pun; tanpa jaminan. <a href="https://spdx.org/licenses/0BSD.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
 ['SIL Open Font License 1.1 — font', 'Amiri, Noto Naskh Arabic, dan Harmattan boleh digunakan, disematkan, dan didistribusikan; pertahankan pemberitahuan dan aturan nama font yang dicadangkan. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">Detail lisensi</a>.'],
 ['CC BY 3.0 — data Quran Arab', 'Halaman Quran Arab dan teks Uthmani disediakan dari repositori data publik dengan atribusi kepada Tanzil Project. Tanzil mengizinkan penyalinan dan distribusi salinan verbatim, tetapi melarang perubahan teks; pertahankan atribusi dan tautan Tanzil. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">Repositori data</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">Ketentuan Tanzil</a>.'],
-['QuranEnc — tafsir dan terjemahan', 'Tafsir Al-Muyassar Arab dan Tafsir Al-Mukhtasar Indonesia, serta terjemahan Inggris Rowwad dan terjemahan Indonesia Kementerian Agama didistribusikan dari repositori data terpadu berdasarkan ketentuan sumber QuranEnc. Pertahankan teks secara verbatim, atribusi, informasi versi, dan pemberitahuan upstream; data ini bukan MIT atau CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">Ketentuan QuranEnc</a>.'],
+['QuranEnc — tafsir dan terjemahan', 'Tafsir Al-Muyassar Arab diambil dari QuranEnc sesuai ketentuan sumbernya. Antarmuka Indonesia menggunakan komentar bahasa Inggris yang disertakan, bukan Tafsir Al-Mukhtasar Indonesia, karena QuranEnc tidak menyatakan izin komersial secara tegas. Terjemahan Inggris Rowwad dan terjemahan Indonesia Kementerian Agama tetap berupa data repositori yang dipertahankan secara verbatim dengan pemberitahuan sumber; data QuranEnc bukan MIT atau CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">Ketentuan QuranEnc</a>.'],
 ['CC BY 4.0 — data tafsir bahasa Inggris', 'Tafsir Al-Mukhtasar bahasa Inggris berasal dari basis data Tafsir Center for Quranic Studies dan menyebut King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 mengizinkan berbagi, perubahan, distribusi, dan penggunaan komersial dengan atribusi, tautan lisensi, dan keterangan perubahan; teks aslinya disimpan ke JSON tanpa mengubah redaksi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Pemberitahuan lisensi data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Teks CC BY 4.0</a>. Kartu dataset resmi mengizinkan penggunaan komersial dengan atribusi.']
 ],
 deps: 'Lockfile mencatat 95 paket npm: 70 MIT, 12 ISC, 10 Blue Oak, dan masing-masing satu Apache-2.0, Unlicense, serta 0BSD. Daftar nama dan versi ada di THIRD_PARTY_NOTICES.md.',
@@ -3171,7 +3163,7 @@ surahs.map(s => `<option value="${s.n}">${s.n}. ${getSurahName(s)} (${s.v} ${t('
 const sourceSelect = document.getElementById('tafsirSource');
 if (sourceSelect) {
 const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
-sourceSelect.innerHTML = sources.length ? sources.map(s => `<option value="${s.id}" ${s.id===currentTafsirSource?'selected':''}>${s.name}</option>`).join('') : `<option value="">${currentLang === 'ar' ? 'تعذر تحميل مصدر التفسير العربي حاليًا' : currentLang === 'id' ? 'Sumber tafsir Indonesia sedang tidak tersedia' : 'The selected tafsir source is temporarily unavailable'}</option>`;
+sourceSelect.innerHTML = sources.length ? sources.map(s => `<option value="${s.id}" ${s.id===currentTafsirSource?'selected':''}>${s.name}</option>`).join('') : `<option value="">${currentLang === 'ar' ? 'تعذر تحميل مصدر التفسير العربي حاليًا' : currentLang === 'id' ? 'Sumber tafsir Inggris sedang tidak tersedia' : 'The selected tafsir source is temporarily unavailable'}</option>`;
 }
 }
 
@@ -3198,7 +3190,7 @@ const requestSource = currentTafsirSource;
 const requestLang = currentLang;
 const availableSources = tafsirSourcesByLang[requestLang] || [];
 if (!requestSource || !availableSources.some(source => source.id === requestSource)) {
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">ℹ️</div><div class="empty-state-title">${t('tafsir_load_error')}</div><div class="empty-state-desc">${requestLang === 'ar' ? 'تعذر تحميل التفسير العربي من QuranEnc حاليًا.' : requestLang === 'id' ? 'Tafsir Indonesia dari QuranEnc sedang tidak tersedia.' : 'The selected tafsir source is temporarily unavailable.'}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">ℹ️</div><div class="empty-state-title">${t('tafsir_load_error')}</div><div class="empty-state-desc">${requestLang === 'ar' ? 'تعذر تحميل التفسير العربي من QuranEnc حاليًا.' : requestLang === 'id' ? 'Komentar bahasa Inggris fallback sedang tidak tersedia.' : 'The selected tafsir source is temporarily unavailable.'}</div></div>`;
 return;
 }
 saveReadingPosition('tafsir', {surahNum: parseInt(surahNum), source: requestSource});

@@ -2,6 +2,10 @@
 
 تطبيق مصحف يعمل بواجهة HTML/JavaScript داخل Android عبر Capacitor. المعرّف هو `com.qatan.quranoffline`، ويضم تفسير **المختصر بالإنجليزية** للعمل دون اتصال، مع توثيق مصادر البيانات والرخص.
 
+## مستودع البيانات
+
+يستخدم التطبيق مستودع البيانات العام [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) كمصدر الشبكة المفضل لصفحات القرآن العربية والتفسير الإنجليزي. إذا تعذر الوصول إلى ملف أو المستودع، يعود تلقائيًا إلى النسخة المضمنة أو مصادر AlQuran.cloud الأصلية حسب اللغة والمحتوى.
+
 ## متطلبات البناء
 
 - Node.js 22 وnpm
@@ -83,7 +87,7 @@ python3 scripts/check_repo_hygiene.py
 
 بيانات التفسير الإنجليزي مستخرجة آليًا من الحقل `QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
 
-الكود الأصلي مرخّص MIT © 2026 Abdullah Qatan. بيانات القرآن والترجمات والصوت التي يجلبها التطبيق من AlQuran.cloud تخضع لشروط ومصادر مستقلة.
+الكود الأصلي مرخّص MIT © 2026 Abdullah Qatan. نص القرآن العربي الموزع في مستودع البيانات من Tanzil بترخيص CC BY 3.0 مع منع تغيير النص، والتفسير الإنجليزي CC BY 4.0. بيانات الترجمات والصوت التي يجلبها التطبيق من AlQuran.cloud تخضع لشروط ومصادر مستقلة.
 
 ## تنظيف المستودع
 

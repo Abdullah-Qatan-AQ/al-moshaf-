@@ -93,16 +93,7 @@ img,video,canvas,iframe{max-width:100%}
 .bookmark-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bgs);border-top:1px solid var(--bd)}
 .bookmark-page-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:var(--ac);color:#fff;border:none;border-radius:var(--rs);font-family:var(--uf);font-size:12px;font-weight:600;cursor:pointer}
 .bookmark-page-btn:active{transform:scale(0.95)}
-.audio-player{position:fixed;bottom:65px;left:0;right:0;z-index:90;background:var(--bgc);border-top:1px solid var(--bd);padding:10px 16px;display:none;align-items:center;gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,0.1)}
-.audio-player.active{display:flex}
-.audio-info{flex:1}
-.audio-surah{font-size:14px;font-weight:600}
-.audio-reciter{font-size:11px;color:var(--txm)}
-.audio-progress{width:100%;height:4px;background:var(--bd);border-radius:2px;margin-top:4px;cursor:pointer}
-.audio-progress-fill{height:100%;background:var(--p);border-radius:2px;width:0%;transition:width 0.1s}
-.audio-ct{display:flex;align-items:center;gap:6px}
-.audio-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--p);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.audio-btn.small{width:30px;height:30px;font-size:13px;background:var(--bgs);color:var(--tx2)}.bottom-nav{position:fixed;bottom:0;left:50%;right:auto;width:min(100%,720px);transform:translateX(-50%);z-index:100;background:var(--bgc);border-top:1px solid var(--bd);display:flex;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding:8px 4px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.bottom-nav{position:fixed;bottom:0;left:50%;right:auto;width:min(100%,720px);transform:translateX(-50%);z-index:100;background:var(--bgc);border-top:1px solid var(--bd);display:flex;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;padding:8px 4px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 .bottom-nav::-webkit-scrollbar{display:none}
 .nav-item{display:flex;flex:0 0 auto;min-width:64px;max-width:92px;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;color:var(--txm);font-size:10px;white-space:nowrap;border:none;background:none;transition:var(--tr);scroll-snap-align:center}.nav-item.active{color:var(--p)}
 .nav-item .nav-icon{width:24px;height:24px}.nav-item .nav-icon svg{width:100%;height:100%;fill:currentColor}
@@ -206,9 +197,6 @@ img,video,canvas,iframe{max-width:100%}
 .spinner{width:36px;height:36px;border:4px solid var(--bd);border-top-color:var(--p);border-radius:50%;animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}.loading-text{color:var(--txm);font-size:13px}.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--tx);color:var(--bg);padding:10px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:200;transition:transform 0.3s ease;white-space:nowrap;max-width:90%}
 .toast.show{transform:translateX(-50%) translateY(0)}
-.reciter-opts{display:flex;flex-direction:column;gap:6px}
-.reciter-opt{display:flex;align-items:center;gap:10px;padding:12px;background:var(--bgs);border-radius:10px;cursor:pointer;border:2px solid transparent;font-size:14px;transition:var(--tr)}
-.reciter-opt.active{border-color:var(--p);background:rgba(26,107,74,0.08)}
 .search-results{padding:10px}
 .search-result-item{padding:12px 14px;margin-bottom:6px;background:var(--bgc);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--bd);cursor:pointer}
 .search-result-item:active{transform:scale(0.98)}
@@ -303,7 +291,6 @@ img,video,canvas,iframe{max-width:100%}
 .lang-selector.active{display:block}.lang-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border:none;background:none;border-radius:6px;cursor:pointer;font-size:13px;color:var(--tx);transition:var(--tr);width:100%}
 .lang-btn:hover{background:var(--bgs)}
 .lang-btn svg{width:18px;height:18px;fill:currentColor}
-.audio-player{left:50%;right:auto;width:min(100%,720px);transform:translateX(-50%)}
 .about-license{padding:12px;margin:10px 0;border:1px solid var(--bd);border-radius:12px;background:var(--bgc)}
 .about-license h4{color:var(--p);margin-bottom:6px}
 .about-license p,.about-license li{line-height:1.8;color:var(--tx2);font-size:13px}
@@ -350,7 +337,7 @@ img,video,canvas,iframe{max-width:100%}
 <div class="reader-top">
 <button class="reader-back" onclick="goBack()">→</button>
 <div class="reader-title" id="readerTitle">سورة الفاتحة</div>
-<button class="reader-settings" onclick="openReciterModal()">⚙️</button>
+
 </div><div class="page-jump-bar">
 <span style="font-size:12px;color:var(--txm)" id="pageLabel">صفحة:</span>
 <input type="number" id="goToPageInput" placeholder="١-٦٠٤" min="1" max="604">
@@ -452,7 +439,7 @@ img,video,canvas,iframe{max-width:100%}
 <div class="download-card ruqyah-download-card">
 <div class="download-icon">🕌</div>
 <div class="download-title" id="ruqyahDownloadTitle">تحميل الرقية الشرعية</div>
-<div class="download-desc" id="ruqyahDownloadDesc">تحميل جميع أدعية وآيات الرقية مع إمكانية التشغيل الصوتي محلياً</div>
+<div class="download-desc" id="ruqyahDownloadDesc">تحميل جميع أدعية وآيات الرقية للقراءة والعمل دون اتصال</div>
 <button class="download-btn ruqyah-btn" id="downloadRuqyahBtn" onclick="startRuqyahDownload()">📥 تحميل الرقية كاملاً</button>
 <div class="download-progress" id="ruqyahDownloadProgress" style="display:none">
 <div class="progress-bar"><div class="progress-fill" id="ruqyahProgressFill"></div></div>
@@ -512,17 +499,6 @@ img,video,canvas,iframe{max-width:100%}
 <div id="ruqyahContent"></div>
 </div>
 </div>
-<div class="audio-player" id="audioPlayer">
-<div class="audio-info">
-<div class="audio-surah" id="audioSurahName"></div>
-<div class="audio-reciter" id="audioReciterName"></div><div class="audio-progress" onclick="seekAudio(event)"><div class="audio-progress-fill" id="audioProgressFill"></div></div>
-</div><div class="audio-ct">
-<button class="audio-btn small" onclick="prevAyahAudio()">⏮</button>
-<button class="audio-btn" id="playPauseBtn" onclick="togglePlayPause()">▶</button>
-<button class="audio-btn small" onclick="nextAyahAudio()">⏭</button>
-<button class="audio-btn small" onclick="closeAudio()">✕</button>
-</div>
-</div>
 <div class="bottom-nav" id="bottomNav" role="navigation" aria-label="التنقل الرئيسي"></div>
 <div class="toast" id="toast"></div>
 <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
@@ -531,8 +507,6 @@ img,video,canvas,iframe{max-width:100%}
 <div class="modal-content" id="modalContent"></div>
 </div>
 </div>
-<audio id="audioElement" preload="none"></audio>
-<audio id="ruqyahAudio" preload="none"></audio>
 <script>
 
 // Native persistence bridge: Android uses Capacitor Preferences exclusively; browser storage is only a web fallback.
@@ -615,9 +589,6 @@ searching: 'جاري البحث...',
 appearance: 'المظهر',
 theme: 'الموضوع',
 quran_font: 'خط المصحف',
-audio: 'الصوت',
-reciter: 'القارئ',
-auto_play: 'التشغيل التلقائي',
 notes: 'ملاحظاتي', note_title: 'عنوان الملاحظة', note_body: 'اكتب ملاحظتك هنا...', save_note: 'حفظ الملاحظة', delete_note: 'حذف', no_notes: 'لا توجد ملاحظات', add_first_note: 'أضف ملاحظتك الأولى', note_required: 'اكتب نص الملاحظة أولاً', note_saved: 'تم حفظ الملاحظة', note_title_default: 'ملاحظة', dhikr_item: 'الذكر', no_fixed_repeat: 'لا يوجد عدد محدد',
 general: 'عام',
 clear_data: 'مسح جميع البيانات',
@@ -638,8 +609,7 @@ download_success: '🎉 يمكنك الآن قراءة القرآن والأذك
 download_error: '❌ حدث خطأ',
 download_retry: '📥 إعادة المحاولة',
 no_storage: '⚠️ متصفحك لا يدعم التخزين المحلي',
-no_internet: '⚠️ لا يوجد اتصال بالإنترنت',select_reciter: 'اختيار القارئ',
-reciter_changed: 'تم تغيير القارئ ✅',
+no_internet: '⚠️ لا يوجد اتصال بالإنترنت',
 athkar_settings: 'إعدادات الأذكار',
 reset_athkar: '↺ إعادة تعيين تقدم الأذكار',
 reset_ruqyah: '↺ إعادة تعيين تقدم الرقية',
@@ -669,7 +639,7 @@ tafsir_load_error: 'تعذر تحميل التفسير',
 tafsir_load_error_desc: 'تحقق من اتصال الإنترنت أو جرّب مصدر تفسير آخر',
 tafsir_changed: 'تم تغيير مصدر التفسير إلى: ',
 ruqyah_download_title: 'تحميل الرقية الشرعية للعمل بدون إنترنت',
-ruqyah_download_desc: 'تحميل جميع أدعية وآيات الرقية مع إمكانية التشغيل الصوتي محلياً',
+ruqyah_download_desc: 'تحميل جميع أدعية وآيات الرقية للقراءة والعمل دون اتصال',
 download_full_ruqyah: '📥 تحميل الرقية كاملاً',
 ruqyah_title: '🕌 الرقية الشرعية',
 ruqyah_meta: 'آيات وأدعية مأثورة للعلاج والحماية',
@@ -678,8 +648,6 @@ required_repeat: 'التكرار المطلوب',
 not_read_short: 'لم يُقرأ',
 completed_repeat: '✨ أحسنت! أكملت التكرار المطلوب',
 excellent: '✅ أحسنت! أكملت ',
-audio_error: '⚠️ لا يمكن تشغيل الصوت',
-audio_load_error: '⚠️ خطأ في تحميل الصوت',
 current_phrase: 'الذكر الحالي',
 target: 'الهدف:',
 enter_valid_page: 'أدخل رقم صفحة صحيح (١-٦٠٤)',
@@ -786,9 +754,6 @@ searching: 'Searching...',
 appearance: 'Appearance',
 theme: 'Theme',
 quran_font: 'Quran Font',
-audio: 'Audio',
-reciter: 'Reciter',
-auto_play: 'Continue to next verse',
 notes: 'My Notes', note_title: 'Note title', note_body: 'Write your note...', save_note: 'Save note', delete_note: 'Delete', no_notes: 'No notes yet', add_first_note: 'Add your first note', note_required: 'Write a note first', note_saved: 'Note saved', note_title_default: 'Note', dhikr_item: 'Dhikr', no_fixed_repeat: 'No fixed count',
 general: 'General',clear_data: 'Clear All Data',
 clear_data_desc: 'Delete downloads and bookmarks',
@@ -809,8 +774,6 @@ download_error: '❌ Error occurred',
 download_retry: '📥 Retry',
 no_storage: '⚠️ Your browser does not support local storage',
 no_internet: '⚠️ No internet connection',
-select_reciter: 'Select Reciter',
-reciter_changed: 'Reciter changed ✅',
 athkar_settings: 'Athkar Settings',
 reset_athkar: '↺ Reset Athkar Progress',
 reset_ruqyah: '↺ Reset Ruqyah Progress',
@@ -840,7 +803,7 @@ tafsir_load_error: 'Failed to load Tafsir',
 tafsir_load_error_desc: 'Check your internet connection or try another Tafsir source',
 tafsir_changed: 'Tafsir source changed to: ',
 ruqyah_download_title: 'Download Ruqyah for Offline',
-ruqyah_download_desc: 'Download all Ruqyah supplications and verses with audio playback',download_full_ruqyah: '📥 Download Full Ruqyah',
+ruqyah_download_desc: 'Download all Ruqyah supplications and verses for reading and offline use',download_full_ruqyah: '📥 Download Full Ruqyah',
 ruqyah_title: '🕌 Sharia Ruqyah',
 ruqyah_meta: 'Authentic verses & supplications for healing and protection',
 ruqyah: 'Ruqyah',
@@ -848,8 +811,6 @@ required_repeat: 'Required repetitions',
 not_read_short: 'Not read',
 completed_repeat: '✨ Well done! Required repetitions completed',
 excellent: '✅ Well done! Completed ',
-audio_error: '⚠️ Cannot play audio',
-audio_load_error: '⚠️ Audio loading error',
 current_phrase: 'Current Phrase',
 target: 'Target:',
 enter_valid_page: 'Enter a valid page number (1-604)',
@@ -956,9 +917,6 @@ searching: 'Mencari...',
 appearance: 'Tampilan',
 theme: 'Tema',
 quran_font: 'Font Quran',
-audio: 'Audio',
-reciter: 'Qari',
-auto_play: 'Lanjutkan ke ayat berikutnya',
 notes: 'Catatan Saya', note_title: 'Judul catatan', note_body: 'Tulis catatan Anda...', save_note: 'Simpan catatan', delete_note: 'Hapus', no_notes: 'Belum ada catatan', add_first_note: 'Tambahkan catatan pertama Anda', note_required: 'Tulis catatan terlebih dahulu', note_saved: 'Catatan tersimpan', note_title_default: 'Catatan', dhikr_item: 'Dzikir', no_fixed_repeat: 'Tanpa jumlah khusus',
 general: 'Umum',
 clear_data: 'Hapus Semua Data',
@@ -980,8 +938,6 @@ download_error: '❌ Terjadi kesalahan',
 download_retry: '📥 Coba Lagi',
 no_storage: '⚠️ Browser Anda tidak mendukung penyimpanan lokal',
 no_internet: '⚠️ Tidak ada koneksi internet',
-select_reciter: 'Pilih Qari',
-reciter_changed: 'Qari diubah ✅',
 athkar_settings: 'Pengaturan Dzikir',
 reset_athkar: '↺ Reset Progres Dzikir',
 reset_ruqyah: '↺ Reset Progres Ruqyah',
@@ -1010,7 +966,7 @@ tafsir_load_error: 'Gagal memuat Tafsir',
 tafsir_load_error_desc: 'Periksa koneksi internet atau coba sumber tafsir lain',
 tafsir_changed: 'Sumber tafsir diubah ke: ',
 ruqyah_download_title: 'Unduh Ruqyah untuk Offline',
-ruqyah_download_desc: 'Unduh semua doa dan ayat ruqyah dengan pemutaran audio',
+ruqyah_download_desc: 'Unduh semua doa dan ayat ruqyah untuk membaca secara offline',
 download_full_ruqyah: '📥 Unduh Ruqyah Lengkap',
 ruqyah_title: '🕌 Ruqyah Syar\'iyyah',
 ruqyah_meta: 'Ayat dan doa shahih untuk penyembuhan dan perlindungan',
@@ -1019,8 +975,6 @@ required_repeat: 'Pengulangan yang diperlukan',
 not_read_short: 'Belum dibaca',
 completed_repeat: '✨ Bagus! Pengulangan yang diperlukan selesai',
 excellent: '✅ Bagus! Selesai ',
-audio_error: '⚠️ Tidak dapat memutar audio',
-audio_load_error: '⚠️ Kesalahan pemuatan audio',
 current_phrase: 'Dzikir Saat Ini',
 target: 'Target:',
 enter_valid_page: 'Masukkan nomor halaman yang valid (1-604)',
@@ -1126,7 +1080,7 @@ const quranEditions = {ar: 'quran-uthmani', en: 'quran-uthmani', id: 'quran-uthm
 const tafsirSourcesByLang = {
 ar: [{id: 'ar-tafsir-al-mukhtasar', name: 'التفسير المختصر — مركز تفسير للدراسات القرآنية', provider:'tafsir-center'}],
 en: [{id: 'en-tafsir-al-mukhtasar', name: 'Concise Quran Commentary — Tafsir Center', provider:'tafsir-center'}],
-id: [{id: 'ar-tafsir-al-mukhtasar', name: 'Tafsir Arab — Tafsir Center', provider:'tafsir-center'}]
+id: []
 };
 let englishTafsirDatasetPromise = null;
 let arabicTafsirDatasetPromise = null;
@@ -1278,15 +1232,6 @@ if (currentLang === 'id') return s.name_id;
 return s.name;
 }
 
-const reciters = [
-{id:'archive-mishary', name:"مشاري العفاسي — Internet Archive", name_en:"Mishary Al-Afasy — Internet Archive", name_id:"Mishary Al-Afasy — Internet Archive"}
-];
-
-function getReciterName(r) {
-if (currentLang === 'en') return r.name_en;
-if (currentLang === 'id') return r.name_id;
-return r.name;
-}
 // ==================== ATHKAR DATA ====================
 const athkarData = {
     morning: {
@@ -1622,9 +1567,6 @@ let bookmarks = JSON.parse(localStorage.getItem('mq_bk') || '[]');
 let settings = JSON.parse(localStorage.getItem('mq_settings') || '{}');
 let lastRead = JSON.parse(localStorage.getItem('mq_lastRead') || 'null');
 let notes = JSON.parse(localStorage.getItem('mq_notes') || '[]');
-let isPlaying = false;
-let currentAudioAyah = null;
-let currentAudioSurah = null;
 let searchTimeout = null;
 let tafsirSearchTimeout = null;
 let isOnline = navigator.onLine;
@@ -1634,8 +1576,6 @@ let counterPhrase = localStorage.getItem('mq_counterPhrase') || 'سبحان ال
 let counterTarget = parseInt(localStorage.getItem('mq_counterTarget') || '33');
 let ruqyahProgress = JSON.parse(localStorage.getItem('mq_ruqyahProgress') || '{}');
 let ruqyahCounters = JSON.parse(localStorage.getItem('mq_ruqyahCounters') || '{}');
-let currentRuqyahAudio = null;
-let isRuqyahPlaying = false;
 let ruqyahSearchTimeout = null;
 let currentTafsirSource = localStorage.getItem('mq_tafsirSource') || '';
 let focusMode = false;
@@ -1645,7 +1585,7 @@ function saveReadingPosition(kind, value) {
   readingPositions[kind] = {...value, updatedAt: Date.now()};
   localStorage.setItem('mq_readingPositions', JSON.stringify(readingPositions));
 }
-const defaultSettings = {theme:'gold',fontSize:26,reciterIndex:0,autoPlay:false};
+const defaultSettings = {theme:'gold',fontSize:26};
 settings = {...defaultSettings, ...settings};
 
 // ==================== LOCAL CONTENT STORAGE ====================
@@ -1871,8 +1811,6 @@ bookmarks = readStoredJSON('mq_bk', []).filter(b => b && Number.isInteger(Number
 settings = {...defaultSettings, ...readStoredJSON('mq_settings', {})};
 if (!['gold','light','dark','sepia','blue','rose','midnight'].includes(settings.theme)) settings.theme = defaultSettings.theme;
 settings.fontSize = Math.max(18, Math.min(44, Number(settings.fontSize) || defaultSettings.fontSize));
-settings.reciterIndex = Math.max(0, Math.min(reciters.length - 1, Number(settings.reciterIndex) || 0));
-settings.autoPlay = settings.autoPlay === true;
 lastRead = readStoredJSON('mq_lastRead', null);
 if (!lastRead || !Number.isInteger(Number(lastRead.page)) || Number(lastRead.page) < 1 || Number(lastRead.page) > 604) lastRead = null; else lastRead = {...lastRead, page:Number(lastRead.page)};
 notes = (() => { try { const value = JSON.parse(localStorage.getItem('mq_notes') || '[]'); return Array.isArray(value) ? value : []; } catch (e) { return []; } })();
@@ -1905,12 +1843,6 @@ const preview = document.getElementById('fontSizePreview');
 if(slider) slider.value = settings.fontSize;
 if(value) value.textContent = settings.fontSize;
 if(preview) preview.style.fontSize = settings.fontSize + 'px';
-const reciterName = document.getElementById('currentReciterName');
-if(reciterName) reciterName.textContent = getReciterName(reciters[settings.reciterIndex]) || '';
-if (settings.autoPlay) {
-const toggle = document.getElementById('toggleAutoPlay');
-if(toggle) toggle.classList.add('active');
-}
 document.querySelectorAll('.theme-opt').forEach(el => {
 el.classList.toggle('active', el.dataset.theme === settings.theme);
 });
@@ -2351,94 +2283,6 @@ localStorage.setItem('mq_counterTarget', counterTarget);
 text.textContent = counterTarget;
 }
 
-// ==================== AUDIO ====================
-function playAyahAudio(surahNum, ayahNum) {
-stopRuqyahAudio();
-const reciter = reciters[settings.reciterIndex] || reciters[0];
-const surahFile = String(surahNum).padStart(3, '0');
-// Internet Archive item: 114 complete surah MP3 files, Public Domain Mark 1.0.
-const url = `https://archive.org/download/misharyrashidalafasy_201908/${surahFile}.mp3`;
-const audio = document.getElementById('audioElement');
-if(!audio) return;
-audio.src = url;
-audio.play().catch(e => {
-console.log('Audio play error:', e);
-if (currentAudioSurah === surahNum && currentAudioAyah === ayahNum) {
-isPlaying = false;
-const player = document.getElementById('audioPlayer'); if (player) player.classList.remove('active');
-const button = document.getElementById('playPauseBtn'); if (button) button.textContent = '▶';
-showToast(t('audio_error'));
-}
-});
-isPlaying = true;
-currentAudioAyah = ayahNum;
-currentAudioSurah = surahNum;
-const surah = surahs.find(s => s.n === surahNum);
-const audioSurahName = document.getElementById('audioSurahName');
-const audioReciterName = document.getElementById('audioReciterName');
-const audioPlayer = document.getElementById('audioPlayer');
-const playPauseBtn = document.getElementById('playPauseBtn');
-if(audioSurahName) audioSurahName.textContent = `${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))} — ${currentLang === 'ar' ? 'السورة كاملة' : currentLang === 'id' ? 'Satu surah penuh' : 'Complete surah'}`;
-if(audioReciterName) audioReciterName.textContent = getReciterName(reciter);
-if(audioPlayer) audioPlayer.classList.add('active');
-if(playPauseBtn) playPauseBtn.textContent = '⏸';
-audio.onended = () => {
-if (settings.autoPlay && currentAudioSurah < 114) {
-playAyahAudio(currentAudioSurah + 1, 1);
-} else {
-isPlaying = false;
-if(playPauseBtn) playPauseBtn.textContent = '▶';
-}
-};
-audio.ontimeupdate = () => {
-if (audio.duration) {
-const fill = document.getElementById('audioProgressFill');
-if(fill) fill.style.width = (audio.currentTime / audio.duration * 100) + '%';
-}
-};
-audio.onerror = () => {
-showToast(t('audio_load_error'));
-isPlaying = false;if(playPauseBtn) playPauseBtn.textContent = '▶';
-};
-}
-
-function togglePlayPause() {
-const audio = document.getElementById('audioElement');
-const btn = document.getElementById('playPauseBtn');
-if(!audio || !btn) return;
-if (isPlaying) {
-audio.pause();isPlaying = false;
-btn.textContent = '▶';
-} else {
-audio.play().catch(()=>{isPlaying=false;btn.textContent='▶';showToast(t('audio_error'));});
-isPlaying = true;
-btn.textContent = '⏸';
-}
-}
-
-function prevAyahAudio() { if (currentAudioSurah > 1) playAyahAudio(currentAudioSurah - 1, 1); }
-function nextAyahAudio() { if (currentAudioSurah < 114) playAyahAudio(currentAudioSurah + 1, 1); }
-
-function seekAudio(e) {
-const audio = document.getElementById('audioElement');
-if(!audio || !audio.duration) return;
-const rect = e.currentTarget.getBoundingClientRect();
-audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
-}
-
-function closeAudio() {
-const audio = document.getElementById('audioElement');
-const player = document.getElementById('audioPlayer');
-if(audio) {
-audio.pause();
-audio.onended = null; audio.onerror = null; audio.ontimeupdate = null;
-audio.removeAttribute('src'); audio.load();
-}
-isPlaying = false; currentAudioAyah = 0; currentAudioSurah = 0;
-const button = document.getElementById('playPauseBtn'); if (button) button.textContent = '▶';
-if(player) player.classList.remove('active');
-}
-
 // ==================== SEARCH ====================
 function openSearch() { showPage('search'); setTimeout(() => {
 const input = document.getElementById('searchInput');
@@ -2679,8 +2523,6 @@ if (activeItem) activeItem.scrollIntoView({block:'nearest',inline:'nearest',beha
 function showPage(page) {
 activeRuqyahCategory = null;
 if (typeof pageLoadToken === 'number') pageLoadToken++;
-closeAudio();
-stopRuqyahAudio();
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const map = {
 home:'homePage',juz:'juzPage',bookmarks:'bookmarksPage',notes:'notesPage',
@@ -2767,27 +2609,6 @@ content.innerHTML = `
 <div class="font-labels"><span>${currentLang==='ar'?'صغير':currentLang==='id'?'Kecil':'Small'}</span><span id="fontSizeValue">${settings.fontSize}</span><span>${currentLang==='ar'?'كبير':currentLang==='id'?'Besar':'Large'}</span></div>
 </div>
 </div>
-<div class="settings-title">${t('audio')}</div>
-<div class="settings-card">
-<div class="settings-item" onclick="openReciterModal()">
-<div class="settings-item-right">
-<div class="settings-icon" style="background:rgba(26,107,74,0.1)">
-<svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
-</div>
-<div><div class="settings-label">${t('reciter')}</div><div class="settings-desc" id="currentReciterName">${getReciterName(reciters[settings.reciterIndex])}</div></div>
-</div>
-<span style="color:var(--txm)">${currentLang==='ar'?'←':'→'}</span>
-</div>
-<div class="settings-item" onclick="toggleSetting('autoPlay')">
-<div class="settings-item-right">
-<div class="settings-icon" style="background:rgba(26,107,74,0.1)">
-<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-</div>
-<div><div class="settings-label">${t('auto_play')}</div></div>
-</div>
-<div class="toggle ${settings.autoPlay?'active':''}" id="toggleAutoPlay"></div>
-</div>
-</div>
 <div class="settings-title">${t('download_section')}</div>
 <div class="settings-card">
 <div class="settings-item" onclick="showPage('download')">
@@ -2869,218 +2690,15 @@ const title = document.getElementById('modalTitle');
 const content = document.getElementById('modalContent');
 if (!overlay || !title || !content) return;
 const copy = {
-ar: {
-  title: 'عن التطبيق والتراخيص', intro: 'المصحف الإلكتروني', owner: 'كود التطبيق: MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والنسخ والتعديل والدمج والنشر والتوزيع والترخيص من الباطن والبيع، بشرط إبقاء إشعار حقوق النشر ونص الرخصة مع النسخ الجوهرية. يقدَّم البرنامج كما هو، بلا ضمان، ولا يتحمل المؤلفون مسؤولية الأضرار وفق حدود الرخصة. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noreferrer">سياسة الخصوصية</a> · <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/TERMS_OF_USE.md" target="_blank" rel="noreferrer">شروط الاستخدام والبيع</a>',
-licenses: [
-['MIT — رخصة كود التطبيق والتبعيات', 'رخصة مفتوحة متساهلة تسمح بالاستخدام التجاري وغير التجاري والتعديل والتوزيع والدمج والبيع والترخيص من الباطن. الشرط الأساسي هو إرفاق إشعار حقوق النشر ونص الرخصة. لا يوجد ضمان أو مسؤولية عن الأضرار. <a href="https://spdx.org/licenses/MIT.html" target="_blank" rel="noreferrer">نص MIT الكامل</a>.'],
-['MIT — محتوى الأذكار والرقية الأصلي', 'نصوص الأذكار والرقية غير المنسوبة إلى مصدر محدد في هذا المستودع محتوى أصلي مرخّص MIT © 2026 Abdullah Qatan مع المستودع. لا يشمل ذلك أي ترجمة أو تسجيل أو مادة خارجية لها صاحب حقوق مستقل.'],
-['Apache-2.0 — أباتشي 2.0', 'تسمح بالاستخدام والتعديل والتوزيع، وتتضمن منحة براءات اختراع صريحة. يجب إرفاق الرخصة والإشعارات، وبيان التغييرات في الملفات المعدلة، ولا تمنح حقوق العلامات التجارية. لا يوجد ضمان. <a href="https://spdx.org/licenses/Apache-2.0.html" target="_blank" rel="noreferrer">النص الكامل</a>.'],
-['ISC', 'تسمح بالاستخدام والنسخ والتعديل والتوزيع، بما في ذلك الاستخدام التجاري، مع الاحتفاظ بإشعار حقوق النشر ونص الإذن. تُقدَّم الأعمال بلا ضمان. <a href="https://spdx.org/licenses/ISC.html" target="_blank" rel="noreferrer">النص الكامل</a>.'],
-['Blue Oak Model License 1.0.0', 'رخصة مفتوحة معتمدة من OSI ومتساهلة، تشمل منحة براءة اختراع؛ يجب إرفاق نص الرخصة أو رابطه، وهي غير قابلة للسحب عن الأعمال المرخّصة بها. لا ضمان ولا مسؤولية. <a href="https://opensource.org/license/blueoak-1-0-0" target="_blank" rel="noreferrer">النص الكامل</a>.'],
-['Unlicense', 'إهداء إلى الملك العام قدر ما يسمح القانون، مع إذن احتياطي واسع للاستخدام والتعديل والتوزيع عند تعذر الإهداء. دون ضمان. <a href="https://spdx.org/licenses/Unlicense.html" target="_blank" rel="noreferrer">النص الكامل</a>.'],
-['0BSD', 'إذن بلا شروط تقريباً للاستخدام والنسخ والتعديل والتوزيع لأي غرض، مع إخلاء مسؤولية صريح. <a href="https://spdx.org/licenses/0BSD.html" target="_blank" rel="noreferrer">النص الكامل</a>.'],
-['SIL Open Font License 1.1 — الخطوط', 'الخطوط Amiri وNoto Naskh Arabic وHarmattan متاحة برخصة الخطوط المفتوحة: يسمح باستخدامها وتضمينها وتوزيعها، مع إبقاء إشعار الرخصة والالتزام بأسماء الخطوط المحجوزة عند تعديل ملفات الخط. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">تفاصيل الرخصة</a>.'],
-['CC BY 3.0 — نص القرآن العربي في مستودع البيانات', 'صفحات القرآن العربية ونص Uthmani الموزع عبر مستودع البيانات العام مصدره Tanzil Project. يسمح المصدر بنسخ وتوزيع النسخ المطابقة ويمنع تغيير النص، مع إبقاء الإسناد والرابط إلى Tanzil. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">مستودع البيانات</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">شروط Tanzil</a>.'],
-['Tafsir Center — بيانات التفسير المرخصة', 'التفسير العربي والإنجليزي المضمّنان من Tafsir Center بترخيص CC BY 4.0. يسمح المصدر بالمشاركة والتعديل والاستخدام التجاري مع الإسناد ورابط الرخصة وبيان التغيير، ولا يفرض مراقبة التحديثات. لا توجد ترجمات طرف ثالث مضمنة.'],
-['CC BY 4.0 — بيانات التفسير الإنجليزي', 'ملف «المختصر بالإنجليزية» مرفق من قاعدة Tafsir Center for Quranic Studies وينسب إلى مجمع الملك فهد لطباعة المصحف الشريف. تسمح CC BY 4.0 بالنسخ والتعديل والتوزيع والاستخدام التجاري مع نسبة المصدر وربط الرخصة وبيان التغييرات؛ أُعيد ترتيب البيانات في JSON دون تغيير نص التفسير. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">إشعار مصدر البيانات</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">نص CC BY 4.0</a>. تسمح بطاقة مجموعة البيانات الرسمية بالاستخدام التجاري مع الإسناد.']
-],
-deps: 'ملف القفل يثبت 95 حزمة npm: 70 MIT و12 ISC و10 Blue Oak وواحدة لكل من Apache-2.0 وUnlicense و0BSD. معظمها أدوات بناء؛ توجد كذلك مكتبات AndroidX برخصة Apache-2.0. القائمة الدقيقة والإصدارات في THIRD_PARTY_NOTICES.md بالمصدر.',
-data: 'مستودع البيانات هو المصدر الأساسي لصفحات القرآن العربية وبيانات Tafsir Center العربية والإنجليزية. لا يستخدم التطبيق ترجمات طرف ثالث أو API للتفسير والترجمة. الصوت من 114 ملف MP3 للسور الكاملة في Internet Archive لتلاوة مشاري العفاسي، وموسوم في صفحة المصدر بـ Public Domain Mark 1.0؛ يشغّل التطبيق السورة كاملة عند الاختيار. حافظ على الإسناد ورابط المصدر عند التوزيع. <a href="https://archive.org/details/misharyrashidalafasy_201908" target="_blank" rel="noreferrer">مصدر الصوت ورخصته</a> · <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">رخصة البيانات وإسنادها</a>.'
-},
-en: {
-  title: 'About the app & licenses', intro: 'Al-Moshaf digital Quran', owner: 'Application code: MIT © 2026 Abdullah Qatan. You may use, copy, modify, merge, publish, distribute, sublicense, and sell copies, provided the copyright notice and license text remain with substantial copies. The software is provided as-is, without warranty or liability as stated in the license. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noreferrer">Privacy policy</a> · <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/TERMS_OF_USE.md" target="_blank" rel="noreferrer">Terms of use and sale</a>',
-licenses: [
-['MIT — app code and dependencies', 'Permissive open-source license allowing commercial and non-commercial use, modification, redistribution, sublicensing, and sale. Keep the copyright notice and license text. No warranty or liability. <a href="https://spdx.org/licenses/MIT.html" target="_blank" rel="noreferrer">Full text</a>.'],
-['MIT — original athkar and ruqyah content', 'Unattributed athkar and ruqyah text authored for this repository is original content licensed MIT © 2026 Abdullah Qatan with the repository. This does not cover third-party translations, recordings, or external material.'],
-['Apache-2.0', 'Permits use, modification, and redistribution; includes an express patent grant. Include the license and notices, mark modified files, and do not imply trademark rights. No warranty. <a href="https://spdx.org/licenses/Apache-2.0.html" target="_blank" rel="noreferrer">Full text</a>.'],
-['ISC', 'Permits use, copying, modification, and distribution, including commercially, while retaining the copyright and permission notice. No warranty. <a href="https://spdx.org/licenses/ISC.html" target="_blank" rel="noreferrer">Full text</a>.'],
-['Blue Oak Model License 1.0.0', 'Permissive OSI-approved open-source license with a patent grant. Include its text or link; the grant cannot be revoked for covered work. No warranty or liability. <a href="https://opensource.org/license/blueoak-1-0-0" target="_blank" rel="noreferrer">Full text</a>.'],
-['Unlicense', 'Dedicates work to the public domain to the extent allowed by law, with a broad fallback permission if dedication is unavailable. No warranty. <a href="https://spdx.org/licenses/Unlicense.html" target="_blank" rel="noreferrer">Full text</a>.'],
-['0BSD', 'Nearly unrestricted permission to use, copy, modify, and distribute for any purpose, with an express disclaimer of warranty. <a href="https://spdx.org/licenses/0BSD.html" target="_blank" rel="noreferrer">Full text</a>.'],
-['SIL Open Font License 1.1 — fonts', 'Amiri, Noto Naskh Arabic, and Harmattan use the open font license. Fonts may be used, embedded, and redistributed; retain notices and honor Reserved Font Name rules when modifying font files. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">License details</a>.'],
-['CC BY 3.0 — Arabic Quran data repository', 'Arabic Quran pages and Uthmani text are served from the public data repository and attributed to the Tanzil Project. Tanzil permits verbatim copying and distribution but does not allow changing the text; retain attribution and the Tanzil link. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">Data repository</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">Tanzil terms</a>.'],
-['Tafsir Center — licensed tafsir data', 'The Arabic and English Tafsir Center Mukhtasar editions are distributed from the unified data repository under CC BY 4.0. Commercial redistribution is permitted with attribution, a license link, and a change notice; no update-monitoring obligation is imposed. No third-party translations are bundled.'],
-['CC BY 4.0 — English tafsir data', 'The bundled Al-Mukhtasar English commentary is from Tafsir Center for Quranic Studies’ database and credits King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 permits sharing, adaptation, redistribution, and commercial use with attribution, a license link, and notice of changes; the app serializes the source wording as JSON without changing the wording. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license notice</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 text</a>. The official dataset card explicitly permits commercial use with attribution.']
-],
-deps: 'The lockfile records 95 npm packages: 70 MIT, 12 ISC, 10 Blue Oak, and one each Apache-2.0, Unlicense, and 0BSD. Most are build tools; AndroidX libraries use Apache-2.0. Exact names and versions are listed in THIRD_PARTY_NOTICES.md in the source.',
-data: 'The unified data repository is the primary source for Arabic Quran pages and Arabic/English Tafsir Center data. No third-party translations or tafsir APIs are used. Audio uses 114 complete surah MP3 files from the Internet Archive item for Mishary Al-Afasy, marked Public Domain Mark 1.0; the app streams one complete surah per selection. Preserve the source attribution and archive link when distributing the app. <a href="https://archive.org/details/misharyrashidalafasy_201908" target="_blank" rel="noreferrer">Audio source and license</a> · <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license and attribution</a>.'
-},
-id: {
-  title: 'Tentang aplikasi & lisensi', intro: 'Al-Moshaf Quran digital', owner: 'Kode aplikasi: MIT © 2026 Abdullah Qatan. Penggunaan, penyalinan, perubahan, distribusi, sublicensing, dan penjualan diizinkan selama pemberitahuan hak cipta dan teks lisensi disertakan. Perangkat lunak disediakan apa adanya tanpa jaminan atau tanggung jawab sesuai lisensi.',
-licenses: [
-['MIT', 'Lisensi sumber terbuka permisif yang mengizinkan penggunaan komersial/nonkomersial, perubahan, distribusi, dan penjualan. Sertakan pemberitahuan hak cipta dan teks lisensi; tanpa jaminan. <a href="https://spdx.org/licenses/MIT.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
-['MIT — konten dzikir dan ruqyah asli', 'Teks dzikir dan ruqyah tanpa atribusi sumber tertentu dalam repositori ini adalah konten asli berlisensi MIT © 2026 Abdullah Qatan bersama repositori. Ini tidak mencakup terjemahan, rekaman, atau materi pihak ketiga.'],
-['Apache-2.0', 'Mengizinkan penggunaan, perubahan, dan distribusi serta memberikan lisensi paten eksplisit. Sertakan lisensi dan pemberitahuan, tandai perubahan, dan tidak memberikan hak merek dagang. <a href="https://spdx.org/licenses/Apache-2.0.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
-['ISC', 'Mengizinkan penggunaan, penyalinan, perubahan, dan distribusi, termasuk komersial, dengan mempertahankan pemberitahuan hak cipta dan izin. Tanpa jaminan. <a href="https://spdx.org/licenses/ISC.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
-['Blue Oak Model License 1.0.0', 'Lisensi sumber terbuka permisif yang disetujui OSI dengan izin paten. Sertakan teks atau tautannya; tanpa jaminan. <a href="https://opensource.org/license/blueoak-1-0-0" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
-['Unlicense', 'Menghibahkan karya ke domain publik sejauh diizinkan hukum, dengan izin cadangan yang luas. Tanpa jaminan. <a href="https://spdx.org/licenses/Unlicense.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
-['0BSD', 'Hampir tanpa syarat untuk menggunakan, menyalin, mengubah, dan mendistribusikan untuk tujuan apa pun; tanpa jaminan. <a href="https://spdx.org/licenses/0BSD.html" target="_blank" rel="noreferrer">Teks lengkap</a>.'],
-['SIL Open Font License 1.1 — font', 'Amiri, Noto Naskh Arabic, dan Harmattan boleh digunakan, disematkan, dan didistribusikan; pertahankan pemberitahuan dan aturan nama font yang dicadangkan. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">Detail lisensi</a>.'],
-['CC BY 3.0 — data Quran Arab', 'Halaman Quran Arab dan teks Uthmani disediakan dari repositori data publik dengan atribusi kepada Tanzil Project. Tanzil mengizinkan penyalinan dan distribusi salinan verbatim, tetapi melarang perubahan teks; pertahankan atribusi dan tautan Tanzil. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">Repositori data</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">Ketentuan Tanzil</a>.'],
-['Tafsir Center — data tafsir berlisensi', 'Tafsir Arab dan Inggris dari Tafsir Center didistribusikan dari repositori data terpadu berdasarkan CC BY 4.0. Redistribusi komersial diizinkan dengan atribusi, tautan lisensi, dan keterangan perubahan; tidak ada kewajiban memantau pembaruan. Tidak ada terjemahan pihak ketiga yang dibundel.'],
-['CC BY 4.0 — data tafsir bahasa Inggris', 'Tafsir Al-Mukhtasar bahasa Inggris berasal dari basis data Tafsir Center for Quranic Studies dan menyebut King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 mengizinkan berbagi, perubahan, distribusi, dan penggunaan komersial dengan atribusi, tautan lisensi, dan keterangan perubahan; teks aslinya disimpan ke JSON tanpa mengubah redaksi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Pemberitahuan lisensi data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Teks CC BY 4.0</a>. Kartu dataset resmi mengizinkan penggunaan komersial dengan atribusi.']
-],
-deps: 'Lockfile mencatat 95 paket npm: 70 MIT, 12 ISC, 10 Blue Oak, dan masing-masing satu Apache-2.0, Unlicense, serta 0BSD. Daftar nama dan versi ada di THIRD_PARTY_NOTICES.md.',
-data: 'Repositori data terpadu adalah sumber utama untuk halaman Quran Arab dan data tafsir Arab/Inggris Tafsir Center. Tidak ada terjemahan pihak ketiga atau API tafsir yang digunakan. Audio memakai 114 berkas MP3 surah lengkap dari Internet Archive untuk Mishary Al-Afasy dan diberi tanda Public Domain Mark 1.0 pada halaman sumber. Pertahankan atribusi dan tautan sumber saat mendistribusikan aplikasi.'
-}
+ar: {title:'عن التطبيق والتراخيص', intro:'المصحف الإلكتروني', owner:'كود التطبيق MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.', licenses:[['MIT — كود التطبيق','يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.'],['CC BY 3.0 — نص القرآن العربي','المصدر Tanzil Project؛ يسمح بالتوزيع الحرفي مع الإسناد، ولا يسمح بتغيير النص.'],['CC BY 4.0 — بيانات Tafsir Center','التفسير العربي والإنجليزي الموجودان في مستودع البيانات مرخصان CC BY 4.0 مع الإسناد ورابط الرخصة وبيان التغيير. لا توجد بيانات تفسير إندونيسية في المستودع الحالي.'],['لا يوجد صوت أو قرّاء','أزيلت وظائف الصوت والقرّاء ومساراتها من هذه النسخة.']], deps:'التبعيات المفتوحة موثقة في THIRD_PARTY_NOTICES.md.', data:'يستمد التطبيق القرآن والتفسير العربي والإنجليزي من مستودع البيانات. عند اختيار Bahasa Indonesia لا يعرض تفسيرًا إندونيسيًا غير موجود أو نصًا بلغة خاطئة.'},
+en: {title:'About the app & licenses', intro:'Al-Moshaf digital Quran', owner:'Application code is MIT © 2026 Abdullah Qatan. Commercial redistribution is permitted with the copyright notice and license text.', licenses:[['MIT — application code','Commercial use, modification, and redistribution are permitted with the copyright notice and license text.'],['CC BY 3.0 — Arabic Quran text','Tanzil Project source; preserve attribution and distribute the text verbatim without changing it.'],['CC BY 4.0 — Tafsir Center data','The bundled Arabic and English tafsir datasets are CC BY 4.0 with attribution, license link, and change notice. No Indonesian tafsir dataset is currently bundled.'],['No audio or reciters','Audio, reciter controls, and audio paths were removed from this release.']], deps:'Open dependencies are documented in THIRD_PARTY_NOTICES.md.', data:'The app reads Quran text and Arabic/English tafsir from the unified data repository. When Bahasa Indonesia is selected, it does not display nonexistent Indonesian tafsir.'},
+id: {title:'Tentang aplikasi & lisensi', intro:'Al-Moshaf Quran digital', owner:'Kode aplikasi berlisensi MIT © 2026 Abdullah Qatan. Distribusi komersial diizinkan dengan pemberitahuan hak cipta dan teks lisensi.', licenses:[['MIT — kode aplikasi','Penggunaan komersial, perubahan, dan distribusi diizinkan dengan pemberitahuan hak cipta dan teks lisensi.'],['CC BY 3.0 — teks Quran Arab','Sumber Tanzil Project; pertahankan atribusi dan distribusikan teks tanpa mengubahnya.'],['CC BY 4.0 — data tafsir Tafsir Center','Data tafsir Arab dan Inggris yang dibundel menggunakan CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan. Dataset tafsir Indonesia belum tersedia.'],['Tanpa audio atau qari','Fungsi audio, kontrol qari, dan jalur audio telah dihapus dari rilis ini.']], deps:'Dependensi terbuka tercantum di THIRD_PARTY_NOTICES.md.', data:'Aplikasi membaca teks Quran dan tafsir Arab/Inggris dari repositori data terpadu. Saat Bahasa Indonesia dipilih, aplikasi tidak menampilkan tafsir Indonesia yang tidak tersedia.'}
 };
-const text = copy[currentLang] || copy.en;
+const text = copy[currentLang] || copy.ar;
 title.textContent = text.title;
-content.innerHTML = `<div class="about-license"><span class="about-version">${escapeHtml(text.intro)}</span><p>${escapeHtml(text.owner)}</p></div>${text.licenses.map(([name, description]) => `<section class="about-license"><h4>${escapeHtml(name)}</h4><p>${description}</p></section>`).join('')}<section class="about-license"><h4>${currentLang==='ar'?'جرد التبعيات':'Dependency inventory'}</h4><p>${escapeHtml(text.deps)}</p></section><section class="about-license"><h4>${currentLang==='ar'?'مصادر المحتوى والإسناد':'Content sources & attribution'}</h4><p>${text.data}</p></section><p style="font-size:12px;color:var(--txm);padding:8px">${currentLang==='ar'?'نص رخصة التطبيق الكامل موجود في ملف LICENSE ضمن المصدر. هذا بيان إسناد للمطورين وليس استشارة قانونية.':'The complete app license is in the source LICENSE file. This attribution notice is for developers and is not legal advice.'}</p>`;
+content.innerHTML = `<div class="about-intro"><h3>${text.intro}</h3><p>${text.owner}</p></div><div class="about-section"><h4>${currentLang==='ar'?'التراخيص':currentLang==='id'?'Lisensi':'Licenses'}</h4>${text.licenses.map(x=>`<div class="license-item"><strong>${x[0]}</strong><p>${x[1]}</p></div>`).join('')}</div><div class="about-section"><h4>${currentLang==='ar'?'البيانات':currentLang==='id'?'Data':'Data'}</h4><p>${text.data}</p><p>${text.deps}</p></div>`;
 overlay.classList.add('active');
 }
-
-async function updateDownloadStatus() {
-try {
-if (!db) {
-const status = document.getElementById('downloadStatus');
-if(status) {
-status.textContent = t('no_storage');
-status.classList.add('active');
-}
-return;
-}
-const pages = await dbGetAll('pages');
-const langPages = pages ? pages.filter(p => p.lang === currentLang) : [];
-const count = langPages.length;
-const status = document.getElementById('downloadStatus');
-const athkarCached = await dbGet('athkar', 'all_' + currentLang);
-if (count === 604 && athkarCached) {
-if(status) {
-status.textContent = t('quran_athkar_loaded');
-status.classList.add('active');
-}
-const btn = document.getElementById('downloadBtn');
-if(btn) {
-btn.textContent = t('download_complete');
-btn.disabled = true;
-}
-} else {
-if(status) {
-status.textContent = `${t('downloaded_pages')} ${count}/604 ${t('page_word')} ${athkarCached ? t('athkar_loaded') : ''}`;
-status.classList.add('active');}
-}
-} catch(e) {}
-}
-
-// ==================== SETTINGS ====================
-function setTheme(th) {settings.theme = th;
-document.body.setAttribute('data-theme', th);
-document.querySelectorAll('.theme-opt').forEach(el => el.classList.toggle('active', el.dataset.theme === th));
-localStorage.setItem('mq_settings', JSON.stringify(settings));
-}
-
-function changeFontSize(v) {
-settings.fontSize = parseInt(v);
-document.documentElement.style.setProperty('--fs', v + 'px');
-const value = document.getElementById('fontSizeValue');
-const preview = document.getElementById('fontSizePreview');
-if(value) value.textContent = v;
-if(preview) preview.style.fontSize = v + 'px';
-localStorage.setItem('mq_settings', JSON.stringify(settings));
-}
-
-function toggleSetting(key) {
-settings[key] = !settings[key];
-if (key === 'autoPlay') {
-const toggle = document.getElementById('toggleAutoPlay');
-if(toggle) toggle.classList.toggle('active');
-}
-localStorage.setItem('mq_settings', JSON.stringify(settings));
-}
-
-function openReciterModal() {
-const modalTitle = document.getElementById('modalTitle');
-const modalContent = document.getElementById('modalContent');
-const modalOverlay = document.getElementById('modalOverlay');
-if(!modalTitle || !modalContent || !modalOverlay) return;
-modalTitle.textContent = t('select_reciter');
-modalContent.innerHTML = `
-<div class="reciter-opts">
-${reciters.map((r, i) => `<div class="reciter-opt ${i === settings.reciterIndex ? 'active' : ''}" onclick="selectReciter(${i})">🎙️ ${getReciterName(r)}</div>`).join('')}
-</div>
-`;
-modalOverlay.classList.add('active');
-}
-
-function selectReciter(i) {
-settings.reciterIndex = i;
-const reciterName = document.getElementById('currentReciterName');
-if(reciterName) reciterName.textContent = getReciterName(reciters[i]);
-localStorage.setItem('mq_settings', JSON.stringify(settings));
-closeModal();
-showToast(t('reciter_changed'));
-}
-
-function toggleAthkarSettings() {const modalTitle = document.getElementById('modalTitle');
-const modalContent = document.getElementById('modalContent');const modalOverlay = document.getElementById('modalOverlay');
-if(!modalTitle || !modalContent || !modalOverlay) return;
-if (modalOverlay.classList.contains('active') && modalTitle.textContent === t('athkar_settings')) return;
-modalTitle.textContent = t('athkar_settings');
-modalContent.innerHTML = `
-<button class="download-btn" onclick="resetAthkarProgress()">${t('reset_athkar')}</button>
-`;
-modalOverlay.classList.add('active');
-}
-
-function resetAthkarProgress() {
-athkarProgress = {};
-localStorage.setItem('mq_athkarProgress', '{}');
-closeModal();
-showToast(t('athkar_reset_done'));
-renderAthkarCategories();
-}
-
-async function clearAllData() {
-if (confirm(t('clear_confirm'))) {
-closeAudio();
-stopRuqyahAudio();
-const languageToKeep = currentLang;
-if (typeof pageLoadToken === 'number') pageLoadToken++;
-localStorage.clear();
-localStorage.setItem('mq_language', languageToKeep);
-if (db) {
-try { await dbClear('pages'); } catch(e) {}
-try { await dbClear('athkar'); } catch(e) {}
-try { await dbClear('tafsir'); } catch(e) {}
-try { await dbClear('ruqyah'); } catch(e) {}
-}
-bookmarks = []; lastRead = null; notes = []; readingPositions = {}; athkarProgress = {}; ruqyahProgress = {}; ruqyahCounters = {};
-counterCount = 0; counterPhrase = 'سبحان الله'; counterTarget = 33;
-currentTafsirSource = '';
-settings = {...defaultSettings};
-applySettings();
-renderSurahList(); renderLastReadCard(); renderAthkarCategories();
-renderCounter();
-renderNotes();
-renderBookmarks();
-renderSettings();
-renderStats();
-showToast(t('data_cleared'));
-}
-}
-
-// ==================== MODAL & TOAST ====================
-function closeModal(e) { if (e && e.target !== e.currentTarget) return; ayahTafsirToken++; const overlay = document.getElementById('modalOverlay'); if(overlay) overlay.classList.remove('active'); }
-function showToast(msg) {
-const tt = document.getElementById('toast');
-if(!tt) return;tt.textContent = msg;
-tt.classList.add('show');
-setTimeout(() => tt.classList.remove('show'), 2500);
-}
-
-// ==================== TOUCH SWIPE ====================
-let touchStartX = 0;
-document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
-document.addEventListener('touchend', e => {
-const readerPage = document.getElementById('readerPage');
-if(!readerPage || !readerPage.classList.contains('active')) return;
-const diff = touchStartX - e.changedTouches[0].screenX;
-if (Math.abs(diff) > 60) {
-if (diff > 0) nextPage(); else prevPage();
-}
-}, {passive:true});
-
 // ==================== TAFSIR ====================
 let tafsirLoadToken = 0;
 let ayahTafsirToken = 0;
@@ -3424,7 +3042,6 @@ return ruqyahProgress[catId].filter(d => d).filter(Boolean).length;
 }
 
 function openRuqyahCategory(catId) {
-stopRuqyahAudio();
 const cat = ruqyahData[catId];
 if(!cat) return;
 activeRuqyahCategory = catId;
@@ -3452,7 +3069,7 @@ return `
 <div class="ruqyah-card-ref">${item.ref}</div>
 </div>
 <div class="ruqyah-card-actions">
-${item.audio ? `<button class="ruqyah-play-btn" id="ruqyahPlay_${item.id}" onclick="event.stopPropagation();playRuqyahAudio('${item.id}', '${item.audio}')">▶</button>` : ''}
+
 <span style="font-size:18px;color:var(--txm)">▼</span>
 </div>
 </div>
@@ -3518,76 +3135,6 @@ localStorage.setItem('mq_ruqyahCounters', JSON.stringify(ruqyahCounters));
 const el = document.getElementById(`count_${key}`);
 if(el) el.textContent = ruqyahCounters[key];
 }
-}
-
-function playRuqyahAudio(itemId, audioUrl) {
-closeAudio();
-const btn = document.getElementById(`ruqyahPlay_${itemId}`);
-const audio = document.getElementById('ruqyahAudio');
-if(!audio) return;
-if(isRuqyahPlaying && currentRuqyahAudio) {audio.pause();
-if(currentRuqyahAudio) {
-const prevBtn = document.getElementById(`ruqyahPlay_${currentRuqyahAudio}`);
-if(prevBtn) {
-prevBtn.classList.remove('playing');
-prevBtn.textContent = '▶';
-}
-}
-}
-audio.src = audioUrl;
-audio.play().catch(e => {
-console.log('Ruqyah audio error:', e);
-isRuqyahPlaying = false; currentRuqyahAudio = null;
-showToast(t('audio_error'));
-if(btn) {
-btn.classList.remove('playing');
-btn.textContent = '▶';
-}
-});
-isRuqyahPlaying = true;
-currentRuqyahAudio = itemId;
-if(btn) {
-btn.classList.add('playing');
-btn.textContent = '⏸';
-}
-audio.onended = () => {
-isRuqyahPlaying = false;
-if(btn) {
-btn.classList.remove('playing');
-btn.textContent = '▶';
-}
-const cat = Object.values(ruqyahData).find(c => c.items.some(i => i.id === itemId));
-if(cat) {
-const item = cat.items.find(i => i.id === itemId);
-if(item) increaseRuqyahCount(cat.id, itemId);
-}
-};
-audio.onerror = () => {showToast(t('audio_load_error'));
-isRuqyahPlaying = false;
-if(btn) {
-btn.classList.remove('playing');
-btn.textContent = '▶';
-}
-};
-}
-
-function stopRuqyahAudio() {
-const audio = document.getElementById('ruqyahAudio');
-if(audio) {
-audio.pause();
-audio.onended = null; audio.onerror = null;
-try { audio.currentTime = 0; } catch(e) {}
-audio.removeAttribute('src'); audio.load();
-}
-isRuqyahPlaying = false;
-if(currentRuqyahAudio) {
-const btn = document.getElementById(`ruqyahPlay_${currentRuqyahAudio}`);
-if(btn) {
-btn.classList.remove('playing');
-btn.textContent = '▶';
-}
-}
-currentRuqyahAudio = null;
 }
 
 async function searchRuqyah(query) {

@@ -83,6 +83,10 @@ python3 scripts/audit_content_licenses.py
 python3 scripts/check_repo_hygiene.py
 ```
 
+## الجاهزية التجارية والخصوصية
+
+أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي والاتصالات الخارجية وعدم وجود حساب أو تحليلات في النسخة الحالية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت الإذن التجاري للتفسير الإنجليزي المختصر ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
+
 ## البيانات والرخص
 
 بيانات التفسير الإنجليزي مستخرجة آليًا من الحقل `QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. ترجمات القرآن الإنجليزية والإندونيسية في مستودع البيانات مصدرها QuranEnc وتبقى خاضعة لشروطه الخاصة بإعادة النشر الحرفي والإسناد والإصدار. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.

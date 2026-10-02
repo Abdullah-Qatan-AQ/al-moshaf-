@@ -89,7 +89,7 @@ python3 scripts/check_repo_hygiene.py
 
 ## البيانات والرخص
 
-بيانات التفسير الإنجليزي مستخرجة آليًا من الحقل `QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. ترجمات القرآن الإنجليزية والإندونيسية في مستودع البيانات مصدرها QuranEnc وتبقى خاضعة لشروطه الخاصة بإعادة النشر الحرفي والإسناد والإصدار. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
+بيانات التفسير الإنجليزي مستخرجة آليًا من الحقل `QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
 
 الكود الأصلي وبيانات الأذكار وأسماء الله والرقية التي كتبها المستودع مرخّصة MIT © 2026 Abdullah Qatan. نص القرآن العربي الموزع في مستودع البيانات من Tanzil بترخيص CC BY 3.0 مع منع تغيير النص، والتفسير الإنجليزي CC BY 4.0. التفاسير العربية والإندونيسية التي يجلبها التطبيق عند الطلب من AlQuran.cloud تخضع لشروط ومصادر مستقلة، ولا تُنسخ إلى مستودع البيانات قبل إثبات حقوق إعادة توزيعها.
 

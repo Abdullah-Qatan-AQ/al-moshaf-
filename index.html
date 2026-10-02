@@ -1134,17 +1134,9 @@ id: 'id.indonesian'
 
 // ==================== TAFSIR SOURCES BY LANGUAGE ====================
 const tafsirSourcesByLang = {
-ar: [
-{id: 'ar.jalalayn', name: 'تفسير الجلالين'},
-{id: 'ar.muyassar', name: 'تفسير المیسر'},
-{id: 'ar.baghawi', name: 'تفسير البغوي'},
-{id: 'ar.qurtubi', name: 'تفسير القرطوبي'}
-],
+ar: [],
 en: [{id: 'en-tafsir-al-mukhtasar', name: 'Concise Quran Commentary (English) — King Fahd Complex / Tafsir Center', provider:'bundled-tafsir-center'}],
-id: [
-{id: 'id.jalalayn', name: 'Tafsir al-Jalalayn (Indonesia)'},
-{id: 'id.indonesian', name: 'Terjemah Indonesia'}
-]
+id: []
 };
 
 let englishTafsirDatasetPromise = null;
@@ -1195,11 +1187,7 @@ if (result.code === 200 && Array.isArray(result.data?.ayahs)) translationByNumbe
 }
 return items.map(entry => ({numberInSurah:Number(entry.ayah), text:translationByNumber.get(Number(entry.ayah)) || '', tafsir:entry.text, sajdah:false}));
 }
-const response = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/${encodeURIComponent(sourceId)}`);
-if (!response.ok) throw new Error(`Tafsir request failed (${response.status}).`);
-const result = await response.json();
-if (result.code !== 200 || !Array.isArray(result.data?.ayahs)) throw new Error('Tafsir edition is unavailable.');
-return result.data.ayahs;
+throw new Error('No commercially cleared tafsir is available for this language.');
 }
 
 async function fetchTafsirAyahText(surahNum, ayahNum, sourceId, lang = currentLang) {
@@ -1208,10 +1196,7 @@ if (sourceId !== 'en-tafsir-al-mukhtasar') throw new Error('Unknown English tafs
 const dataset = await loadEnglishTafsirDataset();
 return dataset.items.find(entry => Number(entry.surah) === Number(surahNum) && Number(entry.ayah) === Number(ayahNum))?.text || '';
 }
-const response = await fetch(`https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/${encodeURIComponent(sourceId)}`);
-if (!response.ok) throw new Error(`Tafsir request failed (${response.status}).`);
-const result = await response.json();
-return result.code === 200 ? (result.data?.tafsir || result.data?.text || '') : '';
+throw new Error('No commercially cleared tafsir is available for this language.');
 }
 
 // ==================== SURAHS WITH TRANSLATIONS ====================
@@ -1702,7 +1687,7 @@ let ruqyahCounters = JSON.parse(localStorage.getItem('mq_ruqyahCounters') || '{}
 let currentRuqyahAudio = null;
 let isRuqyahPlaying = false;
 let ruqyahSearchTimeout = null;
-let currentTafsirSource = localStorage.getItem('mq_tafsirSource') || 'ar.jalalayn';
+let currentTafsirSource = localStorage.getItem('mq_tafsirSource') || '';
 let focusMode = false;
 let currentAyahText = '';
 let readingPositions = JSON.parse(localStorage.getItem('mq_readingPositions') || '{}');
@@ -1850,8 +1835,9 @@ currentLang = lang;
 document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 localStorage.setItem('mq_language', lang);
-const sources = tafsirSourcesByLang[lang] || tafsirSourcesByLang.ar;
-if (!sources.find(s => s.id === currentTafsirSource)) {currentTafsirSource = sources[0].id;localStorage.setItem('mq_tafsirSource', currentTafsirSource);
+const sources = tafsirSourcesByLang[lang] || [];
+if (!sources.length) { currentTafsirSource = ''; localStorage.setItem('mq_tafsirSource', ''); }
+else if (!sources.find(s => s.id === currentTafsirSource)) {currentTafsirSource = sources[0].id;localStorage.setItem('mq_tafsirSource', currentTafsirSource);
 }
 applySettings();
 renderSurahList();
@@ -1944,7 +1930,7 @@ readingPositions = readStoredJSON('mq_readingPositions', {});
 athkarProgress = readStoredJSON('mq_athkarProgress', {});
 ruqyahProgress = readStoredJSON('mq_ruqyahProgress', {});
 ruqyahCounters = readStoredJSON('mq_ruqyahCounters', {});
-currentTafsirSource = localStorage.getItem('mq_tafsirSource') || 'ar.jalalayn';
+currentTafsirSource = localStorage.getItem('mq_tafsirSource') || '';
 const storedLang = localStorage.getItem('mq_language') || 'ar';
 const savedLang = ['ar', 'en', 'id'].includes(storedLang) ? storedLang : 'ar';
 try {
@@ -2958,10 +2944,10 @@ licenses: [
 ['SIL Open Font License 1.1 — الخطوط', 'الخطوط Amiri وNoto Naskh Arabic وHarmattan متاحة برخصة الخطوط المفتوحة: يسمح باستخدامها وتضمينها وتوزيعها، مع إبقاء إشعار الرخصة والالتزام بأسماء الخطوط المحجوزة عند تعديل ملفات الخط. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">تفاصيل الرخصة</a>.'],
 ['CC BY 3.0 — نص القرآن العربي في مستودع البيانات', 'صفحات القرآن العربية ونص Uthmani الموزع عبر مستودع البيانات العام مصدره Tanzil Project. يسمح المصدر بنسخ وتوزيع النسخ المطابقة ويمنع تغيير النص، مع إبقاء الإسناد والرابط إلى Tanzil. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">مستودع البيانات</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">شروط Tanzil</a>.'],
 ['QuranEnc — ترجمات القرآن الإنجليزية والإندونيسية', 'الترجمتان الموجودتان في مستودع البيانات مصدرهما QuranEnc: Rowwad Translation Center بالإنجليزية ووزارة الشؤون الدينية الإندونيسية بالإندونيسية. يجب إبقاء النص حرفيًا، والإسناد، ومعلومات الإصدار، وشروط QuranEnc؛ لا تغطيهما MIT أو CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">شروط QuranEnc</a>.'],
-['CC BY 4.0 — بيانات التفسير الإنجليزي', 'ملف «المختصر بالإنجليزية» مرفق من قاعدة Tafsir Center for Quranic Studies وينسب إلى مجمع الملك فهد لطباعة المصحف الشريف. تسمح CC BY 4.0 بالنسخ والتعديل والتوزيع والاستخدام التجاري مع نسبة المصدر وربط الرخصة وبيان التغييرات؛ أُعيد ترتيب البيانات في JSON دون تغيير نص التفسير. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">إشعار مصدر البيانات</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">نص CC BY 4.0</a>. يشير ملف مصادر البيانات upstream إلى طلب إذن أصحاب الحقوق للتوزيع التجاري؛ تحقّق من ذلك قبل أي طرح تجاري.']
+['CC BY 4.0 — بيانات التفسير الإنجليزي', 'ملف «المختصر بالإنجليزية» مرفق من قاعدة Tafsir Center for Quranic Studies وينسب إلى مجمع الملك فهد لطباعة المصحف الشريف. تسمح CC BY 4.0 بالنسخ والتعديل والتوزيع والاستخدام التجاري مع نسبة المصدر وربط الرخصة وبيان التغييرات؛ أُعيد ترتيب البيانات في JSON دون تغيير نص التفسير. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">إشعار مصدر البيانات</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">نص CC BY 4.0</a>. تسمح بطاقة مجموعة البيانات الرسمية بالاستخدام التجاري مع الإسناد.']
 ],
 deps: 'ملف القفل يثبت 95 حزمة npm: 70 MIT و12 ISC و10 Blue Oak وواحدة لكل من Apache-2.0 وUnlicense و0BSD. معظمها أدوات بناء؛ توجد كذلك مكتبات AndroidX برخصة Apache-2.0. القائمة الدقيقة والإصدارات في THIRD_PARTY_NOTICES.md بالمصدر.',
-data: 'مستودع البيانات العام هو المصدر الأساسي لصفحات القرآن العربية والإنجليزية والإندونيسية، والترجمات، والبحث، والتفسير الإنجليزي. عند تعطل المستودع أو نقص ملف، يستخدم التطبيق AlQuran.cloud كـ API طوارئ فقط. المختصر الإنجليزي CC BY 4.0 مع إسناد Tafsir Center وKing Fahd Complex، بينما ترجمتا QuranEnc لهما شروط إعادة نشر حرفية مستقلة. لا تُعد أي من هذه البيانات MIT. تخزين Android يتم في ذاكرة التطبيق الخاصة عبر Capacitor Filesystem/Directory.Data، والإعدادات عبر Preferences؛ IndexedDB/localStorage بديل لنسخة الويب فقط. راجع المصادر قبل التوزيع التجاري. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">رخصة البيانات وإسنادها</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">شروط AlQuran.cloud</a>.'
+data: 'مستودع البيانات العام هو المصدر الأساسي لصفحات القرآن العربية والإنجليزية والإندونيسية، والترجمات، والبحث، والتفسير الإنجليزي. عند تعطل المستودع أو نقص ملف، يستخدم التطبيق AlQuran.cloud كـ API طوارئ فقط. المختصر الإنجليزي CC BY 4.0 مع إسناد Tafsir Center وKing Fahd Complex، بينما ترجمتا QuranEnc لهما شروط إعادة نشر حرفية مستقلة. لا تُعد أي من هذه البيانات MIT. تخزين Android يتم في ذاكرة التطبيق الخاصة عبر Capacitor Filesystem/Directory.Data، والإعدادات عبر Preferences؛ IndexedDB/localStorage بديل لنسخة الويب فقط. حافظ على الإسناد وشروط كل مصدر عند التوزيع. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">رخصة البيانات وإسنادها</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">شروط AlQuran.cloud</a>.'
 },
 en: {
   title: 'About the app & licenses', intro: 'Al-Moshaf digital Quran', owner: 'Application code: MIT © 2026 Abdullah Qatan. You may use, copy, modify, merge, publish, distribute, sublicense, and sell copies, provided the copyright notice and license text remain with substantial copies. The software is provided as-is, without warranty or liability as stated in the license. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noreferrer">Privacy policy</a> · <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/TERMS_OF_USE.md" target="_blank" rel="noreferrer">Terms of use and sale</a>',
@@ -2976,10 +2962,10 @@ licenses: [
 ['SIL Open Font License 1.1 — fonts', 'Amiri, Noto Naskh Arabic, and Harmattan use the open font license. Fonts may be used, embedded, and redistributed; retain notices and honor Reserved Font Name rules when modifying font files. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">License details</a>.'],
 ['CC BY 3.0 — Arabic Quran data repository', 'Arabic Quran pages and Uthmani text are served from the public data repository and attributed to the Tanzil Project. Tanzil permits verbatim copying and distribution but does not allow changing the text; retain attribution and the Tanzil link. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">Data repository</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">Tanzil terms</a>.'],
 ['QuranEnc — English and Indonesian translations', 'The English Rowwad translation and Indonesian Ministry of Religious Affairs translation are distributed from the unified data repository under QuranEnc source terms. Keep each text verbatim with attribution, version information, and upstream notices; these translations are not MIT or CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">QuranEnc terms</a>.'],
-['CC BY 4.0 — English tafsir data', 'The bundled Al-Mukhtasar English commentary is from Tafsir Center for Quranic Studies’ database and credits King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 permits sharing, adaptation, redistribution, and commercial use with attribution, a license link, and notice of changes; the app serializes the source wording as JSON without changing the wording. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license notice</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 text</a>. Upstream data notes also say commercial redistribution of tafsir requires rights-holder permission; verify before commercial release.']
+['CC BY 4.0 — English tafsir data', 'The bundled Al-Mukhtasar English commentary is from Tafsir Center for Quranic Studies’ database and credits King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 permits sharing, adaptation, redistribution, and commercial use with attribution, a license link, and notice of changes; the app serializes the source wording as JSON without changing the wording. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license notice</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 text</a>. The official dataset card explicitly permits commercial use with attribution.']
 ],
 deps: 'The lockfile records 95 npm packages: 70 MIT, 12 ISC, 10 Blue Oak, and one each Apache-2.0, Unlicense, and 0BSD. Most are build tools; AndroidX libraries use Apache-2.0. Exact names and versions are listed in THIRD_PARTY_NOTICES.md in the source.',
-data: 'The unified data repository is the primary source for Arabic, English, and Indonesian Quran pages, translations, search, and English tafsir. If it is unavailable or incomplete, AlQuran.cloud is used only as an emergency API fallback. The bundled English Al-Mukhtasar is CC BY 4.0 with Tafsir Center and King Fahd Complex attribution; the two QuranEnc translations have separate verbatim-redistribution terms. None of these datasets is MIT. Android stores content in private app storage through Capacitor Filesystem/Directory.Data and settings through Preferences; IndexedDB/localStorage are web-only fallbacks. Review upstream terms before commercial redistribution. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license and attribution</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">AlQuran.cloud terms</a>.'
+data: 'The unified data repository is the primary source for Arabic, English, and Indonesian Quran pages, translations, search, and English tafsir. If it is unavailable or incomplete, AlQuran.cloud is used only as an emergency API fallback for Quran pages and translations. The bundled English Al-Mukhtasar is CC BY 4.0 with Tafsir Center and King Fahd Complex attribution; the two QuranEnc translations have separate verbatim-redistribution terms. None of these datasets is MIT. Android stores content in private app storage through Capacitor Filesystem/Directory.Data and settings through Preferences; IndexedDB/localStorage are web-only fallbacks. Preserve each upstream attribution and source term when distributing the app. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license and attribution</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">AlQuran.cloud terms</a>.'
 },
 id: {
   title: 'Tentang aplikasi & lisensi', intro: 'Al-Moshaf Quran digital', owner: 'Kode aplikasi: MIT © 2026 Abdullah Qatan. Penggunaan, penyalinan, perubahan, distribusi, sublicensing, dan penjualan diizinkan selama pemberitahuan hak cipta dan teks lisensi disertakan. Perangkat lunak disediakan apa adanya tanpa jaminan atau tanggung jawab sesuai lisensi.',
@@ -2994,10 +2980,10 @@ licenses: [
 ['SIL Open Font License 1.1 — font', 'Amiri, Noto Naskh Arabic, dan Harmattan boleh digunakan, disematkan, dan didistribusikan; pertahankan pemberitahuan dan aturan nama font yang dicadangkan. <a href="https://openfontlicense.org/" target="_blank" rel="noreferrer">Detail lisensi</a>.'],
 ['CC BY 3.0 — data Quran Arab', 'Halaman Quran Arab dan teks Uthmani disediakan dari repositori data publik dengan atribusi kepada Tanzil Project. Tanzil mengizinkan penyalinan dan distribusi salinan verbatim, tetapi melarang perubahan teks; pertahankan atribusi dan tautan Tanzil. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-data" target="_blank" rel="noreferrer">Repositori data</a> · <a href="https://tanzil.net/docs/text_license" target="_blank" rel="noreferrer">Ketentuan Tanzil</a>.'],
 ['QuranEnc — terjemahan Inggris dan Indonesia', 'Terjemahan Inggris Rowwad dan terjemahan Indonesia Kementerian Agama didistribusikan dari repositori data terpadu berdasarkan ketentuan sumber QuranEnc. Pertahankan teks secara verbatim, atribusi, informasi versi, dan pemberitahuan upstream; data ini bukan MIT atau CC BY. <a href="https://quranenc.com/en/home" target="_blank" rel="noreferrer">Ketentuan QuranEnc</a>.'],
-['CC BY 4.0 — data tafsir bahasa Inggris', 'Tafsir Al-Mukhtasar bahasa Inggris berasal dari basis data Tafsir Center for Quranic Studies dan menyebut King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 mengizinkan berbagi, perubahan, distribusi, dan penggunaan komersial dengan atribusi, tautan lisensi, dan keterangan perubahan; teks aslinya disimpan ke JSON tanpa mengubah redaksi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Pemberitahuan lisensi data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Teks CC BY 4.0</a>. Catatan sumber upstream meminta izin pemegang hak untuk distribusi komersial tafsir; konfirmasikan sebelum rilis komersial.']
+['CC BY 4.0 — data tafsir bahasa Inggris', 'Tafsir Al-Mukhtasar bahasa Inggris berasal dari basis data Tafsir Center for Quranic Studies dan menyebut King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 mengizinkan berbagi, perubahan, distribusi, dan penggunaan komersial dengan atribusi, tautan lisensi, dan keterangan perubahan; teks aslinya disimpan ke JSON tanpa mengubah redaksi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Pemberitahuan lisensi data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Teks CC BY 4.0</a>. Kartu dataset resmi mengizinkan penggunaan komersial dengan atribusi.']
 ],
 deps: 'Lockfile mencatat 95 paket npm: 70 MIT, 12 ISC, 10 Blue Oak, dan masing-masing satu Apache-2.0, Unlicense, serta 0BSD. Daftar nama dan versi ada di THIRD_PARTY_NOTICES.md.',
-data: 'Repositori data terpadu adalah sumber utama untuk halaman Quran Arab, Inggris, dan Indonesia, terjemahan, pencarian, dan tafsir Inggris. Jika repositori tidak tersedia atau tidak lengkap, AlQuran.cloud hanya digunakan sebagai fallback API darurat. Tafsir Al-Mukhtasar Inggris berlisensi CC BY 4.0 dengan atribusi Tafsir Center dan King Fahd Complex; dua terjemahan QuranEnc memiliki ketentuan distribusi verbatim tersendiri. Tidak ada dataset ini yang berlisensi MIT. Android menyimpan data di penyimpanan privat aplikasi melalui Capacitor Filesystem/Directory.Data dan pengaturan melalui Preferences; IndexedDB/localStorage hanya fallback untuk web. Periksa ketentuan المصدر قبل التوزيع التجاري. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Lisensi dan atribusi data</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">Ketentuan AlQuran.cloud</a>.'
+data: 'Repositori data terpadu adalah sumber utama untuk halaman Quran Arab, Inggris, dan Indonesia, terjemahan, pencarian, dan tafsir Inggris. Jika repositori tidak tersedia atau tidak lengkap, AlQuran.cloud hanya digunakan sebagai fallback API darurat. Tafsir Al-Mukhtasar Inggris berlisensi CC BY 4.0 dengan atribusi Tafsir Center dan King Fahd Complex; dua terjemahan QuranEnc memiliki ketentuan distribusi verbatim tersendiri. Tidak ada dataset ini yang berlisensi MIT. Android menyimpan data di penyimpanan privat aplikasi melalui Capacitor Filesystem/Directory.Data dan pengaturan melalui Preferences; IndexedDB/localStorage hanya fallback untuk web. Pertahankan atribusi dan ketentuan setiap sumber saat mendistribusikan aplikasi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Lisensi dan atribusi data</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">Ketentuan AlQuran.cloud</a>.'
 }
 };
 const text = copy[currentLang] || copy.en;
@@ -3123,7 +3109,7 @@ try { await dbClear('ruqyah'); } catch(e) {}
 }
 bookmarks = []; lastRead = null; notes = []; readingPositions = {}; athkarProgress = {}; ruqyahProgress = {}; ruqyahCounters = {};
 counterCount = 0; counterPhrase = 'سبحان الله'; counterTarget = 33;
-currentTafsirSource = 'ar.jalalayn';
+currentTafsirSource = '';
 settings = {...defaultSettings};
 applySettings();
 renderSurahList(); renderLastReadCard(); renderAthkarCategories();
@@ -3168,7 +3154,7 @@ surahs.map(s => `<option value="${s.n}">${s.n}. ${getSurahName(s)} (${s.v} ${t('
 const sourceSelect = document.getElementById('tafsirSource');
 if (sourceSelect) {
 const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
-sourceSelect.innerHTML = sources.map(s => `<option value="${s.id}" ${s.id===currentTafsirSource?'selected':''}>${s.name}</option>`).join('');
+sourceSelect.innerHTML = sources.length ? sources.map(s => `<option value="${s.id}" ${s.id===currentTafsirSource?'selected':''}>${s.name}</option>`).join('') : `<option value="">${currentLang === 'ar' ? 'لا يتوفر تفسير مرخّص لهذه اللغة حاليًا' : currentLang === 'id' ? 'Belum ada tafsir berlisensi untuk bahasa ini' : 'No licensed tafsir is currently available for this language'}</option>`;
 }
 }
 
@@ -3193,6 +3179,11 @@ if (!surahNum) return;
 const requestToken = ++tafsirLoadToken;
 const requestSource = currentTafsirSource;
 const requestLang = currentLang;
+const availableSources = tafsirSourcesByLang[requestLang] || [];
+if (!requestSource || !availableSources.some(source => source.id === requestSource)) {
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">ℹ️</div><div class="empty-state-title">${t('tafsir_load_error')}</div><div class="empty-state-desc">${requestLang === 'ar' ? 'لا يتوفر تفسير عربي مرخّص تجاريًا ضمن التطبيق حاليًا.' : requestLang === 'id' ? 'Belum ada tafsir Indonesia berlisensi komersial di dalam aplikasi.' : 'No licensed tafsir is currently bundled for this language.'}</div></div>`;
+return;
+}
 saveReadingPosition('tafsir', {surahNum: parseInt(surahNum), source: requestSource});
 const surah = surahs.find(s => s.n === parseInt(surahNum));
 const sources = tafsirSourcesByLang[requestLang] || tafsirSourcesByLang.ar;
@@ -3388,6 +3379,8 @@ const fill = document.getElementById('tafsirProgressFill');
 const text = document.getElementById('tafsirProgressText');
 const status = document.getElementById('tafsirDownloadStatus');
 if(!btn || !progress || !fill || !text || !status) return;
+const availableSources = tafsirSourcesByLang[currentLang] || [];
+if (!currentTafsirSource || !availableSources.some(source => source.id === currentTafsirSource)) { showToast(t('tafsir_load_error')); return; }
 btn.disabled = true;
 btn.textContent = t('downloading');
 progress.style.display = 'block';

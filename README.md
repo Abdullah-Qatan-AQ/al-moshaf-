@@ -1,10 +1,10 @@
 # المصحف — تطبيق قرآن إلكتروني لنظام Android
 
-تطبيق مصحف يعمل بواجهة HTML/JavaScript داخل Android عبر Capacitor. المعرّف هو `com.qatan.quranoffline`، ويضم تفسير **المختصر بالإنجليزية** للعمل دون اتصال، مع توثيق مصادر البيانات والرخص.
+تطبيق مصحف يعمل بواجهة HTML/JavaScript داخل Android عبر Capacitor. المعرّف هو `com.qatan.quranoffline`، ويوفّر تفسير **المختصر بالعربية والإنجليزية** من مستودع البيانات عند الاتصال، ويمكن تنزيله من داخل التطبيق ليُخزّن محليًا للعمل دون اتصال، مع توثيق مصادر البيانات والرخص.
 
 ## مستودع البيانات
 
-يستخدم التطبيق مستودع البيانات العام [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) كمصدر أساسي موحّد لصفحات القرآن العربية والبحث والتفسيرين العربي والإنجليزي المرخصين. إذا تعذر المستودع أو نقص ملف، يستخدم التطبيق AlQuran.cloud كـ API طوارئ فقط. ملفات الأذكار وأسماء الله والرقية موجودة في مستودع البيانات لإعادة الاستخدام، لكن التطبيق يستخدم النسخ المضمنة منها ولا يجعلها API شبكيًا.
+يستخدم التطبيق مستودع البيانات العام [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) كمصدر أساسي موحّد لصفحات القرآن العربية والبحث والتفسيرين العربي والإنجليزي المرخصين. إذا تعذر المستودع أو نقص ملف القرآن، يستخدم التطبيق AlQuran.cloud كـ API طوارئ للنص العربي فقط. ملفات الأذكار وأسماء الله والرقية موجودة في مستودع البيانات لإعادة الاستخدام، لكن التطبيق يستخدم النسخ المضمنة منها ولا يجعلها API شبكيًا.
 
 ## متطلبات البناء
 
@@ -76,7 +76,7 @@ read -rsp 'Keystore password: ' secret; printf '\n'; printf '%s' "$secret" | gh 
 ```sh
 python3 scripts/generate_third_party_notices.py --check
 python3 scripts/check_inline_js.py
-python3 scripts/check_bundled_tafsir.py
+python3 scripts/check_bundled_tafsir.py  # يتحقق من ملف التفسير المنشور في مستودع الداتا
 python3 scripts/audit_content_licenses.py
 python3 scripts/check_repo_hygiene.py
 ```

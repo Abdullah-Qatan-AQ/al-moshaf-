@@ -4,7 +4,7 @@
 
 ## مستودع البيانات
 
-يستخدم التطبيق مستودع البيانات العام [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) كمصدر أساسي موحّد لصفحات القرآن العربية والإنجليزية والإندونيسية، والترجمات، والبحث، والتفسير الإنجليزي. إذا تعذر المستودع أو نقص ملف، يستخدم التطبيق AlQuran.cloud كـ API طوارئ فقط. ملفات الأذكار وأسماء الله والرقية موجودة في مستودع البيانات لإعادة الاستخدام، لكن التطبيق يستخدم النسخ المضمنة منها ولا يجعلها API شبكيًا.
+يستخدم التطبيق مستودع البيانات العام [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) كمصدر أساسي موحّد لصفحات القرآن العربية والبحث والتفسيرين العربي والإنجليزي المرخصين. إذا تعذر المستودع أو نقص ملف، يستخدم التطبيق AlQuran.cloud كـ API طوارئ فقط. ملفات الأذكار وأسماء الله والرقية موجودة في مستودع البيانات لإعادة الاستخدام، لكن التطبيق يستخدم النسخ المضمنة منها ولا يجعلها API شبكيًا.
 
 ## متطلبات البناء
 
@@ -22,7 +22,7 @@
 npm ci
 mkdir -p www/data/tafsir
 cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
-cp data/tafsir/en-mukhtasar.json www/data/tafsir/en-mukhtasar.json
+cp data/tafsir/ar-mukhtasar.json data/tafsir/en-mukhtasar.json www/data/tafsir/
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py
@@ -85,14 +85,16 @@ python3 scripts/check_repo_hygiene.py
 
 ## الجاهزية التجارية والخصوصية
 
-أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي والاتصالات الخارجية وعدم وجود حساب أو تحليلات في النسخة الحالية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت الإذن التجاري للتفسير الإنجليزي المختصر ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
+أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي والاتصالات الخارجية وعدم وجود حساب أو تحليلات في النسخة الحالية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت مصدر ورخصة كل محتوى خارجي، مع إبقاء إسناد Tafsir Center وTanzil، ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
 
 ## البيانات والرخص
 
-بيانات التفسير الإنجليزي مستخرجة آليًا من الحقل `QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. ترجمات القرآن الإنجليزية والإندونيسية في مستودع البيانات مصدرها QuranEnc وتبقى خاضعة لشروطه الخاصة بإعادة النشر الحرفي والإسناد والإصدار. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
+بيانات التفسير العربي والإنجليزي مستخرجة آليًا من حقلي `QuranTafseer.Mukhtasarar` و`QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. لا توجد ترجمات خارجية مضمنة؛ جميع اللغات تعرض نص القرآن العربي المرخص من Tanzil. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
 
-الكود الأصلي وبيانات الأذكار وأسماء الله والرقية التي كتبها المستودع مرخّصة MIT © 2026 Abdullah Qatan. نص القرآن العربي الموزع في مستودع البيانات من Tanzil بترخيص CC BY 3.0 مع منع تغيير النص، والتفسير الإنجليزي CC BY 4.0. التفاسير العربية والإندونيسية التي يجلبها التطبيق عند الطلب من AlQuran.cloud تخضع لشروط ومصادر مستقلة، ولا تُنسخ إلى مستودع البيانات قبل إثبات حقوق إعادة توزيعها.
+الكود الأصلي وبيانات الأذكار وأسماء الله والرقية التي كتبها المستودع مرخّصة MIT © 2026 Abdullah Qatan. نص القرآن العربي الموزع في مستودع البيانات من Tanzil بترخيص CC BY 3.0 مع منع تغيير النص، والتفسير العربي والإنجليزي من Tafsir Center بترخيص CC BY 4.0، والتطبيق يستمدهما من مستودع البيانات ولا يستخدم API للتفسير أو الترجمة.
 
 ## تنظيف المستودع
 
 المستودع لا يتعقب artifacts أو ملفات Android المولّدة أو أسرار التوقيع. راجع [`SECURITY.md`](SECURITY.md) عند الاشتباه في تسريب، ودوّر أي مفتاح كان مكشوفًا قبل استخدامه مجددًا.
+
+> **حدود اللغات:** مستودع البيانات الحالي يحتوي تفسيرًا عربيًا وإنجليزيًا فقط بترخيص CC BY 4.0. لا يعرض التطبيق تفسيرًا إندونيسيًا غير موجود في البيانات؛ عند اختيار Bahasa Indonesia تبقى الواجهة إندونيسية ويظهر مصدر التفسير غير متاح بدل عرض نص بلغة خاطئة.

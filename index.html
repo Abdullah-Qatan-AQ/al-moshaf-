@@ -1279,14 +1279,7 @@ return s.name;
 }
 
 const reciters = [
-{id:1, name:"عبد الباسط عبد الصمد", name_en:"Abdul Basit Abdul Samad", name_id:"Abdul Basit Abdul Samad"},
-{id:7, name:"مشاري العفاسي", name_en:"Mishary Al-Afasy", name_id:"Mishary Al-Afasy"},
-{id:8, name:"عبدالرحمن السديس", name_en:"Abdul Rahman As-Sudais", name_id:"Abdul Rahman As-Sudais"},
-{id:3, name:"محمود خليل الحصري", name_en:"Mahmoud Khalil Al-Husary", name_id:"Mahmud Khalil Al-Hushari"},
-{id:4, name:"محمد صديق المنشاوي", name_en:"Muhammad Siddiq Al-Minshawi", name_id:"Muhammad Shiddiq Al-Minsyawi"},
-{id:5, name:"ماهر المعيقلي", name_en:"Maher Al-Muaiqly", name_id:"Maher Al-Muaiqly"},
-{id:6, name:"أحمد العجمي", name_en:"Ahmad Al-Ajmi", name_id:"Ahmad Al-Ajmi"},
-{id:9, name:"سعود الشريم", name_en:"Saud Ash-Shuraim", name_id:"Saud Asy-Syuraim"}
+{id:'archive-mishary', name:"مشاري العفاسي — Internet Archive", name_en:"Mishary Al-Afasy — Internet Archive", name_id:"Mishary Al-Afasy — Internet Archive"}
 ];
 
 function getReciterName(r) {
@@ -2361,12 +2354,10 @@ text.textContent = counterTarget;
 // ==================== AUDIO ====================
 function playAyahAudio(surahNum, ayahNum) {
 stopRuqyahAudio();
-const reciter = reciters[settings.reciterIndex];
-let absAyah = 0;for (let i = 0; i < surahNum - 1; i++) {
-absAyah += surahs[i].v;
-}
-absAyah += ayahNum;
-const url = `https://cdn.islamic.network/quran/audio/128/${reciter.id}/${absAyah}.mp3`;
+const reciter = reciters[settings.reciterIndex] || reciters[0];
+const surahFile = String(surahNum).padStart(3, '0');
+// Internet Archive item: 114 complete surah MP3 files, Public Domain Mark 1.0.
+const url = `https://archive.org/download/misharyrashidalafasy_201908/${surahFile}.mp3`;
 const audio = document.getElementById('audioElement');
 if(!audio) return;
 audio.src = url;
@@ -2387,13 +2378,13 @@ const audioSurahName = document.getElementById('audioSurahName');
 const audioReciterName = document.getElementById('audioReciterName');
 const audioPlayer = document.getElementById('audioPlayer');
 const playPauseBtn = document.getElementById('playPauseBtn');
-if(audioSurahName) audioSurahName.textContent = `${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))} - ${t('ayah_word')} ${ayahNum}`;
+if(audioSurahName) audioSurahName.textContent = `${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))} — ${currentLang === 'ar' ? 'السورة كاملة' : currentLang === 'id' ? 'Satu surah penuh' : 'Complete surah'}`;
 if(audioReciterName) audioReciterName.textContent = getReciterName(reciter);
 if(audioPlayer) audioPlayer.classList.add('active');
 if(playPauseBtn) playPauseBtn.textContent = '⏸';
 audio.onended = () => {
-if (settings.autoPlay && currentAudioAyah < (surah?.v || 0)) {
-playAyahAudio(currentAudioSurah, currentAudioAyah + 1);
+if (settings.autoPlay && currentAudioSurah < 114) {
+playAyahAudio(currentAudioSurah + 1, 1);
 } else {
 isPlaying = false;
 if(playPauseBtn) playPauseBtn.textContent = '▶';
@@ -2425,11 +2416,8 @@ btn.textContent = '⏸';
 }
 }
 
-function prevAyahAudio() { if (currentAudioAyah > 1) playAyahAudio(currentAudioSurah, currentAudioAyah - 1); }
-function nextAyahAudio() {
-const surah = surahs.find(s => s.n === currentAudioSurah);
-if (currentAudioAyah < (surah?.v || 0)) playAyahAudio(currentAudioSurah, currentAudioAyah + 1);
-}
+function prevAyahAudio() { if (currentAudioSurah > 1) playAyahAudio(currentAudioSurah - 1, 1); }
+function nextAyahAudio() { if (currentAudioSurah < 114) playAyahAudio(currentAudioSurah + 1, 1); }
 
 function seekAudio(e) {
 const audio = document.getElementById('audioElement');
@@ -2897,7 +2885,7 @@ licenses: [
 ['CC BY 4.0 — بيانات التفسير الإنجليزي', 'ملف «المختصر بالإنجليزية» مرفق من قاعدة Tafsir Center for Quranic Studies وينسب إلى مجمع الملك فهد لطباعة المصحف الشريف. تسمح CC BY 4.0 بالنسخ والتعديل والتوزيع والاستخدام التجاري مع نسبة المصدر وربط الرخصة وبيان التغييرات؛ أُعيد ترتيب البيانات في JSON دون تغيير نص التفسير. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">إشعار مصدر البيانات</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">نص CC BY 4.0</a>. تسمح بطاقة مجموعة البيانات الرسمية بالاستخدام التجاري مع الإسناد.']
 ],
 deps: 'ملف القفل يثبت 95 حزمة npm: 70 MIT و12 ISC و10 Blue Oak وواحدة لكل من Apache-2.0 وUnlicense و0BSD. معظمها أدوات بناء؛ توجد كذلك مكتبات AndroidX برخصة Apache-2.0. القائمة الدقيقة والإصدارات في THIRD_PARTY_NOTICES.md بالمصدر.',
-data: 'مستودع البيانات العام هو المصدر الأساسي لصفحات القرآن العربية والإنجليزية والإندونيسية، والترجمات، والبحث، والتفسير الإنجليزي. عند تعطل المستودع أو نقص ملف، يستخدم التطبيق AlQuran.cloud كـ API طوارئ فقط. المختصر الإنجليزي CC BY 4.0 مع إسناد Tafsir Center وKing Fahd Complex، بينما ترجمتا Tafsir Center لهما شروط إعادة نشر حرفية مستقلة. لا تُعد أي من هذه البيانات MIT. تخزين Android يتم في ذاكرة التطبيق الخاصة عبر Capacitor Filesystem/Directory.Data، والإعدادات عبر Preferences؛ IndexedDB/localStorage بديل لنسخة الويب فقط. حافظ على الإسناد وشروط كل مصدر عند التوزيع. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">رخصة البيانات وإسنادها</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">شروط AlQuran.cloud</a>.'
+data: 'مستودع البيانات هو المصدر الأساسي لصفحات القرآن العربية وبيانات Tafsir Center العربية والإنجليزية. لا يستخدم التطبيق ترجمات طرف ثالث أو API للتفسير والترجمة. الصوت من 114 ملف MP3 للسور الكاملة في Internet Archive لتلاوة مشاري العفاسي، وموسوم في صفحة المصدر بـ Public Domain Mark 1.0؛ يشغّل التطبيق السورة كاملة عند الاختيار. حافظ على الإسناد ورابط المصدر عند التوزيع. <a href="https://archive.org/details/misharyrashidalafasy_201908" target="_blank" rel="noreferrer">مصدر الصوت ورخصته</a> · <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">رخصة البيانات وإسنادها</a>.'
 },
 en: {
   title: 'About the app & licenses', intro: 'Al-Moshaf digital Quran', owner: 'Application code: MIT © 2026 Abdullah Qatan. You may use, copy, modify, merge, publish, distribute, sublicense, and sell copies, provided the copyright notice and license text remain with substantial copies. The software is provided as-is, without warranty or liability as stated in the license. <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/PRIVACY_POLICY.md" target="_blank" rel="noreferrer">Privacy policy</a> · <a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/TERMS_OF_USE.md" target="_blank" rel="noreferrer">Terms of use and sale</a>',
@@ -2915,7 +2903,7 @@ licenses: [
 ['CC BY 4.0 — English tafsir data', 'The bundled Al-Mukhtasar English commentary is from Tafsir Center for Quranic Studies’ database and credits King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 permits sharing, adaptation, redistribution, and commercial use with attribution, a license link, and notice of changes; the app serializes the source wording as JSON without changing the wording. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license notice</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0 text</a>. The official dataset card explicitly permits commercial use with attribution.']
 ],
 deps: 'The lockfile records 95 npm packages: 70 MIT, 12 ISC, 10 Blue Oak, and one each Apache-2.0, Unlicense, and 0BSD. Most are build tools; AndroidX libraries use Apache-2.0. Exact names and versions are listed in THIRD_PARTY_NOTICES.md in the source.',
-data: 'The unified data repository is the primary source for Arabic, English, and Indonesian Quran pages, translations, search, and English tafsir. If it is unavailable or incomplete, AlQuran.cloud is used only as an emergency API fallback for Quran pages and translations. The bundled English Al-Mukhtasar is CC BY 4.0 with Tafsir Center and King Fahd Complex attribution; the two Tafsir Center translations have separate verbatim-redistribution terms. None of these datasets is MIT. Android stores content in private app storage through Capacitor Filesystem/Directory.Data and settings through Preferences; IndexedDB/localStorage are web-only fallbacks. Preserve each upstream attribution and source term when distributing the app. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license and attribution</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">AlQuran.cloud terms</a>.'
+data: 'The unified data repository is the primary source for Arabic Quran pages and Arabic/English Tafsir Center data. No third-party translations or tafsir APIs are used. Audio uses 114 complete surah MP3 files from the Internet Archive item for Mishary Al-Afasy, marked Public Domain Mark 1.0; the app streams one complete surah per selection. Preserve the source attribution and archive link when distributing the app. <a href="https://archive.org/details/misharyrashidalafasy_201908" target="_blank" rel="noreferrer">Audio source and license</a> · <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Data license and attribution</a>.'
 },
 id: {
   title: 'Tentang aplikasi & lisensi', intro: 'Al-Moshaf Quran digital', owner: 'Kode aplikasi: MIT © 2026 Abdullah Qatan. Penggunaan, penyalinan, perubahan, distribusi, sublicensing, dan penjualan diizinkan selama pemberitahuan hak cipta dan teks lisensi disertakan. Perangkat lunak disediakan apa adanya tanpa jaminan atau tanggung jawab sesuai lisensi.',
@@ -2933,7 +2921,7 @@ licenses: [
 ['CC BY 4.0 — data tafsir bahasa Inggris', 'Tafsir Al-Mukhtasar bahasa Inggris berasal dari basis data Tafsir Center for Quranic Studies dan menyebut King Fahd Complex for the Printing of the Holy Quran. CC BY 4.0 mengizinkan berbagi, perubahan, distribusi, dan penggunaan komersial dengan atribusi, tautan lisensi, dan keterangan perubahan; teks aslinya disimpan ke JSON tanpa mengubah redaksi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Pemberitahuan lisensi data</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">Teks CC BY 4.0</a>. Kartu dataset resmi mengizinkan penggunaan komersial dengan atribusi.']
 ],
 deps: 'Lockfile mencatat 95 paket npm: 70 MIT, 12 ISC, 10 Blue Oak, dan masing-masing satu Apache-2.0, Unlicense, serta 0BSD. Daftar nama dan versi ada di THIRD_PARTY_NOTICES.md.',
-data: 'Repositori data terpadu adalah sumber utama untuk halaman Quran Arab, Inggris, dan Indonesia, terjemahan, pencarian, dan tafsir Inggris. Jika repositori tidak tersedia atau tidak lengkap, AlQuran.cloud hanya digunakan sebagai fallback API darurat. Tafsir Al-Mukhtasar Inggris berlisensi CC BY 4.0 dengan atribusi Tafsir Center dan King Fahd Complex; dua terjemahan Tafsir Center memiliki ketentuan distribusi verbatim tersendiri. Tidak ada dataset ini yang berlisensi MIT. Android menyimpan data di penyimpanan privat aplikasi melalui Capacitor Filesystem/Directory.Data dan pengaturan melalui Preferences; IndexedDB/localStorage hanya fallback untuk web. Pertahankan atribusi dan ketentuan setiap sumber saat mendistribusikan aplikasi. <a href="https://github.com/tafsircenter/tafsir-mcp/blob/main/LICENSE-DATA" target="_blank" rel="noreferrer">Lisensi dan atribusi data</a> · <a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noreferrer">Ketentuan AlQuran.cloud</a>.'
+data: 'Repositori data terpadu adalah sumber utama untuk halaman Quran Arab dan data tafsir Arab/Inggris Tafsir Center. Tidak ada terjemahan pihak ketiga atau API tafsir yang digunakan. Audio memakai 114 berkas MP3 surah lengkap dari Internet Archive untuk Mishary Al-Afasy dan diberi tanda Public Domain Mark 1.0 pada halaman sumber. Pertahankan atribusi dan tautan sumber saat mendistribusikan aplikasi.'
 }
 };
 const text = copy[currentLang] || copy.en;

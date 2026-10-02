@@ -3235,18 +3235,6 @@ const results = await Promise.all(sources.map(async source => {
 }));
 if (requestToken !== ayahTafsirToken || requestLang !== currentLang) return;
 let englishVerse = '';
-if (requestLang === 'en') {
-try {
-let verse = (await loadQuranTranslationDataset()).find(item => Number(item.surah) === Number(surahNum) && Number(item.ayah) === Number(ayahNum));
-if (verse?.text) englishVerse = `<section class="about-license"><h4>Rowwad Translation Center</h4><p>${escapeHtml(verse.text)}</p></section>`;
-} catch (repositoryError) {
-try {
-const response = await fetch(`https://api.alquran.cloud/v1/ayah/${surahNum}:${ayahNum}/en.sahih`);
-const result = await response.json();
-if (result.code === 200 && result.data?.text) englishVerse = `<section class="about-license"><h4>Saheeh International — emergency API fallback</h4><p>${escapeHtml(result.data.text)}</p></section>`;
-} catch (emergencyError) { /* Tafsir remains readable without the optional verse translation. */ }
-}
-}
 content.innerHTML = englishVerse + results.map(r => `<section style="padding:12px 0;border-bottom:1px solid var(--bd)"><h4 style="color:var(--p);margin-bottom:6px">${escapeHtml(r.name)}</h4><p style="line-height:1.9;color:var(--tx2);white-space:pre-wrap">${escapeHtml(r.text)}</p></section>`).join('');
 saveReadingPosition('tafsir', {surahNum: Number(surahNum), ayahNum: Number(ayahNum), source: currentTafsirSource});
 }

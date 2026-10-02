@@ -2382,6 +2382,32 @@ btn.disabled = false;
 btn.textContent = t('download_retry');
 }
 }
+async function updateDownloadStatus() {
+const btn = document.getElementById('downloadBtn');
+const status = document.getElementById('downloadStatus');
+if (!btn || !status) return;
+btn.textContent = t('download_all');
+btn.disabled = false;
+btn.style.background = '';
+status.classList.remove('active');
+if (!db) return;
+try {
+const cached = await dbGetAll('pages');
+const count = cached.filter(page => page && (page.lang === currentLang || String(page.pageNum || '').startsWith(`page_${currentLang}_`))).length;
+if (count >= 604) {
+btn.textContent = t('download_complete');
+btn.disabled = true;
+btn.style.background = 'var(--p)';
+status.textContent = t('download_success');
+status.classList.add('active');
+} else if (count > 0) {
+status.textContent = `${t('cached_pages')}: ${count}/604`;
+status.classList.add('active');
+}
+} catch (e) {
+console.warn('Unable to read Quran download status:', e);
+}
+}
 async function startMegaDownload() {
 const btn = document.getElementById('downloadAllBtn');
 const progress = document.getElementById('downloadAllProgress');

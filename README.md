@@ -20,9 +20,7 @@
 
 ```sh
 npm ci
-mkdir -p www/data/tafsir
 cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
-cp data/tafsir/ar-mukhtasar.json data/tafsir/en-mukhtasar.json www/data/tafsir/
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py

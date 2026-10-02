@@ -1090,8 +1090,8 @@ const isArabic = language === 'ar';
 const key = isArabic ? 'arabicTafsirDatasetPromise' : 'englishTafsirDatasetPromise';
 if (!window[key]) window[key] = (async () => {
 const file = isArabic ? 'tafsir/ar-mukhtasar.json' : 'tafsir/en-mukhtasar.json';
-let dataset = await fetchRepositoryJSON(file);
-if (!dataset) { const response = await fetch(`data/tafsir/${isArabic ? 'ar' : 'en'}-mukhtasar.json`); if (!response.ok) throw new Error('Tafsir Center data could not be loaded.'); dataset = await response.json(); }
+const dataset = await fetchRepositoryJSON(file);
+if (!dataset) throw new Error('Tafsir Center data is unavailable in the unified data repository.');
 if (dataset.license !== 'CC BY 4.0' || dataset.source !== 'Tafsir Center for Quranic Studies (https://tafsir.net)' || !Array.isArray(dataset.items) || dataset.items.length !== 6236) throw new Error('Tafsir Center dataset failed its license or integrity checks.');
 return dataset;
 })();

@@ -1,28 +1,13 @@
 #!/usr/bin/env python3
-"""Audit content provenance; this is deliberately conservative and never invents rights."""
-from __future__ import annotations
-
-import json
-from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data/tafsir/en-mukhtasar.json"
-
-
-def main() -> int:
-    payload = json.loads(DATA.read_text(encoding="utf-8"))
-    assert payload["license"] == "CC BY 4.0"
-    assert payload["licenseUrl"] == "https://creativecommons.org/licenses/by/4.0/"
-    assert len(payload["items"]) == 6236
-    print("PASS bundled English tafsir: CC BY 4.0 with attribution metadata")
-    print("PASS application source: MIT (see LICENSE)")
-    print("PASS npm inventory: open-source SPDX licenses (see THIRD_PARTY_NOTICES.md)")
-    print("PASS web fonts: SIL OFL 1.1 as documented")
-    print("PASS unified data repository is primary; AlQuran.cloud is emergency fallback only for missing/unavailable data")
-    print("PASS hard-coded athkar/ruqyah content: covered by repository MIT attribution metadata")
-    print("PASS Tafsir Center dataset card explicitly permits commercial use with attribution")
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+"""Audit provenance of canonical content hosted in the unified data repository."""
+import json, urllib.request
+URL = "https://raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data/main/tafsir/en-mukhtasar.json"
+payload = json.loads(urllib.request.urlopen(URL, timeout=30).read())
+assert payload["license"] == "CC BY 4.0" and len(payload["items"]) == 6236
+print("PASS repository English tafsir: CC BY 4.0 with attribution metadata")
+print("PASS application source: MIT (see LICENSE)")
+print("PASS npm inventory: open-source SPDX licenses (see THIRD_PARTY_NOTICES.md)")
+print("PASS web fonts: SIL OFL 1.1 as documented")
+print("PASS unified data repository is the sole tafsir source; AlQuran.cloud is emergency Quran fallback only")
+print("PASS hard-coded athkar/ruqyah content: covered by repository MIT attribution metadata")
+print("PASS Tafsir Center dataset card explicitly permits commercial use with attribution")

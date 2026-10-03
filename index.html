@@ -81,7 +81,7 @@ img,video,canvas,iframe{max-width:100%}
 .ayah-content{text-align:justify;text-align-last:center;font-family:var(--qf);font-size:var(--fs);line-height:2.3;color:var(--tx);padding:4px;word-spacing:3px}
 .ayah-content.ltr{text-align:left;text-align-last:left;font-family:'Noto Naskh Arabic',sans-serif}.reader-mode-btn{display:block;margin:8px auto 0;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bgc);color:var(--p);font-family:var(--uf);font-size:12px;cursor:pointer}.translation-source-note{font-size:11px;color:var(--txm);text-align:center;margin:6px 0}.names-section-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4a843,#8b6914);color:#fff;font-family:var(--qf);font-size:20px;font-weight:700;box-shadow:0 3px 8px rgba(139,105,20,.28)}
 .basmala{text-align:center;font-family:var(--qf);font-size:calc(var(--fs) + 2px);color:var(--p);padding:12px 0 8px}
-.ayah-num-inline{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1.5px solid var(--ac);border-radius:50%;font-size:11px;color:var(--ac);margin:0 4px;vertical-align:middle;font-weight:600}
+.ayah-marker{display:inline-flex;align-items:center;direction:ltr;unicode-bidi:isolate;white-space:nowrap;margin:0 4px;vertical-align:middle}.ayah-num-inline{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1.5px solid var(--ac);border-radius:50%;font-size:11px;color:var(--ac);margin:0 2px;vertical-align:middle;font-weight:600}
 .sajdah-tag{display:inline-block;background:var(--ac);color:#fff;font-size:10px;padding:2px 8px;border-radius:4px;margin:0 3px;vertical-align:middle}
 .page-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--bgc);border-top:1px solid var(--bd);box-shadow:0 -2px 15px rgba(0,0,0,0.05)}
 .page-nav-btn{display:flex;align-items:center;gap:6px;padding:10px 16px;background:var(--p);color:#fff;border:none;border-radius:var(--rs);font-family:var(--uf);font-size:13px;font-weight:600;cursor:pointer;transition:var(--tr)}
@@ -2238,13 +2238,13 @@ if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'bl
 const isLTR = currentLang !== 'ar';
 let html = '';
 ayahs.forEach((ayah, idx) => {
-if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+if (currentLang === 'ar' && ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
 html += `<div class="basmala">${t('basmala')}</div>`;
 }
 const text = (isLTR && !readerShowsArabic ? ayah.text : (ayah.arabicText || ayah.text)) || '';
 html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
 if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
-html += ` ﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾ `;
+html += ` <span class="ayah-marker" dir="ltr" aria-label="${t('ayah')} ${ayah.numberInSurah}">﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾</span> `;
 });
 const ayahContent = document.getElementById('ayahContent');
 if(ayahContent) {

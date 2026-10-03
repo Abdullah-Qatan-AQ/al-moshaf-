@@ -2238,7 +2238,7 @@ if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'bl
 const isLTR = currentLang !== 'ar';
 let html = '';
 ayahs.forEach((ayah, idx) => {
-if (currentLang === 'ar' && ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+if (currentLang === 'ar' && ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9 && !String(ayah.text || '').trim().startsWith('بِسْمِ')) {
 html += `<div class="basmala">${t('basmala')}</div>`;
 }
 const text = (isLTR && !readerShowsArabic ? ayah.text : (ayah.arabicText || ayah.text)) || '';

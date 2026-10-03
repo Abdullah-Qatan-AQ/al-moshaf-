@@ -1052,13 +1052,14 @@ return Number.isSafeInteger(value) && value >= min && value <= max ? value : fal
 
 // ==================== QURAN EDITIONS ====================
 const DATA_REPOSITORY_BASE = 'https://raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data/main';
+const DATA_REPOSITORY_FALLBACK = 'https://cdn.jsdelivr.net/gh/Abdullah-Qatan-AQ/al-moshaf-data@main';
 async function fetchRepositoryJSON(relativePath, expectedSha256 = '') {
+const urls = [`${DATA_REPOSITORY_BASE}/${relativePath}`, `${DATA_REPOSITORY_FALLBACK}/${relativePath}`];
+let lastError = null;
+for (const url of urls) {
 try {
-const response = await fetch(`${DATA_REPOSITORY_BASE}/${relativePath}`, {cache:'no-store'});
-if (!response.ok) {
-if (expectedSha256) throw new Error(`Verified repository file unavailable (${response.status}): ${relativePath}`);
-return null;
-}
+const response = await fetch(url, {cache:'no-store'});
+if (!response.ok) throw new Error(`Repository file unavailable (${response.status}): ${relativePath}`);
 if (!expectedSha256) return await response.json();
 if (!globalThis.crypto?.subtle) throw new Error('Secure SHA-256 verification is unavailable in this browser.');
 const raw = await response.arrayBuffer();
@@ -1066,7 +1067,19 @@ const digest = await globalThis.crypto.subtle.digest('SHA-256', raw);
 const actualSha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
 if (actualSha256 !== expectedSha256.toLowerCase()) throw new Error(`Repository integrity verification failed: ${relativePath}`);
 return JSON.parse(new TextDecoder().decode(raw));
-} catch (e) { if (expectedSha256) throw e; return null; }
+} catch (e) { lastError = e; }
+}
+if (expectedSha256) throw lastError || new Error(`Repository file unavailable: ${relativePath}`);
+return null;
+}
+function isUsableQuranPageCache(value, lang) {
+if (!value || value.schemaVersion !== 2 || value.lang !== lang || !Array.isArray(value.ayahs) || !value.ayahs.length) return false;
+return value.ayahs.every(ayah => Number.isSafeInteger(Number(ayah?.surah?.number)) && Number.isSafeInteger(Number(ayah?.numberInSurah)) &&
+(typeof ayah.text === 'string' && ayah.text.trim().length > 0) && (lang === 'ar' || typeof ayah.arabicText === 'string' && ayah.arabicText.trim().length > 0));
+}
+function isUsableTafsirCache(value, sourceId, surahNum) {
+if (!value || value.schemaVersion !== 2 || value.source !== sourceId || Number(value.surahNum) !== Number(surahNum) || !Array.isArray(value.ayahs) || !value.ayahs.length) return false;
+return value.ayahs.every(ayah => Number.isSafeInteger(Number(ayah.numberInSurah)) && (typeof ayah.tafsir === 'string' && ayah.tafsir.trim().length > 0 || typeof ayah.text === 'string' && ayah.text.trim().length > 0));
 }
 async function fetchQuranPageData(page, lang, edition) {
 // Primary source: the unified public data repository.
@@ -1076,7 +1089,11 @@ if (repositoryPage?.ayahs?.length) {
 if (lang === 'ar') return {code:200, data:repositoryPage, source:'data-repository'};
 const translations = await loadQuranTranslationDataset(lang);
 const byKey = new Map(translations.map(item => [`${item.surah}:${item.ayah}`, item.text]));
-const translatedAyahs = repositoryPage.ayahs.map(ayah => ({...ayah, arabicText: ayah.text, text: byKey.get(`${ayah.surah.number}:${ayah.numberInSurah}`) || ''}));
+const translatedAyahs = repositoryPage.ayahs.map(ayah => {
+const text = byKey.get(`${ayah.surah.number}:${ayah.numberInSurah}`);
+if (typeof text !== 'string' || !text.trim()) throw new Error(`Missing ${lang} translation for ${ayah.surah.number}:${ayah.numberInSurah}`);
+return {...ayah, arabicText: ayah.text, text};
+});
 return {code:200, data:{...repositoryPage, lang, edition:quranEditions[lang], ayahs:translatedAyahs}, source:'data-repository'};
 }
 }
@@ -1101,20 +1118,26 @@ async function loadQuranSearchDataset() {
 if (!quranSearchDatasetPromise) quranSearchDatasetPromise = (async () => {
 const response = await fetch(`${DATA_REPOSITORY_BASE}/quran/uthmani-tanzil.txt`, {cache:'no-store'});
 if (!response.ok) throw new Error('Arabic search data unavailable.');
- return (await response.text()).split(/\r?\n/).filter(Boolean).map(row => { const [surah, ayah, ...text] = row.split('|'); const value = text.join('|'); return {surah:Number(surah), ayah:Number(ayah), text:value, normalizedText:normalizeArabicSearch(value)}; });
+ if (currentLang !== 'ar') {
+const items = await loadQuranTranslationDataset(currentLang);
+return items.map(row => ({surah:Number(row.surah), ayah:Number(row.ayah), text:row.text, normalizedText:String(row.text).toLocaleLowerCase()}));
+}
+return (await response.text()).split(/\r?\n/).filter(Boolean).map(row => { const [surah, ayah, ...text] = row.split('|'); const value = text.join('|'); return {surah:Number(surah), ayah:Number(ayah), text:value, normalizedText:normalizeArabicSearch(value)}; });
 })();
 return quranSearchDatasetPromise;
 }
 // ==================== QURAN EDITIONS ====================
 const quranEditions = {ar: 'quran-uthmani', en: 'english_pickthall', id: 'indonesian_kemenag'};
+const quranTranslationFiles = {en: 'en-pickthall', id: 'id-kemenag'};
 let readerShowsArabic = false;
 const translationDatasetPromises = {};
 async function loadQuranTranslationDataset(lang = currentLang) {
 if (lang === 'ar') return [];
 if (!translationDatasetPromises[lang]) translationDatasetPromises[lang] = (async () => {
 const edition = quranEditions[lang];
-const dataset = await fetchRepositoryJSON(`quran/translations/${edition}.json`);
-if (!dataset?.items?.length || dataset.language !== lang) throw new Error(`Translation data unavailable for ${lang}.`);
+const file = quranTranslationFiles[lang] || edition;
+const dataset = await fetchRepositoryJSON(`quran/translations/${file}.json`);
+if (!dataset?.items?.length || dataset.language !== lang || dataset.edition !== edition || dataset.source !== 'Tanzil Project' || dataset.items.length !== 6236) throw new Error(`Translation data unavailable or invalid for ${lang}.`);
 return dataset.items;
 })();
 return translationDatasetPromises[lang];
@@ -1849,13 +1872,15 @@ tx.onerror = () => reject();
 
 // ==================== LANGUAGE ====================
 function setLanguage(lang) {
+const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
+const setPlaceholder = (id, value) => { const element = document.getElementById(id); if (element) element.placeholder = value; };
 lang = ['ar', 'en', 'id'].includes(lang) ? lang : 'ar';
 const languageChanged = currentLang !== lang;
 if (languageChanged && typeof pageLoadToken === 'number') pageLoadToken++;
 if (languageChanged && typeof tafsirLoadToken === 'number') tafsirLoadToken++;
 if (languageChanged && typeof ayahTafsirToken === 'number') ayahTafsirToken++;
 if (languageChanged && typeof tafsirSearchToken === 'number') tafsirSearchToken++;
-if (languageChanged && typeof quranSearchToken === 'number') quranSearchToken++;
+if (languageChanged && typeof quranSearchToken === 'number') { quranSearchToken++; quranSearchDatasetPromise = null; }
 const selectedTafsirSurah = document.getElementById('tafsirSurahSelect')?.value || '';
 const activePageId = document.querySelector('.page.active')?.id;
 const activeAthkarKey = readingPositions?.athkar?.key;
@@ -1893,44 +1918,44 @@ updateTafsirDownloadStatus();
 updateRuqyahDownloadStatus();
 updateMegaDownloadStatus();
 if (languageChanged && document.getElementById('readerPage')?.classList.contains('active')) openPage(currentPage);
-document.getElementById('statusBarTitle').textContent = t('app_title');
-document.getElementById('mainHeaderTitle').textContent = t('main_title');
-document.getElementById('homeSearch').placeholder = t('search_surah');
-document.getElementById('bookmarksSearchInput').placeholder = t('search_bookmarks');
-document.getElementById('athkarSearchInput').placeholder = t('search_athkar');
-document.getElementById('counterSearchInput').placeholder = t('search_counter');
-document.getElementById('downloadSearchInput').placeholder = t('search_download');
-document.getElementById('settingsSearchInput').placeholder = t('search_settings');
-document.getElementById('statsSearchInput').placeholder = t('search_stats');
-document.getElementById('juzSearchInput').placeholder = t('search_juz');
-document.getElementById('tafsirSearch').placeholder = t('search_tafsir');
-document.getElementById('ruqyahSearch').placeholder = t('search_ruqyah');
-document.getElementById('notesSearchInput').placeholder = t('notes');
-document.getElementById('noteTitle').placeholder = t('note_title');
-document.getElementById('noteBody').placeholder = t('note_body');
-document.getElementById('saveNoteBtn').textContent = t('save_note');
-document.getElementById('searchInput').placeholder = t('search_quran');
-document.getElementById('pageLabel').textContent = t('page') + ':';
-document.getElementById('goToPageBtn').textContent = t('go_to');
-document.getElementById('loadingText').textContent = t('loading');
-document.getElementById('prevPageBtn').textContent = t('prev_page');
-document.getElementById('nextPageBtn').textContent = t('next_page');
-document.getElementById('bookmarkPageLabel').textContent = t('page');
-document.getElementById('bookmarkPageBtn').textContent = t('save_page');
-document.getElementById('downloadAllTitle').textContent = t('download_mega');
-document.getElementById('downloadAllDesc').textContent = t('download_mega_desc');
-document.getElementById('downloadAllBtn').textContent = t('download_mega_btn');
-document.getElementById('downloadTitle').textContent = t('download_quran_athkar');
-document.getElementById('downloadDesc').textContent = t('download_quran_athkar_desc');
-document.getElementById('downloadBtn').textContent = t('download_all');
-document.getElementById('tafsirDownloadTitle').textContent = t('tafsir_download_title');
-document.getElementById('tafsirDownloadDesc').textContent = t('tafsir_download_desc');
-document.getElementById('downloadTafsirBtn').textContent = t('download_full_tafsir');
-document.getElementById('ruqyahDownloadTitle').textContent = t('ruqyah_download_title');document.getElementById('ruqyahDownloadDesc').textContent = t('ruqyah_download_desc');
-document.getElementById('downloadRuqyahBtn').textContent = t('download_full_ruqyah');
-document.getElementById('counterPhraseLabel').textContent = t('current_phrase');
-document.getElementById('counterTargetLabel').textContent = t('target');
-document.getElementById('goToPageInput').placeholder = currentLang === 'ar' ? '١-٦٠٤' : '1-604';
+setText('statusBarTitle', t('app_title'));
+setText('mainHeaderTitle', t('main_title'));
+setPlaceholder('homeSearch', t('search_surah'));
+setPlaceholder('bookmarksSearchInput', t('search_bookmarks'));
+setPlaceholder('athkarSearchInput', t('search_athkar'));
+setPlaceholder('counterSearchInput', t('search_counter'));
+setPlaceholder('downloadSearchInput', t('search_download'));
+setPlaceholder('settingsSearchInput', t('search_settings'));
+setPlaceholder('statsSearchInput', t('search_stats'));
+setPlaceholder('juzSearchInput', t('search_juz'));
+setPlaceholder('tafsirSearch', t('search_tafsir'));
+setPlaceholder('ruqyahSearch', t('search_ruqyah'));
+setPlaceholder('notesSearchInput', t('notes'));
+setPlaceholder('noteTitle', t('note_title'));
+setPlaceholder('noteBody', t('note_body'));
+setText('saveNoteBtn', t('save_note'));
+setPlaceholder('searchInput', t('search_quran'));
+setText('pageLabel', t('page') + ':');
+setText('goToPageBtn', t('go_to'));
+setText('loadingText', t('loading'));
+setText('prevPageBtn', t('prev_page'));
+setText('nextPageBtn', t('next_page'));
+setText('bookmarkPageLabel', t('page'));
+setText('bookmarkPageBtn', t('save_page'));
+setText('downloadAllTitle', t('download_mega'));
+setText('downloadAllDesc', t('download_mega_desc'));
+setText('downloadAllBtn', t('download_mega_btn'));
+setText('downloadTitle', t('download_quran_athkar'));
+setText('downloadDesc', t('download_quran_athkar_desc'));
+setText('downloadBtn', t('download_all'));
+setText('tafsirDownloadTitle', t('tafsir_download_title'));
+setText('tafsirDownloadDesc', t('tafsir_download_desc'));
+setText('downloadTafsirBtn', t('download_full_tafsir'));
+setText('ruqyahDownloadTitle', t('ruqyah_download_title'));setText('ruqyahDownloadDesc', t('ruqyah_download_desc'));
+setText('downloadRuqyahBtn', t('download_full_ruqyah'));
+setText('counterPhraseLabel', t('current_phrase'));
+setText('counterTargetLabel', t('target'));
+setPlaceholder('goToPageInput', currentLang === 'ar' ? '١-٦٠٤' : '1-604');
 const athkarBackBtn = document.getElementById('athkarBackBtn');
 if (athkarBackBtn) {
 athkarBackBtn.textContent = currentLang === 'ar' ? '→' : '←';
@@ -2154,11 +2179,12 @@ let pageData = null;
 const cacheKey = `page_${requestLang}_${p}`;
 if (db) {
 pageData = await dbGet('pages', cacheKey);
+if (!isUsableQuranPageCache(pageData, requestLang)) pageData = null;
 }
 if (!pageData && isOnline) {
 const data = await fetchQuranPageData(p, requestLang, edition);
 if (data.code === 200 && data.data && data.data.ayahs) {
-pageData = {pageNum: cacheKey, lang: requestLang, ayahs: data.data.ayahs, timestamp: Date.now()};
+pageData = {schemaVersion:2, pageNum: cacheKey, lang: requestLang, ayahs: data.data.ayahs, timestamp: Date.now()};
 if (db) {
 await dbPut('pages', pageData);
 updateCachedCount();
@@ -2253,10 +2279,10 @@ if (p >= 1 && p <= 604) {
 const cacheKey = `page_${requestLang}_${p}`;
 try {
 const cached = await dbGet('pages', cacheKey);
-if (!cached) {
+if (!isUsableQuranPageCache(cached, requestLang)) {
 fetchQuranPageData(p, requestLang, edition).then(data => {
 if (data.code === 200 && data.data && data.data.ayahs) {
-dbPut('pages', {pageNum: cacheKey, lang: requestLang, ayahs: data.data.ayahs, timestamp: Date.now()});
+dbPut('pages', {schemaVersion:2, pageNum: cacheKey, lang: requestLang, ayahs: data.data.ayahs, timestamp: Date.now()});
 updateCachedCount();
 }
 }).catch(() => {});
@@ -2531,7 +2557,7 @@ return;
 for (let i = 1; i <= totalPages; i++) {
 const cacheKey = `page_${currentLang}_${i}`;
 const cached = await dbGet('pages', cacheKey);
-if (cached && Array.isArray(cached.ayahs) && cached.ayahs.length) {
+if (isUsableQuranPageCache(cached, currentLang)) {
 downloaded++;
 } else if (!isOnline) {
 failures++;
@@ -2593,7 +2619,7 @@ const cached = await dbGetAll('pages') || [];
 const prefix = `page_${currentLang}_`;
 const pageNumbers = new Set();
 for (const page of cached) {
-if (!page || !Array.isArray(page.ayahs) || !page.ayahs.length) continue;
+if (!isUsableQuranPageCache(page, currentLang)) continue;
 const key = String(page.pageNum ?? '');
 let pageNumber = null;
 if (key.startsWith(prefix)) pageNumber = Number(key.slice(prefix.length));
@@ -2650,14 +2676,14 @@ const edition = editions[lang];
 for (let i = 1; i <= 604; i++) {
 const cacheKey = `page_${lang}_${i}`;
 const cached = await dbGet('pages', cacheKey);
-if (!(cached && Array.isArray(cached.ayahs) && cached.ayahs.length)) {
+if (!isUsableQuranPageCache(cached, lang)) {
 if (!isOnline) {
 failures++;
 } else {
 try {
 const data = await fetchQuranPageData(i, lang, edition);
 if (data?.code === 200 && Array.isArray(data.data?.ayahs) && data.data.ayahs.length) {
-await dbPut('pages', {pageNum: cacheKey, lang, ayahs: data.data.ayahs, timestamp: Date.now()});
+await dbPut('pages', {schemaVersion:2, pageNum: cacheKey, lang, ayahs: data.data.ayahs, timestamp: Date.now()});
 } else failures++;
 } catch(e) { failures++; }
 }
@@ -2673,7 +2699,7 @@ let sourceComplete = true;
 for (let i = 1; i <= 114; i++) {
 const cacheKey = `tafsir_${src.id}_${i}`;
 const cached = await dbGet('tafsir', cacheKey);
-if (!(cached && Array.isArray(cached.ayahs) && cached.ayahs.length)) {
+if (!isUsableTafsirCache(cached, src.id, i)) {
 if (!isOnline) {
 failures++;
 sourceComplete = false;
@@ -2681,7 +2707,7 @@ sourceComplete = false;
 try {
 const ayahs = await fetchTafsirSurahData(i, src.id, lang);
 if (Array.isArray(ayahs) && ayahs.length) {
-await dbPut('tafsir', {key: cacheKey, surahNum: i, source: src.id, ayahs, timestamp: Date.now()});
+await dbPut('tafsir', {schemaVersion:2, key: cacheKey, surahNum: i, source: src.id, ayahs, timestamp: Date.now()});
 } else {
 failures++;
 sourceComplete = false;
@@ -3081,6 +3107,7 @@ try {
 let tafsirData = null;const cacheKey = `tafsir_${requestSource}_${surahNum}`;
 if (db) {
 tafsirData = await dbGet('tafsir', cacheKey);
+if (!isUsableTafsirCache(tafsirData, requestSource, surahNum)) tafsirData = null;
 }
 if (!tafsirData && isOnline) {
 if (requestToken !== tafsirLoadToken || requestLang !== currentLang || requestSource !== currentTafsirSource) return;
@@ -3270,7 +3297,7 @@ showToast(t('no_support_storage'));return;
 for (let i = 1; i <= 114; i++) {
 const cacheKey = `tafsir_${currentTafsirSource}_${i}`;
 const cached = await dbGet('tafsir', cacheKey);
-if (cached) {downloaded++;
+if (isUsableTafsirCache(cached, currentTafsirSource, i)) {downloaded++;
 updateTafsirProgress(downloaded, totalSurahs, fill, text);
 continue;
 }
@@ -3285,6 +3312,7 @@ try {
 const ayahs = await fetchTafsirSurahData(i, currentTafsirSource, currentLang);
 if (Array.isArray(ayahs) && ayahs.length) {
 await dbPut('tafsir', {
+schemaVersion: 2,
 key: cacheKey,
 surahNum: i,
 source: currentTafsirSource,

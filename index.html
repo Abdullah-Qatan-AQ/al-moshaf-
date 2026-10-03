@@ -241,6 +241,7 @@ img,video,canvas,iframe{max-width:100%}
 .tafsir-ayah-text.ltr{font-family:'Noto Naskh Arabic',sans-serif;text-align:left;font-size:16px;line-height:1.7}
 .tafsir-ayah-body{padding:16px;background:var(--bgs);display:none}
 .tafsir-ayah-body.open{display:block}.tafsir-ayah-tafsir{font-family:var(--uf);font-size:15px;line-height:1.9;color:var(--tx2);text-align:justify;white-space:pre-wrap}
+.tafsir-ayah-tafsir .para{margin:0 0 .8em}.tafsir-ayah-tafsir .qref-link{color:var(--p);text-decoration:underline;text-decoration-style:dotted;cursor:pointer}.tafsir-ayah-tafsir .qref-link:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}.tafsir-ayah-tafsir .qiraat-note{display:inline-block;padding:1px 5px;border-radius:5px;background:rgba(146,64,14,.08)}.tafsir-ayah-tafsir .faida-title{display:block;color:var(--p);font-weight:700;margin:.65em 0 .3em}.tafsir-ayah-tafsir .faida-box{display:block;padding:10px 12px;margin:8px 0;border:1px solid var(--bd);border-inline-start:3px solid var(--ac);border-radius:8px;background:var(--bgc);text-align:start}
 .tafsir-ayah-source{margin-top:10px;font-size:11px;color:var(--txm);text-align:left}.tafsir-search-highlight{background:rgba(212,168,67,0.3);padding:0 3px;border-radius:3px;font-weight:600}
 .tafsir-badge{background:var(--p);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px}
 .ruqyah-header{background:linear-gradient(135deg,#8b0000,#a52a2a);color:#fff;padding:16px;border-radius:var(--r);margin-bottom:16px;text-align:center;box-shadow:0 4px 20px rgba(139,0,0,0.3)}
@@ -296,6 +297,7 @@ img,video,canvas,iframe{max-width:100%}
 .about-license p,.about-license li{line-height:1.8;color:var(--tx2);font-size:13px}
 .about-license ul{padding-inline-start:22px;margin:6px 0}
 .about-license a{color:var(--p);text-decoration:underline;overflow-wrap:anywhere}
+.license-source-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.license-source-links a{color:var(--p);text-decoration:underline;overflow-wrap:anywhere}
 .about-version{display:inline-block;background:var(--bgs);color:var(--p);padding:4px 10px;border-radius:999px;font-weight:700;margin:4px 0 10px}
 @media(max-width:380px){.nav-item{min-width:60px;padding-inline:5px;font-size:9px}.theme-sel{gap:7px;padding:10px}.theme-opt{width:40px;height:40px;flex-basis:40px}.page-nav-btn{padding:8px 10px;font-size:12px}}
 </style>
@@ -1050,12 +1052,21 @@ return Number.isSafeInteger(value) && value >= min && value <= max ? value : fal
 
 // ==================== QURAN EDITIONS ====================
 const DATA_REPOSITORY_BASE = 'https://raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data/main';
-async function fetchRepositoryJSON(relativePath) {
+async function fetchRepositoryJSON(relativePath, expectedSha256 = '') {
 try {
 const response = await fetch(`${DATA_REPOSITORY_BASE}/${relativePath}`, {cache:'no-store'});
-if (!response.ok) return null;
-return await response.json();
-} catch (e) { return null; }
+if (!response.ok) {
+if (expectedSha256) throw new Error(`Verified repository file unavailable (${response.status}): ${relativePath}`);
+return null;
+}
+if (!expectedSha256) return await response.json();
+if (!globalThis.crypto?.subtle) throw new Error('Secure SHA-256 verification is unavailable in this browser.');
+const raw = await response.arrayBuffer();
+const digest = await globalThis.crypto.subtle.digest('SHA-256', raw);
+const actualSha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+if (actualSha256 !== expectedSha256.toLowerCase()) throw new Error(`Repository integrity verification failed: ${relativePath}`);
+return JSON.parse(new TextDecoder().decode(raw));
+} catch (e) { if (expectedSha256) throw e; return null; }
 }
 async function fetchQuranPageData(page, lang, edition) {
 // Primary source: the unified public data repository.
@@ -1113,7 +1124,7 @@ return translationDatasetPromises[lang];
 const tafsirSourceConfigs = {
 'ar-tafsir-al-mukhtasar': {file:'tafsir/ar-mukhtasar.json', language:'ar', provider:'tafsir-center', license:'CC BY 4.0', expectedCount:6236},
 'en-tafsir-al-mukhtasar': {file:'tafsir/en-mukhtasar.json', language:'en', provider:'tafsir-center', license:'CC BY 4.0', expectedCount:6236},
-'ar-tafsir-al-jami-al-wajiz': {file:'tafsir/al-jami-al-wajiz/ar-jami-al-wajiz.json', language:'ar', provider:'al-jami-al-wajiz', license:'CC BY-ND 4.0', expectedCount:6236, hasSurahMetadata:true, hasHtml:true}
+'ar-tafsir-al-jami-al-wajiz': {directory:'tafsir/al-jami-al-wajiz', manifestFile:'tafsir/al-jami-al-wajiz/surah-manifest.json', manifestSha256:'98c8b2720ea546d012f632e53f84f8bad979cb23f197a7d5463466685d9388cd', sharded:true, language:'ar', provider:'al-jami-al-wajiz', license:'CC BY-ND 4.0', expectedCount:6236, hasSurahMetadata:true, hasHtml:true}
 };
 const tafsirSourcesByLang = {
 ar: [
@@ -1123,48 +1134,113 @@ ar: [
 en: [{id: 'en-tafsir-al-mukhtasar', name: 'Concise Quran Commentary — Tafsir Center', provider:'tafsir-center'}],
 id: []
 };
-const tafsirDatasetPromises = {};
-async function loadTafsirDataset(sourceId) {
+const tafsirDatasetPromises = Object.create(null);
+let jamiSurahManifestPromise = null;
+async function loadJamiSurahManifest(config) {
+if (!jamiSurahManifestPromise) jamiSurahManifestPromise = (async () => {
+const manifest = await fetchRepositoryJSON(config.manifestFile, config.manifestSha256);
+if (!manifest || manifest.schemaVersion !== 1 || manifest.edition !== 'ar-tafsir-al-jami-al-wajiz' || manifest.language !== 'ar' || manifest.author !== 'الشيخ الدكتور أيمن فاتح آل عامر' || manifest.license !== config.license || manifest.licenseUrl !== 'https://creativecommons.org/licenses/by-nd/4.0/' || !manifest.surahs || Object.keys(manifest.surahs).length !== 114) throw new Error('Al-Jami Al-Wajiz manifest failed its integrity or attribution checks.');
+return manifest;
+})().catch(error => { jamiSurahManifestPromise = null; throw error; });
+return jamiSurahManifestPromise;
+}
+async function loadTafsirDataset(sourceId, surahNum = null) {
 const config = tafsirSourceConfigs[sourceId];
 if (!config) throw new Error('Unknown tafsir source.');
-if (!tafsirDatasetPromises[sourceId]) tafsirDatasetPromises[sourceId] = (async () => {
-const dataset = await fetchRepositoryJSON(config.file);
+const surahNumber = config.sharded ? Number(surahNum) : null;
+if (config.sharded && (!Number.isSafeInteger(surahNumber) || surahNumber < 1 || surahNumber > 114)) throw new Error('A valid surah number is required for this tafsir source.');
+const cacheKey = config.sharded ? `${sourceId}:${surahNumber}` : sourceId;
+if (!tafsirDatasetPromises[cacheKey]) tafsirDatasetPromises[cacheKey] = (async () => {
+let dataset;
+if (config.sharded) {
+const manifest = await loadJamiSurahManifest(config);
+const info = manifest.surahs[String(surahNumber)];
+const expectedFile = `surahs/surah-${String(surahNumber).padStart(3, '0')}.json`;
+if (!info || info.file !== expectedFile || info.itemCount !== surahs[surahNumber - 1].v || !Number.isSafeInteger(info.sizeBytes) || info.sizeBytes < 1 || !/^[0-9a-f]{64}$/.test(info.sha256 || '')) throw new Error(`Invalid integrity metadata for surah ${surahNumber}.`);
+dataset = await fetchRepositoryJSON(`${config.directory}/${info.file}`, info.sha256);
+if (!dataset || dataset.edition !== sourceId || dataset.language !== config.language || dataset.license !== config.license || dataset.licenseUrl !== 'https://creativecommons.org/licenses/by-nd/4.0/' || dataset.author !== 'الشيخ الدكتور أيمن فاتح آل عامر' || dataset.source !== manifest.source || dataset.sourceCommit !== manifest.sourceCommit || !dataset.surah || Number(dataset.surah.number) !== surahNumber || Number(dataset.surah.ayah_count) !== info.itemCount || !Array.isArray(dataset.items) || dataset.items.length !== info.itemCount) throw new Error(`Al-Jami Al-Wajiz shard failed its metadata or integrity checks: ${surahNumber}`);
+if (!dataset.items.every((row, index) => Number(row.surah_number) === surahNumber && Number(row.ayah_number) === index + 1 && typeof row.tafsir_text === 'string' && typeof row.tafsir_html === 'string')) throw new Error(`Al-Jami Al-Wajiz shard has incomplete ayah records: ${surahNumber}`);
+} else {
+dataset = await fetchRepositoryJSON(config.file);
 if (!dataset || dataset.license !== config.license || !Array.isArray(dataset.items) || dataset.items.length !== config.expectedCount) throw new Error(`Tafsir dataset failed its license or integrity checks: ${sourceId}`);
+}
 if (config.hasSurahMetadata && (dataset.edition !== sourceId || dataset.language !== config.language)) throw new Error(`Tafsir dataset metadata mismatch: ${sourceId}`);
-if (config.hasSurahMetadata && (!Array.isArray(dataset.surahs) || dataset.surahs.length !== 114 || !dataset.author || dataset.licenseUrl !== 'https://creativecommons.org/licenses/by-nd/4.0/')) throw new Error('Al-Jami Al-Wajiz metadata is incomplete.');
 return dataset;
-})();
-return tafsirDatasetPromises[sourceId];
+})().catch(error => { delete tafsirDatasetPromises[cacheKey]; throw error; });
+return tafsirDatasetPromises[cacheKey];
 }
 async function loadTafsirCenterDataset(language) { return loadTafsirDataset(language === 'en' ? 'en-tafsir-al-mukhtasar' : 'ar-tafsir-al-mukhtasar'); }
 async function loadEnglishTafsirDataset() { return loadTafsirDataset('en-tafsir-al-mukhtasar'); }
 async function loadArabicTafsirDataset() { return loadTafsirDataset('ar-tafsir-al-mukhtasar'); }
 async function fetchTafsirSurahData(surahNum, sourceId, lang = currentLang) {
-const dataset = await loadTafsirDataset(sourceId);
+const dataset = await loadTafsirDataset(sourceId, surahNum);
 const config = tafsirSourceConfigs[sourceId];
 const items = dataset.items.filter(entry => Number(entry.surah ?? entry.surah_number) === Number(surahNum));
 if (!items.length) throw new Error(`No tafsir entries were found for surah ${surahNum}.`);
 const result = items.map(entry => ({numberInSurah:Number(entry.ayah ?? entry.ayah_number), text:entry.ayah_text || '', tafsir:entry.text ?? entry.tafsir_text ?? '', tafsirHtml:config.hasHtml ? entry.tafsir_html : '', sajdah:false}));
-if (config.hasSurahMetadata) result.surahMeta = dataset.surahs.find(entry => Number(entry.number) === Number(surahNum)) || null;
+if (config.hasSurahMetadata) result.surahMeta = config.sharded ? dataset.surah : dataset.surahs.find(entry => Number(entry.number) === Number(surahNum)) || null;
 return result;
 }
 async function fetchTafsirAyahText(surahNum, ayahNum, sourceId, lang = currentLang) {
-const dataset = await loadTafsirDataset(sourceId);
+const dataset = await loadTafsirDataset(sourceId, surahNum);
 const entry = dataset.items.find(row => Number(row.surah ?? row.surah_number) === Number(surahNum) && Number(row.ayah ?? row.ayah_number) === Number(ayahNum));
 return entry?.text ?? entry?.tafsir_text ?? '';
+}
+function normalizeTafsirReferenceName(value) { return normalizeArabicSearch(String(value || '').replace(/[\s\-_]/g, '')); }
+function resolveTafsirReference(book, chapter) {
+const slug = String(book || '').replace(/^سورة-/, '').replace(/-/g, ' ');
+const match = /^ayah-([1-9][0-9]*)$/.exec(String(chapter || ''));
+if (!match) return null;
+const targetName = normalizeTafsirReferenceName(slug);
+const targetSurah = surahs.find(item => normalizeTafsirReferenceName(item.name) === targetName);
+const ayahNumber = Number(match[1]);
+return targetSurah && Number.isSafeInteger(ayahNumber) && ayahNumber <= targetSurah.v ? {surah:targetSurah.n, ayah:ayahNumber} : null;
+}
+const trustedTafsirTags = new Set(['p','em','strong','span','br','b','i','u','div','a']);
+const trustedTafsirClasses = new Set(['para','q-cite','hadith-cite','qref-link','asbab-cite','qiraat-note','faida-title','faida-box']);
+function sanitizeTafsirStyle(rawStyle) {
+const safe = [];
+for (const declaration of String(rawStyle || '').split(';')) {
+const colon = declaration.indexOf(':');
+if (colon < 1) continue;
+const property = declaration.slice(0, colon).trim().toLowerCase();
+const value = declaration.slice(colon + 1).trim();
+const valid = property === 'color' && /^#[0-9a-f]{6}$/i.test(value) || property === 'font-weight' && /^(600|700)$/.test(value) || property === 'font-size' && value === '1.08em' || property === 'font-family' && /^'KFGQPC Uthman'\s*,\s*'Amiri Quran'\s*,\s*serif$/i.test(value);
+if (valid) safe.push(`${property}:${value}`);
+}
+return safe.join(';');
 }
 function renderTrustedTafsirHtml(raw) {
 if (!raw) return '';
 const doc = new DOMParser().parseFromString(String(raw), 'text/html');
-const allowed = new Set(['p','em','strong','span','br','b','i','u']);
 doc.body.querySelectorAll('*').forEach(node => {
 const tag = node.tagName.toLowerCase();
-if (!allowed.has(tag)) { const parent = node.parentNode; if (parent) { while (node.firstChild) parent.insertBefore(node.firstChild, node); parent.removeChild(node); } return; }
+if (!trustedTafsirTags.has(tag)) {
+if (['script','style','iframe','object','embed','svg','math','template','noscript'].includes(tag)) { node.remove(); return; }
+const parent = node.parentNode; if (parent) { while (node.firstChild) parent.insertBefore(node.firstChild, node); parent.removeChild(node); } return;
+}
+const reference = tag === 'a' ? resolveTafsirReference(node.getAttribute('data-book') || node.getAttribute('book'), node.getAttribute('data-chapter') || node.getAttribute('chapter')) : null;
 Array.from(node.attributes).forEach(attr => {
-if (attr.name === 'class' && /^[a-z0-9 _-]+$/i.test(attr.value)) return;
-if (attr.name === 'style' && !/(url|expression|javascript|@import|[{}])/i.test(attr.value) && /^[a-z0-9#(),.;:%' _-]+$/i.test(attr.value)) return;
+if (attr.name === 'class') {
+const classes = attr.value.split(/\s+/).filter(name => trustedTafsirClasses.has(name));
+if (classes.length) { node.setAttribute('class', classes.join(' ')); return; }
+}
+if (attr.name === 'style') {
+const safeStyle = sanitizeTafsirStyle(attr.value);
+if (safeStyle) { node.setAttribute('style', safeStyle); return; }
+}
 node.removeAttribute(attr.name);
 });
+if (tag === 'a') {
+if (!reference) { const span = doc.createElement('span'); while (node.firstChild) span.appendChild(node.firstChild); node.replaceWith(span); return; }
+node.setAttribute('href', '#');
+node.setAttribute('role', 'link');
+node.setAttribute('tabindex', '0');
+node.setAttribute('data-ref-surah', String(reference.surah));
+node.setAttribute('data-ref-ayah', String(reference.ayah));
+node.setAttribute('class', 'qref-link');
+node.setAttribute('title', currentLang === 'ar' ? 'عرض تفسير الآية المرجعية' : currentLang === 'id' ? 'Lihat tafsir ayat rujukan' : 'Open the referenced ayah tafsir');
+}
 });
 return doc.body.innerHTML;
 }
@@ -2874,9 +2950,13 @@ ar: {title:'عن التطبيق والتراخيص', intro:'المصحف الإ�
 en: {title:'About the app & licenses', intro:'Al-Moshaf digital Quran', owner:'Application code is MIT © 2026 Abdullah Qatan. Commercial redistribution is permitted with the copyright notice and license text.', licenses:[['MIT — application code','Commercial use, modification, and redistribution are permitted with the copyright notice and license text.'],['CC BY 3.0 — Arabic Quran text','Tanzil Project source; preserve attribution and distribute the text verbatim without changing it.'],['CC BY 4.0 — Tafsir Center data','The Arabic and English tafsir datasets are fetched from the unified data repository and are CC BY 4.0 with attribution, license link, and change notice. After download, the selected tafsir is cached privately for offline use. Arabic Al-Mukhtasar and Al-Jami Al-Wajiz are available; Al-Jami Al-Wajiz is CC BY-ND 4.0 and is displayed verbatim without modification.'],['No audio or reciters','Audio, reciter controls, and audio paths were removed from this release.']], deps:'Open dependencies are documented in THIRD_PARTY_NOTICES.md.', data:'The app reads Quran text and Arabic/English tafsir from the unified data repository. When Bahasa Indonesia is selected, it does not display nonexistent Indonesian tafsir.'},
 id: {title:'Tentang aplikasi & lisensi', intro:'Al-Moshaf Quran digital', owner:'Kode aplikasi berlisensi MIT © 2026 Abdullah Qatan. Distribusi komersial diizinkan dengan pemberitahuan hak cipta dan teks lisensi.', licenses:[['MIT — kode aplikasi','Penggunaan komersial, perubahan, dan distribusi diizinkan dengan pemberitahuan hak cipta dan teks lisensi.'],['CC BY 3.0 — teks Quran Arab','Sumber Tanzil Project; pertahankan atribusi dan distribusikan teks tanpa mengubahnya.'],['CC BY 4.0 — data tafsir Tafsir Center','Data tafsir Arab dan Inggris yang dibundel menggunakan CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan. Tafsir Arab Al-Mukhtasar dan Al-Jami Al-Wajiz tersedia; Al-Jami Al-Wajiz berlisensi CC BY-ND 4.0 dan ditampilkan tanpa perubahan.'],['Tanpa audio atau qari','Fungsi audio, kontrol qari, dan jalur audio telah dihapus dari rilis ini.']], deps:'Dependensi terbuka tercantum di THIRD_PARTY_NOTICES.md.', data:'Aplikasi membaca teks Quran dan tafsir Arab/Inggris dari repositori data terpadu. Saat Bahasa Indonesia dipilih, aplikasi tidak menampilkan tafsir Indonesia yang tidak tersedia.'}
 };
+copy.ar.licenses[2][1] = 'التفسير المختصر العربي والإنجليزي من مركز تفسير للدراسات القرآنية مرخص CC BY 4.0 مع الإسناد والرابط وبيان التغييرات. بعد التنزيل تُخزّن البيانات في مساحة التطبيق الخاصة للعمل دون اتصال. الجامع الوجيز مصدر مستقل برخصة CC BY-ND 4.0، وله روابط إسناد ورخصة وإشعار تغييرات منفصلة أدناه.';
+copy.en.licenses[2][1] = 'The Arabic and English Al-Mukhtasar datasets from Tafsir Center are CC BY 4.0 with attribution, license link, and change notice; downloaded data is stored privately for offline use. Al-Jami Al-Wajiz is a separate CC BY-ND 4.0 source with its own attribution and change notice below.';
+copy.id.licenses[2][1] = 'Data Al-Mukhtasar Arab dan Inggris dari Tafsir Center berlisensi CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan; data yang diunduh disimpan secara privat untuk penggunaan offline. Al-Jami Al-Wajiz adalah sumber terpisah berlisensi CC BY-ND 4.0 dengan atribusi dan keterangan perubahan di bawah.';
 const text = copy[currentLang] || copy.ar;
+const jamiAttribution = currentLang === 'en' ? {heading:'Al-Jami Al-Wajiz attribution', notice:'Author: Sheikh Dr. Ayman Fath Al-Amer. The source wording is preserved; HTML is safely filtered and files are split by surah for delivery.', source:'Upstream source', license:'CC BY-ND 4.0 license'} : currentLang === 'id' ? {heading:'Atribusi Al-Jami Al-Wajiz', notice:'Penulis: Syekh Dr. Ayman Fath Al-Amer. Redaksi sumber dipertahankan; HTML disaring dengan aman dan berkas dibagi per surah untuk pengiriman.', source:'Sumber asli', license:'Lisensi CC BY-ND 4.0'} : {heading:'إسناد الجامع الوجيز', notice:'المؤلف: الشيخ الدكتور أيمن فاتح آل عامر. ألفاظ المصدر محفوظة؛ تُنقّى علامات HTML لأمان العرض وتُقسّم الملفات حسب السورة للنقل.', source:'المصدر الأصلي', license:'رخصة CC BY-ND 4.0'};
 title.textContent = text.title;
-content.innerHTML = `<div class="about-intro"><h3>${text.intro}</h3><p>${text.owner}</p></div><div class="about-section"><h4>${currentLang==='ar'?'التراخيص':currentLang==='id'?'Lisensi':'Licenses'}</h4>${text.licenses.map(x=>`<div class="license-item"><strong>${x[0]}</strong><p>${x[1]}</p></div>`).join('')}</div><div class="about-section"><h4>${currentLang==='ar'?'البيانات':currentLang==='id'?'Data':'Data'}</h4><p>${text.data}</p><p>${text.deps}</p></div>`;
+content.innerHTML = `<div class="about-intro"><h3>${text.intro}</h3><p>${text.owner}</p></div><div class="about-section"><h4>${currentLang==='ar'?'التراخيص':currentLang==='id'?'Lisensi':'Licenses'}</h4>${text.licenses.map(x=>`<div class="license-item"><strong>${x[0]}</strong><p>${x[1]}</p></div>`).join('')}<div class="license-item"><strong>${jamiAttribution.heading}</strong><p>${jamiAttribution.notice}</p><p class="license-source-links"><a href="https://github.com/yamanamr/quran-tafsir-jami-wajiz" target="_blank" rel="noopener noreferrer">${jamiAttribution.source}</a><a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">${jamiAttribution.license}</a></p></div></div><div class="about-section"><h4>${currentLang==='ar'?'البيانات':currentLang==='id'?'Data':'Data'}</h4><p>${text.data}</p><p>${text.deps}</p></div>`;
 overlay.classList.add('active');
 }
 
@@ -2934,6 +3014,30 @@ const sourceSelect = document.getElementById('tafsirSource');
 if (sourceSelect) {
 const sources = tafsirSourcesByLang[currentLang] || tafsirSourcesByLang.ar;
 sourceSelect.innerHTML = sources.length ? sources.map(s => `<option value="${s.id}" ${s.id===currentTafsirSource?'selected':''}>${s.name}</option>`).join('') : `<option value="">${currentLang === 'ar' ? 'تعذر تحميل مصدر التفسير العربي حاليًا' : currentLang === 'id' ? 'Sumber tafsir Indonesia sedang tidak tersedia' : 'The selected tafsir source is temporarily unavailable'}</option>`;
+}
+const content = document.getElementById('tafsirContent');
+if (content && !content.dataset.referenceHandlers) {
+const activateReference = link => {
+const surahNumber = Number(link.dataset.refSurah);
+const ayahNumber = Number(link.dataset.refAyah);
+if (Number.isSafeInteger(surahNumber) && Number.isSafeInteger(ayahNumber)) showAyahTafsir(surahNumber, ayahNumber);
+};
+content.addEventListener('click', event => {
+const target = event.target instanceof Element ? event.target : null;
+const link = target?.closest('a.qref-link[data-ref-surah][data-ref-ayah]');
+if (!link || !content.contains(link)) return;
+event.preventDefault();
+activateReference(link);
+});
+content.addEventListener('keydown', event => {
+if (event.key !== 'Enter' && event.key !== ' ') return;
+const target = event.target instanceof Element ? event.target : null;
+const link = target?.closest('a.qref-link[data-ref-surah][data-ref-ayah]');
+if (!link || !content.contains(link)) return;
+event.preventDefault();
+activateReference(link);
+});
+content.dataset.referenceHandlers = 'ready';
 }
 }
 

@@ -62,3 +62,7 @@ The generated Capacitor Android project uses AndroidX and Capacitor Android libr
 
 The in-app **About** screen summarizes these licenses and attributions. This notice is a developer inventory, not legal advice and not a substitute for source license review or counsel.
 For commercial distribution, also review [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md), [`TERMS_OF_USE.md`](TERMS_OF_USE.md), and [`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). The app code license does not replace upstream attribution and source terms.
+
+## Al-Jami Al-Wajiz
+- المصدر: [quran-tafsir-jami-wajiz](https://github.com/yamanamr/quran-tafsir-jami-wajiz)، المؤلف الشيخ الدكتور أيمن فاتح آل عامر.
+- الرخصة: [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/). تسمح بالاستخدام التجاري وإعادة التوزيع الحرفي مع الإسناد، وتمنع توزيع النص المعدل. يحتفظ التطبيق بملف الرخصة ويعرض نسخة HTML بعد إزالة العناصر والروابط والخصائص الخطرة أمنياً؛ لم تُغيّر قيم النص الأصلية في مستودع البيانات.

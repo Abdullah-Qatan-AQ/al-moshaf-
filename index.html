@@ -79,7 +79,7 @@ img,video,canvas,iframe{max-width:100%}
 .page-header{text-align:center;padding:4px 0 14px;border-bottom:1.5px solid var(--ac);margin-bottom:14px;opacity:0.7}
 .page-surah-title{font-family:var(--qf);font-size:15px;font-weight:700;color:var(--p)}
 .ayah-content{text-align:justify;text-align-last:center;font-family:var(--qf);font-size:var(--fs);line-height:2.3;color:var(--tx);padding:4px;word-spacing:3px}
-.ayah-content.ltr{text-align:left;text-align-last:left;font-family:'Noto Naskh Arabic',sans-serif}
+.ayah-content.ltr{text-align:left;text-align-last:left;font-family:'Noto Naskh Arabic',sans-serif}.reader-mode-btn{display:block;margin:8px auto 0;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bgc);color:var(--p);font-family:var(--uf);font-size:12px;cursor:pointer}.translation-source-note{font-size:11px;color:var(--txm);text-align:center;margin:6px 0}.names-section-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4a843,#8b6914);color:#fff;font-family:var(--qf);font-size:20px;font-weight:700;box-shadow:0 3px 8px rgba(139,105,20,.28)}
 .basmala{text-align:center;font-family:var(--qf);font-size:calc(var(--fs) + 2px);color:var(--p);padding:12px 0 8px}
 .ayah-num-inline{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1.5px solid var(--ac);border-radius:50%;font-size:11px;color:var(--ac);margin:0 4px;vertical-align:middle;font-weight:600}
 .sajdah-tag{display:inline-block;background:var(--ac);color:#fff;font-size:10px;padding:2px 8px;border-radius:4px;margin:0 3px;vertical-align:middle}
@@ -347,7 +347,7 @@ img,video,canvas,iframe{max-width:100%}
 <div class="loading" id="pageLoading"><div class="spinner"></div><div class="loading-text" id="loadingText">جاري التحميل...</div></div><div class="mushaf-page" id="mushafPage" style="display:none">
 <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
 <div class="corner corner-bl"></div><div class="corner corner-br"></div>
-<div class="page-header"><div class="page-surah-title" id="pageSurahTitle"></div></div><div class="ayah-content" id="ayahContent"></div>
+<div class="page-header"><div class="page-surah-title" id="pageSurahTitle"></div><button class="reader-mode-btn" id="readerModeBtn" onclick="toggleReaderArabic()" style="display:none"></button><div class="translation-source-note" id="translationSourceNote" style="display:none"></div></div><div class="ayah-content" id="ayahContent"></div>
 </div>
 </div>
 <div class="page-nav" id="pageNav" style="display:none">
@@ -652,7 +652,7 @@ excellent: '✅ أحسنت! أكملت ',
 current_phrase: 'الذكر الحالي',
 target: 'الهدف:',
 enter_valid_page: 'أدخل رقم صفحة صحيح (١-٦٠٤)',
-basmala: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
+basmala: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', show_arabic: 'إظهار النص العربي', show_translation: 'إظهار الترجمة',
 sajdah: 'سجدة',
 no_tafsir: 'لا يتوفر تفسير لهذه الآية حالياً',
 no_tafsir_ayah: 'لا يتوفر تفسير لهذه الآية',
@@ -815,7 +815,7 @@ excellent: '✅ Well done! Completed ',
 current_phrase: 'Current Phrase',
 target: 'Target:',
 enter_valid_page: 'Enter a valid page number (1-604)',
-basmala: 'In the name of Allah, the Most Gracious, the Most Merciful',
+basmala: 'In the name of Allah, the Most Gracious, the Most Merciful', show_arabic: 'Show Arabic text', show_translation: 'Show translation',
 sajdah: 'Prostration',
 no_tafsir: 'No tafsir available for this verse currently',
 no_tafsir_ayah: 'No tafsir available for this verse',
@@ -979,7 +979,7 @@ excellent: '✅ Bagus! Selesai ',
 current_phrase: 'Dzikir Saat Ini',
 target: 'Target:',
 enter_valid_page: 'Masukkan nomor halaman yang valid (1-604)',
-basmala: 'Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang',
+basmala: 'Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang', show_arabic: 'Tampilkan teks Arab', show_translation: 'Tampilkan terjemahan',
 sajdah: 'Sujud',
 no_tafsir: 'Tafsir tidak tersedia untuk ayat ini saat ini',
 no_tafsir_ayah: 'Tafsir tidak tersedia untuk ayat ini',
@@ -1061,9 +1061,16 @@ async function fetchQuranPageData(page, lang, edition) {
 // Primary source: the unified public data repository.
 if (['ar', 'en', 'id'].includes(lang)) {
 const repositoryPage = await fetchRepositoryJSON(`quran/pages/ar/page-${String(page).padStart(3, '0')}.json`);
-if (repositoryPage?.ayahs?.length) return {code:200, data:repositoryPage, source:'data-repository'};
+if (repositoryPage?.ayahs?.length) {
+if (lang === 'ar') return {code:200, data:repositoryPage, source:'data-repository'};
+const translations = await loadQuranTranslationDataset(lang);
+const byKey = new Map(translations.map(item => [`${item.surah}:${item.ayah}`, item.text]));
+const translatedAyahs = repositoryPage.ayahs.map(ayah => ({...ayah, arabicText: ayah.text, text: byKey.get(`${ayah.surah.number}:${ayah.numberInSurah}`) || ''}));
+return {code:200, data:{...repositoryPage, lang, edition:quranEditions[lang], ayahs:translatedAyahs}, source:'data-repository'};
 }
-// Emergency fallback only: use the upstream API when the repository is down or incomplete.
+}
+// Emergency fallback is Arabic-only; never silently show Arabic for a requested translation.
+if (lang !== 'ar') throw new Error(`Translation data unavailable for ${lang}.`);
 const response = await fetch(`https://api.alquran.cloud/v1/page/${page}/quran-uthmani`);
 if (!response.ok) throw new Error(`Quran page unavailable in repository and emergency API (${response.status}).`);
 const data = await response.json();
@@ -1088,7 +1095,19 @@ if (!response.ok) throw new Error('Arabic search data unavailable.');
 return quranSearchDatasetPromise;
 }
 // ==================== QURAN EDITIONS ====================
-const quranEditions = {ar: 'quran-uthmani', en: 'quran-uthmani', id: 'quran-uthmani'};
+const quranEditions = {ar: 'quran-uthmani', en: 'english_rwwad', id: 'indonesian_affairs'};
+let readerShowsArabic = false;
+const translationDatasetPromises = {};
+async function loadQuranTranslationDataset(lang = currentLang) {
+if (lang === 'ar') return [];
+if (!translationDatasetPromises[lang]) translationDatasetPromises[lang] = (async () => {
+const edition = quranEditions[lang];
+const dataset = await fetchRepositoryJSON(`quran/translations/${edition}.json`);
+if (!dataset?.items?.length || dataset.language !== lang) throw new Error(`Translation data unavailable for ${lang}.`);
+return dataset.items;
+})();
+return translationDatasetPromises[lang];
+}
 
 // ==================== TAFSIR SOURCES BY LANGUAGE ====================
 const tafsirSourcesByLang = {
@@ -1111,7 +1130,6 @@ return dataset;
 })();
 return window[key];
 }
-async function loadQuranTranslationDataset() { return []; }
 async function loadEnglishTafsirDataset() { return loadTafsirCenterDataset('en'); }
 async function loadArabicTafsirDataset() { return loadTafsirCenterDataset('ar'); }
 async function fetchTafsirSurahData(surahNum, sourceId, lang = currentLang) {
@@ -1980,7 +1998,7 @@ c.innerHTML = `
 <span>${t('open_athkar')}</span>
 </div>
 <div class="quick-action" onclick="showPage('names')">
-<div class="quick-action-icon">✨</div><span>${t('names_of_allah')}</span>
+<div class="names-section-icon" aria-hidden="true">الله</div><span>${t('names_of_allah')}</span>
 </div>
 <div class="quick-action" onclick="showPage('bookmarks')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></div>
@@ -2060,13 +2078,17 @@ function renderPage(pageData) {const ayahs = pageData.ayahs;
 const surahsOnPage = getSurahsOnPage(currentPage);
 const pageSurahTitle = document.getElementById('pageSurahTitle');
 if(pageSurahTitle) pageSurahTitle.textContent = surahsOnPage.map(s => getSurahName(s)).join(' - ');
+const modeButton = document.getElementById('readerModeBtn');
+const sourceNote = document.getElementById('translationSourceNote');
+if (modeButton) { modeButton.style.display = currentLang === 'ar' ? 'none' : 'block'; modeButton.textContent = readerShowsArabic ? t('show_translation') : t('show_arabic'); }
+if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'block'; sourceNote.textContent = currentLang === 'en' ? 'QuranEnc — Rowwad Translation Center' : 'QuranEnc — Kementerian Agama Indonesia'; }
 const isLTR = currentLang !== 'ar';
 let html = '';
 ayahs.forEach((ayah, idx) => {
 if (ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
 html += `<div class="basmala">${t('basmala')}</div>`;
 }
-const text = ayah.text || '';
+const text = (isLTR && !readerShowsArabic ? ayah.text : (ayah.arabicText || ayah.text)) || '';
 html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
 if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
 html += ` ﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾ `;
@@ -2098,8 +2120,15 @@ if(mushafPage) mushafPage.scrollTop = 0;
 preloadAdjacentPages();
 }
 
+function toggleReaderArabic() { readerShowsArabic = !readerShowsArabic; openPage(currentPage); }
 function nextPage() { if (currentPage < 604) openPage(currentPage + 1); }
 function prevPage() { if (currentPage > 1) openPage(currentPage - 1); }
+function setupReaderSwipe() {
+const page = document.getElementById('mushafPage'); if (!page || page.dataset.swipeReady) return; page.dataset.swipeReady = '1';
+let startX=0, startY=0;
+page.addEventListener('touchstart', e => { const t=e.changedTouches[0]; startX=t.clientX; startY=t.clientY; }, {passive:true});
+page.addEventListener('touchend', e => { const t=e.changedTouches[0]; const dx=t.clientX-startX, dy=t.clientY-startY; if (Math.abs(dx)<60 || Math.abs(dx)<Math.abs(dy)*1.2) return; if (dx<0) nextPage(); else prevPage(); }, {passive:true});
+}
 function goToPage() {
 const input = document.getElementById('goToPageInput');
 if(!input) return;const n = parseInt(input.value);
@@ -2192,7 +2221,7 @@ function filterNames(value) { renderNames(value); }
 function renderAthkarCategories() {
 const c = document.getElementById('athkarContent');
 if(!c) return;
-c.innerHTML = `<div class="athkar-categories"><div class="athkar-cat" onclick="showPage('names')"><div class="athkar-cat-icon" style="background:rgba(212,168,67,.18);color:var(--ac)">✨</div><div class="athkar-cat-info"><div class="athkar-cat-title">${t('names_of_allah')}</div><div class="athkar-cat-count">${t('names_intro')}</div></div><span style="color:var(--txm)">${currentLang==='ar'?'←':'→'}</span></div>` +
+c.innerHTML = `<div class="athkar-categories"><div class="athkar-cat" onclick="showPage('names')"><div class="names-section-icon" aria-hidden="true">الله</div><div class="athkar-cat-info"><div class="athkar-cat-title">${t('names_of_allah')}</div><div class="athkar-cat-count">${t('names_intro')}</div></div><span style="color:var(--txm)">${currentLang==='ar'?'←':'→'}</span></div>` +
 Object.entries(athkarData).map(([key, cat]) => {
 const doneCount = getAthkarDoneCount(key);
 const totalCount = cat.items.length;
@@ -2491,7 +2520,7 @@ btn.textContent = t('downloading');
 progress.classList.add('active');
 status.classList.remove('active');
 const langs = ['ar', 'en', 'id'];
-const editions = {ar:'quran-uthmani', en:'en.sahih', id:'id.indonesian'};
+const editions = {ar:'quran-uthmani', en:'english_rwwad', id:'indonesian_affairs'};
 try {
 if (!db) {
 text.textContent = t('no_storage');
@@ -3440,6 +3469,6 @@ function saveNote(){const title=document.getElementById('noteTitle'),body=docume
 function deleteNote(id){notes=notes.filter(n=>n.id!==id);localStorage.setItem('mq_notes',JSON.stringify(notes));renderNotes();}
 
 // ==================== START ====================
-window.addEventListener('load', init);
+window.addEventListener('load', () => { init(); setupReaderSwipe(); });
 </script></body>
 </html>

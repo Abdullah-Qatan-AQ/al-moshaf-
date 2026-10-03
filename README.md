@@ -87,9 +87,9 @@ python3 scripts/check_repo_hygiene.py
 
 ## البيانات والرخص
 
-بيانات التفسير العربي والإنجليزي مستخرجة آليًا من حقلي `QuranTafseer.Mukhtasarar` و`QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. لا توجد ترجمات خارجية مضمنة؛ جميع اللغات تعرض نص القرآن العربي المرخص من Tanzil. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
+بيانات التفسير العربي والإنجليزي مستخرجة آليًا من حقلي `QuranTafseer.Mukhtasarar` و`QuranTafseer.Mukhtasaren` في قاعدة Tafsir Center for Quranic Studies. يضم التطبيق JSON فقط ولا يضم قاعدة البيانات الأصلية الكبيرة. توجد ترجمتان كاملتان للإنجليزية والإندونيسية من QuranEnc؛ تعرض الواجهة الترجمة المختارة وحدها مع زر لإظهار النص العربي. تُحفظ الترجمتان حرفياً مع إسنادهما وشروط QuranEnc، وليستا MIT أو CC BY. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) قبل أي توزيع تجاري.
 
-الكود الأصلي وبيانات الأذكار وأسماء الله والرقية التي كتبها المستودع مرخّصة MIT © 2026 Abdullah Qatan. نص القرآن العربي الموزع في مستودع البيانات من Tanzil بترخيص CC BY 3.0 مع منع تغيير النص، والتفسير العربي والإنجليزي من Tafsir Center بترخيص CC BY 4.0، والتطبيق يستمدهما من مستودع البيانات ولا يستخدم API للتفسير أو الترجمة.
+الكود الأصلي وبيانات الأذكار وأسماء الله والرقية التي كتبها المستودع مرخّصة MIT © 2026 Abdullah Qatan. نص القرآن العربي الموزع في مستودع البيانات من Tanzil بترخيص CC BY 3.0 مع منع تغيير النص، والتفسير العربي والإنجليزي من Tafsir Center بترخيص CC BY 4.0، والتطبيق يستمدهما من مستودع البيانات ولا يستخدم API للتفسير أو الترجمة؛ يقرأها من ملفات المستودع الموحد.
 
 ## تنظيف المستودع
 

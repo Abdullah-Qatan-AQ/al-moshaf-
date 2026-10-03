@@ -1106,7 +1106,7 @@ if (!response.ok) throw new Error('Arabic search data unavailable.');
 return quranSearchDatasetPromise;
 }
 // ==================== QURAN EDITIONS ====================
-const quranEditions = {ar: 'quran-uthmani', en: 'english_rwwad', id: 'indonesian_affairs'};
+const quranEditions = {ar: 'quran-uthmani', en: 'english_pickthall', id: 'indonesian_kemenag'};
 let readerShowsArabic = false;
 const translationDatasetPromises = {};
 async function loadQuranTranslationDataset(lang = currentLang) {
@@ -2183,7 +2183,7 @@ if(pageSurahTitle) pageSurahTitle.textContent = surahsOnPage.map(s => getSurahNa
 const modeButton = document.getElementById('readerModeBtn');
 const sourceNote = document.getElementById('translationSourceNote');
 if (modeButton) { modeButton.style.display = currentLang === 'ar' ? 'none' : 'block'; modeButton.textContent = readerShowsArabic ? t('show_translation') : t('show_arabic'); }
-if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'block'; sourceNote.textContent = currentLang === 'en' ? 'QuranEnc — Rowwad Translation Center' : 'QuranEnc — Kementerian Agama Indonesia'; }
+if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'block'; sourceNote.textContent = currentLang === 'en' ? 'Tanzil — Mohammed Marmaduke William Pickthall' : 'Tanzil — Kementerian Agama Republik Indonesia (Kemenag)'; }
 const isLTR = currentLang !== 'ar';
 let html = '';
 ayahs.forEach((ayah, idx) => {
@@ -2622,7 +2622,7 @@ btn.textContent = t('downloading');
 progress.classList.add('active');
 status.classList.remove('active');
 const langs = ['ar', 'en', 'id'];
-const editions = {ar:'quran-uthmani', en:'english_rwwad', id:'indonesian_affairs'};
+const editions = {ar:'quran-uthmani', en:'english_pickthall', id:'indonesian_kemenag'};
 try {
 if (!db) {
 text.textContent = t('no_storage');

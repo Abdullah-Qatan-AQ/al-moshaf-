@@ -13,7 +13,16 @@ def main() -> int:
     english = json.loads(fetch_bytes(BASE + "tafsir/en-mukhtasar.json"))
     if english.get("license") != "CC BY 4.0" or len(english.get("items", [])) != 6236:
         raise SystemExit("Tafsir Center English dataset failed license or completeness audit.")
-    print("PASS Tafsir Center English dataset: CC BY 4.0 and 6,236 records")
+    for relative, language, edition, translator in (
+        ("en-pickthall.json", "en", "english_pickthall", "Mohammed Marmaduke William Pickthall"),
+        ("id-kemenag.json", "id", "indonesian_kemenag", "Indonesian Ministry of Religious Affairs (Kemenag)"),
+    ):
+        dataset = json.loads(fetch_bytes(BASE + "quran/translations/" + relative))
+        if (dataset.get("source") != "Tanzil Project" or dataset.get("license") != "CC BY 3.0" or
+                dataset.get("language") != language or dataset.get("edition") != edition or
+                dataset.get("translator") != translator or len(dataset.get("items", [])) != 6236):
+            raise SystemExit(f"Tanzil translation dataset failed provenance or completeness audit: {relative}")
+        print(f"PASS Tanzil {language} translation: CC BY 3.0 verbatim/no-change terms and 6,236 records")
 
     manifest_raw = fetch_bytes(JAMI_MANIFEST_URL)
     manifest_digest = hashlib.sha256(manifest_raw).hexdigest()
@@ -31,7 +40,7 @@ def main() -> int:
     print("PASS application source: MIT (see LICENSE)")
     print("PASS open-source dependencies and fonts: see THIRD_PARTY_NOTICES.md")
     print("PASS Quran text: Tanzil, CC BY 3.0 with attribution and no-change notice")
-    print("PASS unified data repository is the sole tafsir source; AlQuran.cloud is Quran text fallback only")
+    print("PASS unified data repository is the sole tafsir and translation source; AlQuran.cloud is Quran text fallback only")
     print("PASS athkar/ruqyah content attribution is documented")
     return 0
 

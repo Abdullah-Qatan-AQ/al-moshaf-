@@ -521,6 +521,7 @@ img,video,canvas,iframe{max-width:100%}
     saveQueue = saveQueue.catch(() => {}).then(() => nativePrefs.set({key:'mushaf_state', value:snapshot}));
     return saveQueue;
   };
+  window.__nativeStorageFlush = () => saveQueue;
   const shim = {
     getItem(k){ return Object.prototype.hasOwnProperty.call(memory,k) ? memory[k] : (nativePrefs ? null : browserStore.getItem(k)); },
     setItem(k,v){ memory[k]=String(v); if(nativePrefs) persist(); else browserStore.setItem(k,String(v)); },
@@ -1042,6 +1043,11 @@ return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed :
 } catch (e) { return fallback; }
 }
 
+function readStoredInteger(key, fallback, min = 0, max = Number.MAX_SAFE_INTEGER) {
+const value = Number(localStorage.getItem(key));
+return Number.isSafeInteger(value) && value >= min && value <= max ? value : fallback;
+}
+
 // ==================== QURAN EDITIONS ====================
 const DATA_REPOSITORY_BASE = 'https://raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data/main';
 async function fetchRepositoryJSON(relativePath) {
@@ -1064,12 +1070,20 @@ const data = await response.json();
 if (data.code !== 200 || !data.data?.ayahs?.length) throw new Error('Emergency Quran API returned an invalid page.');
 return {...data, source:'emergency-api'};
 }
+function normalizeArabicSearch(value) {
+return String(value ?? '').normalize('NFD')
+.replace(/[\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g, '')
+.replace(/[\u0640]/g, '')
+.replace(/[أإآٱ]/g, 'ا').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ى/g, 'ي')
+.toLocaleLowerCase();
+}
+
 let quranSearchDatasetPromise = null;
 async function loadQuranSearchDataset() {
 if (!quranSearchDatasetPromise) quranSearchDatasetPromise = (async () => {
 const response = await fetch(`${DATA_REPOSITORY_BASE}/quran/uthmani-tanzil.txt`, {cache:'no-store'});
 if (!response.ok) throw new Error('Arabic search data unavailable.');
-return (await response.text()).split(/\r?\n/).filter(Boolean).map(row => { const [surah, ayah, ...text] = row.split('|'); return {surah:Number(surah), ayah:Number(ayah), text:text.join('|')}; });
+ return (await response.text()).split(/\r?\n/).filter(Boolean).map(row => { const [surah, ayah, ...text] = row.split('|'); const value = text.join('|'); return {surah:Number(surah), ayah:Number(ayah), text:value, normalizedText:normalizeArabicSearch(value)}; });
 })();
 return quranSearchDatasetPromise;
 }
@@ -1563,24 +1577,24 @@ return p.ar;
 // ==================== STATE ====================
 let currentLang = 'ar';
 let currentPage = 1;
-let bookmarks = JSON.parse(localStorage.getItem('mq_bk') || '[]');
-let settings = JSON.parse(localStorage.getItem('mq_settings') || '{}');
-let lastRead = JSON.parse(localStorage.getItem('mq_lastRead') || 'null');
-let notes = JSON.parse(localStorage.getItem('mq_notes') || '[]');
+let bookmarks = readStoredJSON('mq_bk', []);
+let settings = readStoredJSON('mq_settings', {});
+let lastRead = readStoredJSON('mq_lastRead', null);
+let notes = readStoredJSON('mq_notes', []);
 let searchTimeout = null;
 let tafsirSearchTimeout = null;
 let isOnline = navigator.onLine;
-let athkarProgress = JSON.parse(localStorage.getItem('mq_athkarProgress') || '{}');
-let counterCount = parseInt(localStorage.getItem('mq_counterCount') || '0');
+let athkarProgress = readStoredJSON('mq_athkarProgress', {});
+let counterCount = readStoredInteger('mq_counterCount', 0);
 let counterPhrase = localStorage.getItem('mq_counterPhrase') || 'سبحان الله';
-let counterTarget = parseInt(localStorage.getItem('mq_counterTarget') || '33');
-let ruqyahProgress = JSON.parse(localStorage.getItem('mq_ruqyahProgress') || '{}');
-let ruqyahCounters = JSON.parse(localStorage.getItem('mq_ruqyahCounters') || '{}');
+let counterTarget = readStoredInteger('mq_counterTarget', 33, 1);
+let ruqyahProgress = readStoredJSON('mq_ruqyahProgress', {});
+let ruqyahCounters = readStoredJSON('mq_ruqyahCounters', {});
 let ruqyahSearchTimeout = null;
 let currentTafsirSource = localStorage.getItem('mq_tafsirSource') || '';
 let focusMode = false;
 let currentAyahText = '';
-let readingPositions = JSON.parse(localStorage.getItem('mq_readingPositions') || '{}');
+let readingPositions = readStoredJSON('mq_readingPositions', {});
 function saveReadingPosition(kind, value) {
   readingPositions[kind] = {...value, updatedAt: Date.now()};
   localStorage.setItem('mq_readingPositions', JSON.stringify(readingPositions));
@@ -1813,11 +1827,13 @@ if (!['gold','light','dark','sepia','blue','rose','midnight'].includes(settings.
 settings.fontSize = Math.max(18, Math.min(44, Number(settings.fontSize) || defaultSettings.fontSize));
 lastRead = readStoredJSON('mq_lastRead', null);
 if (!lastRead || !Number.isInteger(Number(lastRead.page)) || Number(lastRead.page) < 1 || Number(lastRead.page) > 604) lastRead = null; else lastRead = {...lastRead, page:Number(lastRead.page)};
-notes = (() => { try { const value = JSON.parse(localStorage.getItem('mq_notes') || '[]'); return Array.isArray(value) ? value : []; } catch (e) { return []; } })();
+notes = readStoredJSON('mq_notes', []).filter(note => note && typeof note === 'object');
 readingPositions = readStoredJSON('mq_readingPositions', {});
-athkarProgress = readStoredJSON('mq_athkarProgress', {});
-ruqyahProgress = readStoredJSON('mq_ruqyahProgress', {});
+athkarProgress = Object.fromEntries(Object.entries(readStoredJSON('mq_athkarProgress', {})).filter(([, value]) => Array.isArray(value)));
+ruqyahProgress = Object.fromEntries(Object.entries(readStoredJSON('mq_ruqyahProgress', {})).filter(([, value]) => Array.isArray(value)));
 ruqyahCounters = readStoredJSON('mq_ruqyahCounters', {});
+counterCount = readStoredInteger('mq_counterCount', 0);
+counterTarget = readStoredInteger('mq_counterTarget', 33, 1);
 currentTafsirSource = localStorage.getItem('mq_tafsirSource') || '';
 const storedLang = localStorage.getItem('mq_language') || 'ar';
 const savedLang = ['ar', 'en', 'id'].includes(storedLang) ? storedLang : 'ar';
@@ -1848,11 +1864,46 @@ el.classList.toggle('active', el.dataset.theme === settings.theme);
 });
 }
 
+function setTheme(theme) {
+const allowedThemes = ['gold','light','dark','sepia','blue','rose','midnight'];
+if (!allowedThemes.includes(theme)) return;
+settings.theme = theme;
+localStorage.setItem('mq_settings', JSON.stringify(settings));
+applySettings();
+}
+
+function changeFontSize(value) {
+const parsed = Number.parseInt(value, 10);
+if (!Number.isFinite(parsed)) return;
+settings.fontSize = Math.max(18, Math.min(44, parsed));
+localStorage.setItem('mq_settings', JSON.stringify(settings));
+applySettings();
+}
+
+function toggleAthkarSettings() {
+if (!window.confirm(t('reset_athkar') + '?')) return;
+athkarProgress = {};
+localStorage.setItem('mq_athkarProgress', '{}');
+renderAthkarCategories();
+renderStats();
+showToast(t('athkar_reset_done'));
+}
+
 function updateOnlineStatus() {
 isOnline = navigator.onLine;
 const dot = document.getElementById('onlineDot');const text = document.getElementById('onlineText');
 if(dot) dot.classList.toggle('offline', !isOnline);
 if(text) text.textContent = isOnline ? t('online') : t('offline');
+}
+
+let toastTimer = null;
+function showToast(message) {
+const toast = document.getElementById('toast');
+if (!toast) return;
+toast.textContent = String(message ?? '');
+toast.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
 }
 
 async function updateCachedCount() {
@@ -2292,8 +2343,9 @@ if(input) input.focus();
 let quranSearchToken = 0;
 async function searchQuran(query) {
 const searchToken = ++quranSearchToken;
-query = String(query || '').trim();
-if (query.length < 2) {const results = document.getElementById('searchResults'); if(results) results.innerHTML = ''; return;}
+ query = String(query || '').trim();
+ const normalizedQuery = normalizeArabicSearch(query);
+ if (normalizedQuery.length < 2) {const results = document.getElementById('searchResults'); if(results) results.innerHTML = ''; return;}
 clearTimeout(searchTimeout);
 searchTimeout = setTimeout(async () => {
 const r = document.getElementById('searchResults'); if(!r) return;
@@ -2302,7 +2354,7 @@ try {
 let matches;
 try {
 const rows = await loadQuranSearchDataset(currentLang);
-matches = rows.filter(row => row.text.toLocaleLowerCase().includes(query.toLocaleLowerCase())).slice(0, 50).map(row => ({surah:{number:row.surah}, numberInSurah:row.ayah, text:row.text}));
+ matches = rows.filter(row => row.normalizedText.includes(normalizedQuery)).slice(0, 50).map(row => ({surah:{number:row.surah}, numberInSurah:row.ayah, text:row.text}));
 } catch (repositoryError) { throw repositoryError; }
 if (searchToken !== quranSearchToken) return;
 if (matches.length) {r.innerHTML = matches.map(m => {
@@ -2330,42 +2382,51 @@ btn.textContent = t('downloading');
 progress.classList.add('active');
 status.classList.remove('active');
 let downloaded = 0;
+let failures = 0;
 const totalPages = 604;
 const edition = quranEditions[currentLang] || quranEditions.ar;
 try {
 if (!db) {
-text.textContent = t('no_storage');btn.disabled = false;
-btn.textContent = t('download_all');
-return;
-}
-for (let i = 1; i <= 604; i++) {
-const cacheKey = `page_${currentLang}_${i}`;
-const cached = await dbGet('pages', cacheKey);
-if (cached) {
-downloaded++;
-const pct = Math.round((downloaded / totalPages) * 100);
-fill.style.width = pct + '%';
-text.textContent = `${t('downloading')} ${downloaded}/${totalPages} (${pct}%)`;
-continue;
-}
-if (!isOnline) {text.textContent = t('no_internet');
+text.textContent = t('no_storage');
 btn.disabled = false;
 btn.textContent = t('download_all');
 return;
 }
+for (let i = 1; i <= totalPages; i++) {
+const cacheKey = `page_${currentLang}_${i}`;
+const cached = await dbGet('pages', cacheKey);
+if (cached && Array.isArray(cached.ayahs) && cached.ayahs.length) {
+downloaded++;
+} else if (!isOnline) {
+failures++;
+} else {
 try {
 const data = await fetchQuranPageData(i, currentLang, edition);
-if (data.code === 200 && data.data && data.data.ayahs) {
+if (data?.code === 200 && Array.isArray(data.data?.ayahs) && data.data.ayahs.length) {
 await dbPut('pages', {pageNum: cacheKey, lang: currentLang, ayahs: data.data.ayahs, timestamp: Date.now()});
-}
-} catch(e) { console.log('Failed page', i); }
 downloaded++;
-const pct = Math.round((downloaded / totalPages) * 100);
+} else {
+failures++;
+}
+} catch(e) {
+failures++;
+console.warn('Failed to download Quran page', i, e);
+}
+}
+const pct = Math.round((i / totalPages) * 100);
 fill.style.width = pct + '%';
 text.textContent = `${t('downloading')} ${downloaded}/${totalPages} (${pct}%)`;
-if (i % 50 === 0) {
-updateCachedCount();
+if (i % 50 === 0) updateCachedCount();
 }
+if (failures || downloaded < totalPages) {
+const summary = `${t('download_failed')} (${downloaded}/${totalPages})`;
+text.textContent = summary;
+status.textContent = summary;
+status.classList.add('active');
+btn.disabled = false;
+btn.textContent = t('download_retry');
+showToast(t('download_failed'));
+return;
 }
 await dbPut('athkar', {key: 'all_' + currentLang, data: athkarData, timestamp: Date.now()});
 fill.style.width = '100%';
@@ -2392,8 +2453,18 @@ btn.style.background = '';
 status.classList.remove('active');
 if (!db) return;
 try {
-const cached = await dbGetAll('pages');
-const count = cached.filter(page => page && (page.lang === currentLang || String(page.pageNum || '').startsWith(`page_${currentLang}_`))).length;
+const cached = await dbGetAll('pages') || [];
+const prefix = `page_${currentLang}_`;
+const pageNumbers = new Set();
+for (const page of cached) {
+if (!page || !Array.isArray(page.ayahs) || !page.ayahs.length) continue;
+const key = String(page.pageNum ?? '');
+let pageNumber = null;
+if (key.startsWith(prefix)) pageNumber = Number(key.slice(prefix.length));
+else if (page.lang === currentLang) pageNumber = Number(key);
+if (Number.isInteger(pageNumber) && pageNumber >= 1 && pageNumber <= 604) pageNumbers.add(pageNumber);
+}
+const count = pageNumbers.size;
 if (count >= 604) {
 btn.textContent = t('download_complete');
 btn.disabled = true;
@@ -2428,67 +2499,90 @@ btn.disabled = false;
 btn.textContent = t('download_mega_btn');
 return;
 }
-// Step 1: Download Quran pages for all languages
-let totalSteps = 604 * langs.length + 114 * Object.keys(tafsirSourcesByLang).reduce((sum, l) => sum + tafsirSourcesByLang[l].length, 0) + 1;
+const tafsirSourceCount = Object.values(tafsirSourcesByLang).reduce((sum, sources) => sum + sources.length, 0);
+const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length;
 let currentStep = 0;
+let failures = 0;
+const updateProgress = (label) => {
+currentStep++;
+const pct = Math.min(100, Math.round((currentStep / totalSteps) * 100));
+fill.style.width = pct + '%';
+text.textContent = `${t('downloading')} ${pct}% - ${label}`;
+};
 for (const lang of langs) {
 const edition = editions[lang];
 for (let i = 1; i <= 604; i++) {
 const cacheKey = `page_${lang}_${i}`;
 const cached = await dbGet('pages', cacheKey);
-if (!cached && isOnline) {
+if (!(cached && Array.isArray(cached.ayahs) && cached.ayahs.length)) {
+if (!isOnline) {
+failures++;
+} else {
 try {
 const data = await fetchQuranPageData(i, lang, edition);
-if (data.code === 200 && data.data && data.data.ayahs) {
-await dbPut('pages', {pageNum: cacheKey, lang: lang, ayahs: data.data.ayahs, timestamp: Date.now()});
+if (data?.code === 200 && Array.isArray(data.data?.ayahs) && data.data.ayahs.length) {
+await dbPut('pages', {pageNum: cacheKey, lang, ayahs: data.data.ayahs, timestamp: Date.now()});
+} else failures++;
+} catch(e) { failures++; }
 }
-} catch(e) {}
 }
-currentStep++;
-const pct = Math.round((currentStep / totalSteps) * 100);
-fill.style.width = pct + '%';
-text.textContent = `${t('downloading')} ${pct}% - ${lang.toUpperCase()}`;
+updateProgress(lang.toUpperCase());
 }
-// Save athkar for this language
 await dbPut('athkar', {key: 'all_' + lang, data: athkarData, timestamp: Date.now()});
 }
-// Step 2: Download Tafsir for all sources in all languages
 for (const lang of langs) {
 const sources = tafsirSourcesByLang[lang] || [];
 for (const src of sources) {
-for (let i = 1; i <= 114; i++) {const cacheKey = `tafsir_${src.id}_${i}`;
+let sourceComplete = true;
+for (let i = 1; i <= 114; i++) {
+const cacheKey = `tafsir_${src.id}_${i}`;
 const cached = await dbGet('tafsir', cacheKey);
-if (!cached && isOnline) {
+if (!(cached && Array.isArray(cached.ayahs) && cached.ayahs.length)) {
+if (!isOnline) {
+failures++;
+sourceComplete = false;
+} else {
 try {
 const ayahs = await fetchTafsirSurahData(i, src.id, lang);
 if (Array.isArray(ayahs) && ayahs.length) {
-await dbPut('tafsir', {
-key: cacheKey,
-surahNum: i,
-source: src.id,
-ayahs,
-timestamp: Date.now()
-});
+await dbPut('tafsir', {key: cacheKey, surahNum: i, source: src.id, ayahs, timestamp: Date.now()});
+} else {
+failures++;
+sourceComplete = false;
 }
-} catch(e) {}
-}
-currentStep++;
-const pct = Math.round((currentStep / totalSteps) * 100);
-fill.style.width = pct + '%';
-text.textContent = `${t('downloading')} ${pct}% - Tafsir ${lang.toUpperCase()}`;
-}
-localStorage.setItem('mq_tafsirDownloaded_' + sources[0]?.id, 'true');
+} catch(e) { failures++; sourceComplete = false; }
 }
 }
-// Step 3: Save ruqyah for all languages
+updateProgress(`Tafsir ${lang.toUpperCase()}`);
+}
+const flag = 'mq_tafsirDownloaded_' + src.id;
+if (sourceComplete) localStorage.setItem(flag, 'true');
+else localStorage.removeItem(flag);
+}
+}
 for (const lang of langs) {
 await dbPut('ruqyah', {key: 'all_' + lang, data: ruqyahData, timestamp: Date.now()});
+updateProgress('Ruqyah');
 }
 localStorage.setItem('mq_ruqyahDownloaded', 'true');
+if (failures) {
+localStorage.removeItem('mq_megaDownloaded');
+localStorage.removeItem('mq_megaDownloadSchema');
+const summary = `${t('download_failed')} (${failures})`;
+fill.style.width = Math.min(100, Math.round((currentStep / totalSteps) * 100)) + '%';
+text.textContent = summary;
+status.textContent = summary;
+status.classList.add('active');
+btn.disabled = false;
+btn.textContent = t('download_mega_btn');
+showToast(t('download_failed'));
+return;
+}
+localStorage.setItem('mq_megaDownloadSchema', '2');
 localStorage.setItem('mq_megaDownloaded', 'true');
 fill.style.width = '100%';
 text.textContent = t('download_complete');
-status.innerHTML = `🎉 <strong>${t('mega_download_success')}</strong>`;
+status.textContent = t('mega_download_success');
 status.classList.add('active');
 btn.textContent = t('download_complete');
 btn.style.background = 'var(--p)';
@@ -2496,23 +2590,28 @@ updateCachedCount();
 showToast(t('mega_download_success'));
 } catch(e) {
 console.error('Mega download error:', e);
+localStorage.removeItem('mq_megaDownloaded');
+localStorage.removeItem('mq_megaDownloadSchema');
 text.textContent = t('download_error');
 btn.disabled = false;
 btn.textContent = t('download_mega_btn');
 showToast(t('download_failed'));
 }
 }
-
 function updateMegaDownloadStatus() {
 const btn = document.getElementById('downloadAllBtn');const status = document.getElementById('downloadAllStatus');
 if(!btn || !status) return;
-if(localStorage.getItem('mq_megaDownloaded') === 'true') {
+if(localStorage.getItem('mq_megaDownloaded') === 'true' && localStorage.getItem('mq_megaDownloadSchema') === '2') {
 btn.textContent = t('download_complete');
 btn.disabled = true;
 btn.style.background = 'var(--p)';
 status.innerHTML = `✅ ${t('download_complete')} - ${t('all_langs')}`;
 status.classList.add('active');
 } else {
+if (localStorage.getItem('mq_megaDownloaded') === 'true') {
+localStorage.removeItem('mq_megaDownloaded');
+localStorage.removeItem('mq_megaDownloadSchema');
+}
 btn.textContent = t('download_mega_btn');
 btn.disabled = false;
 btn.style.background = '';
@@ -2593,8 +2692,8 @@ function goBack() { showPage('home'); }
 function renderStats() {
 const grid = document.getElementById('statsGrid');
 if(!grid) return;
-const totalAthkar = Object.values(athkarProgress).reduce((sum, arr) => sum + arr.filter(Boolean).length, 0);
-const totalRuqyah = Object.values(ruqyahProgress).reduce((sum, arr) => sum + arr.filter(Boolean).length, 0);
+const totalAthkar = Object.values(athkarProgress).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.filter(Boolean).length : 0), 0);
+const totalRuqyah = Object.values(ruqyahProgress).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.filter(Boolean).length : 0), 0);
 grid.innerHTML = `
 <div class="stat-card"><div class="stat-value">114</div><div class="stat-label">${t('surahs')}</div></div>
 <div class="stat-card"><div class="stat-value">604</div><div class="stat-label">${t('pages')}</div></div>
@@ -2725,6 +2824,49 @@ title.textContent = text.title;
 content.innerHTML = `<div class="about-intro"><h3>${text.intro}</h3><p>${text.owner}</p></div><div class="about-section"><h4>${currentLang==='ar'?'التراخيص':currentLang==='id'?'Lisensi':'Licenses'}</h4>${text.licenses.map(x=>`<div class="license-item"><strong>${x[0]}</strong><p>${x[1]}</p></div>`).join('')}</div><div class="about-section"><h4>${currentLang==='ar'?'البيانات':currentLang==='id'?'Data':'Data'}</h4><p>${text.data}</p><p>${text.deps}</p></div>`;
 overlay.classList.add('active');
 }
+
+function closeModal(event) {
+const overlay = document.getElementById('modalOverlay');
+if (!overlay || (event && event.target !== overlay)) return;
+overlay.classList.remove('active');
+const title = document.getElementById('modalTitle');
+const content = document.getElementById('modalContent');
+if (title) title.textContent = '';
+if (content) content.textContent = '';
+}
+
+async function clearAllData() {
+if (!window.confirm(t('clear_confirm'))) return;
+try {
+await Promise.all(['pages','athkar','surahs','tafsir','ruqyah'].map(store => dbClear(store)));
+localStorage.clear();
+await window.__nativeStorageFlush?.();
+bookmarks = [];
+settings = {...defaultSettings};
+lastRead = null;
+notes = [];
+athkarProgress = {};
+ruqyahProgress = {};
+ruqyahCounters = {};
+readingPositions = {};
+counterCount = 0;
+counterPhrase = 'سبحان الله';
+counterTarget = 33;
+currentPage = 1;
+currentTafsirSource = '';
+focusMode = false;
+activeRuqyahCategory = null;
+localStorage.setItem('mq_settings', JSON.stringify(settings));
+setLanguage('ar');
+closeModal();
+await window.__nativeStorageFlush?.();
+showToast(t('data_cleared'));
+} catch (e) {
+console.error('Clear data error:', e);
+showToast(t('download_error'));
+}
+}
+
 // ==================== TAFSIR ====================
 let tafsirLoadToken = 0;
 let ayahTafsirToken = 0;

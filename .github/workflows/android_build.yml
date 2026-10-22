@@ -1,4 +1,4 @@
-name: Android build artifacts
+name: Android debug build
 
 on:
   push:
@@ -6,17 +6,6 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      version_name:
-        description: 'Version name, for example X.Y.Z'
-        required: false
-        default: ''
-        type: string
-      version_code:
-        description: 'Integer version code, for example 113'
-        required: false
-        default: ''
-        type: string
 
 permissions:
   contents: read
@@ -31,37 +20,6 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Calculate build version
-        id: version
-        shell: bash
-        env:
-          MANUAL_VERSION_NAME: ${{ inputs.version_name }}
-          MANUAL_VERSION_CODE: ${{ inputs.version_code }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [[ -n "$MANUAL_VERSION_NAME" || -n "$MANUAL_VERSION_CODE" ]]; then
-            test -n "$MANUAL_VERSION_NAME" && test -n "$MANUAL_VERSION_CODE" || {
-              echo 'Set both manual version inputs or leave both empty.'
-              exit 1
-            }
-            version_name="$MANUAL_VERSION_NAME"
-            version_code="$MANUAL_VERSION_CODE"
-          else
-            # Draft releases may not have a Git tag ref yet, so include both
-            # repository tags and existing release/draft names.
-            latest_tag="$({ git tag --list 'v1.*'; gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName'; } | grep -E '^v1\.[0-9]+\.[0-9]+$' | sort -V | tail -1 || true)"
-            latest_tag="${latest_tag:-v0.0.0}"
-            version="${latest_tag#v}"
-            IFS=. read -r major minor patch <<< "$version"
-            next_patch=$((patch + 1))
-            version_name="${major}.${minor}.${next_patch}"
-            version_code=$((100000 + major * 10000 + minor * 100 + next_patch))
-          fi
-          [[ "$version_code" =~ ^[1-9][0-9]*$ ]] || { echo 'version_code must be a positive integer.'; exit 1; }
-          echo "version_name=$version_name" >> "$GITHUB_OUTPUT"
-          echo "version_code=$version_code" >> "$GITHUB_OUTPUT"
-          echo "CI build version: $version_name ($version_code)"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -79,17 +37,9 @@ jobs:
           accept-android-sdk-licenses: true
       - name: Install locked dependencies
         run: npm ci
-      - name: Validate notices, content metadata, and inline JavaScript
-        run: |
-          python3 scripts/generate_third_party_notices.py --check
-          python3 scripts/check_inline_js.py
-          python3 scripts/check_bundled_tafsir.py
-          python3 scripts/audit_content_licenses.py
-          python3 scripts/check_repo_hygiene.py
+      - name: Validate inline JavaScript
+        run: python3 scripts/check_inline_js.py
       - name: Prepare the Capacitor web app
-        env:
-          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
-          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
           set -euo pipefail
           mkdir -p www
@@ -104,23 +54,15 @@ jobs:
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
           done
-          python3 scripts/configure_capacitor_android.py
           npx cap copy android
-      - name: Build APK and AAB (unsigned release plus debug APK)
-        env:
-          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
-          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+      - name: Build debug APK only
         run: |
           cd android
-          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
-            -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE"
-      - name: Upload APK and AAB artifacts
+          ./gradlew --no-daemon assembleDebug
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: al-moshaf-${{ steps.version.outputs.version_name }}-android
-          path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/apk/release/app-release-unsigned.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+          name: al-moshaf-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

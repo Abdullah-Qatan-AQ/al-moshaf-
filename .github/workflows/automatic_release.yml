@@ -1,6 +1,8 @@
 name: Automatic signed Android draft release
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

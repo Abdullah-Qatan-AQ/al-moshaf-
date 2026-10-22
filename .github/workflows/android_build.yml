@@ -23,9 +23,7 @@ permissions:
 
 jobs:
   build-artifacts:
-    # Pin the runner while ubuntu-latest is being migrated; this avoids
-    # startup failures before any workflow step can produce a log.
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4

@@ -79,7 +79,7 @@ img,video,canvas,iframe{max-width:100%}
 .page-header{text-align:center;padding:4px 0 14px;border-bottom:1.5px solid var(--ac);margin-bottom:14px;opacity:0.7}
 .page-surah-title{font-family:var(--qf);font-size:15px;font-weight:700;color:var(--p)}
 .ayah-content{text-align:justify;text-align-last:center;font-family:var(--qf);font-size:var(--fs);line-height:2.3;color:var(--tx);padding:4px;word-spacing:3px}
-.ayah-content.ltr{text-align:left;text-align-last:left;font-family:'Noto Naskh Arabic',sans-serif}.reader-mode-btn{display:block;margin:8px auto 0;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bgc);color:var(--p);font-family:var(--uf);font-size:12px;cursor:pointer}.translation-source-note{font-size:11px;color:var(--txm);text-align:center;margin:6px 0}.names-section-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4a843,#8b6914);color:#fff;font-family:var(--qf);font-size:20px;font-weight:700;box-shadow:0 3px 8px rgba(139,105,20,.28)}
+.ayah-content.ltr{text-align:left;text-align-last:left;font-family:'Noto Naskh Arabic',sans-serif}.reader-mode-btn{display:block;margin:8px auto 0;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bgc);color:var(--p);font-family:var(--uf);font-size:12px;cursor:pointer}.translation-source-note{font-size:11px;color:var(--txm);text-align:center;margin:6px 0;white-space:pre-line;line-height:1.7}.names-section-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#d4a843,#8b6914);color:#fff;font-family:var(--qf);font-size:20px;font-weight:700;box-shadow:0 3px 8px rgba(139,105,20,.28)}
 .basmala{text-align:center;font-family:var(--qf);font-size:calc(var(--fs) + 2px);color:var(--p);padding:12px 0 8px}
 .ayah-marker{display:inline-flex;align-items:center;direction:ltr;unicode-bidi:isolate;white-space:nowrap;margin:0 4px;vertical-align:middle}.ayah-num-inline{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border:1.5px solid var(--ac);border-radius:50%;font-size:11px;color:var(--ac);margin:0 2px;vertical-align:middle;font-weight:600}
 .sajdah-tag{display:inline-block;background:var(--ac);color:#fff;font-size:10px;padding:2px 8px;border-radius:4px;margin:0 3px;vertical-align:middle}
@@ -593,7 +593,8 @@ appearance: 'المظهر',
 theme: 'الموضوع',
 quran_font: 'خط المصحف',
 notes: 'ملاحظاتي', note_title: 'عنوان الملاحظة', note_body: 'اكتب ملاحظتك هنا...', save_note: 'حفظ الملاحظة', delete_note: 'حذف', no_notes: 'لا توجد ملاحظات', add_first_note: 'أضف ملاحظتك الأولى', note_required: 'اكتب نص الملاحظة أولاً', note_saved: 'تم حفظ الملاحظة', note_title_default: 'ملاحظة', dhikr_item: 'الذكر', no_fixed_repeat: 'لا يوجد عدد محدد',
-general: 'عام',
+	general: 'عام',
+	quran_reminders: 'تذكير بالقرآن', quran_reminders_desc: 'إشعار بآية عشوائية حسب الفترة التي تختارها', reminders_on: 'تشغيل التذكيرات', reminders_off: 'إيقاف التذكيرات', reminder_interval: 'تكرار الإشعار', reminder_10m: 'كل 10 دقائق', reminder_30m: 'كل 30 دقيقة', reminder_1h: 'كل ساعة', reminder_12h: 'كل 12 ساعة', reminder_24h: 'كل 24 ساعة', reminders_permission: 'اسمح للتطبيق بإرسال إشعارات تذكير القرآن.', reminders_saved: 'تم حفظ إعدادات تذكير القرآن', reminders_unavailable: 'الإشعارات غير متاحة في هذه النسخة',
 clear_data: 'مسح جميع البيانات',
 clear_data_desc: 'حذف التحميل والمحفوظات',
 about: 'عن التطبيق',
@@ -817,7 +818,9 @@ excellent: '✅ Well done! Completed ',
 current_phrase: 'Current Phrase',
 target: 'Target:',
 enter_valid_page: 'Enter a valid page number (1-604)',
-basmala: 'In the name of Allah, the Most Gracious, the Most Merciful', show_arabic: 'Show Arabic text', show_translation: 'Show translation',
+	basmala: 'In the name of Allah, the Most Gracious, the Most Merciful', show_arabic: 'Show Arabic text', show_translation: 'Show translation',
+	quran_reminders: 'Quran reminders', quran_reminders_desc: 'A notification with a random ayah at your chosen interval', reminders_on: 'Turn reminders on', reminders_off: 'Turn reminders off', reminder_interval: 'Notification interval', reminder_10m: 'Every 10 minutes', reminder_30m: 'Every 30 minutes', reminder_1h: 'Every hour', reminder_12h: 'Every 12 hours', reminder_24h: 'Every 24 hours', reminders_permission: 'Allow Quran reminder notifications.', reminders_saved: 'Quran reminder settings saved', reminders_unavailable: 'Notifications are not available in this build',
+	translation_notice: 'Notice: This translation is for understanding words and meanings only. The Quran must not be recited in prayer or elsewhere in a language other than Arabic.',
 sajdah: 'Prostration',
 no_tafsir: 'No tafsir available for this verse currently',
 no_tafsir_ayah: 'No tafsir available for this verse',
@@ -981,7 +984,9 @@ excellent: '✅ Bagus! Selesai ',
 current_phrase: 'Dzikir Saat Ini',
 target: 'Target:',
 enter_valid_page: 'Masukkan nomor halaman yang valid (1-604)',
-basmala: 'Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang', show_arabic: 'Tampilkan teks Arab', show_translation: 'Tampilkan terjemahan',
+	basmala: 'Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang', show_arabic: 'Tampilkan teks Arab', show_translation: 'Tampilkan terjemahan',
+	quran_reminders: 'Pengingat Al-Quran', quran_reminders_desc: 'Notifikasi dengan ayat acak sesuai interval yang dipilih', reminders_on: 'Nyalakan pengingat', reminders_off: 'Matikan pengingat', reminder_interval: 'Interval notifikasi', reminder_10m: 'Setiap 10 menit', reminder_30m: 'Setiap 30 menit', reminder_1h: 'Setiap jam', reminder_12h: 'Setiap 12 jam', reminder_24h: 'Setiap 24 jam', reminders_permission: 'Izinkan notifikasi pengingat Al-Quran.', reminders_saved: 'Pengaturan pengingat Al-Quran tersimpan', reminders_unavailable: 'Notifikasi tidak tersedia pada versi ini',
+	translation_notice: 'Pemberitahuan: Terjemahan ini hanya untuk memahami kata dan makna. Al-Quran tidak boleh dibaca dalam salat atau di tempat lain dengan bahasa selain bahasa Arab.',
 sajdah: 'Sujud',
 no_tafsir: 'Tafsir tidak tersedia untuk ayat ini saat ini',
 no_tafsir_ayah: 'Tafsir tidak tersedia untuk ayat ini',
@@ -1146,6 +1151,21 @@ const quranEditions = {ar: 'quran-uthmani', en: 'english_pickthall', id: 'indone
 const quranTranslationFiles = {en: 'en-pickthall', id: 'id-kemenag'};
 let readerShowsArabic = false;
 const translationDatasetPromises = {};
+// Tanzil keeps the basmala in the first record of most surahs for data
+// compatibility. It is displayed separately and is not treated as ayah text.
+const BASMALA_AR = /^بِسْمِ\s+ٱ?للَّهِ\s+ٱ?لرَّحْمَـٰنِ\s+ٱ?لرَّحِيمِ\s*/;
+const BASMALA_TRANSLATIONS = {
+en: /^In the name of Allah, the Beneficent, the Merciful\.?\s*/i,
+id: /^Dengan menyebut nama Allah Yang Maha Pemurah lagi Maha Penyayang\.?\s*/i
+};
+function displayAyahText(ayah, lang = currentLang, arabic = false) {
+let text = String(arabic ? (ayah.arabicText || ayah.text || '') : (ayah.text || ''));
+if (Number(ayah?.numberInSurah) === 1 && Number(ayah?.surah?.number) !== 1 && Number(ayah?.surah?.number) !== 9) {
+const pattern = lang === 'ar' || arabic ? BASMALA_AR : BASMALA_TRANSLATIONS[lang];
+if (pattern) text = text.replace(pattern, '');
+}
+return text.trim();
+}
 async function loadQuranTranslationDataset(lang = currentLang) {
 if (lang === 'ar') return [];
 if (!translationDatasetPromises[lang]) translationDatasetPromises[lang] = (async () => {
@@ -1767,7 +1787,7 @@ function saveReadingPosition(kind, value) {
   readingPositions[kind] = {...value, updatedAt: Date.now()};
   localStorage.setItem('mq_readingPositions', JSON.stringify(readingPositions));
 }
-const defaultSettings = {theme:'gold',fontSize:26};
+const defaultSettings = {theme:'gold',fontSize:26,quranReminders:false,quranReminderMinutes:60};
 settings = {...defaultSettings, ...settings};
 
 // ==================== LOCAL CONTENT STORAGE ====================
@@ -1953,7 +1973,8 @@ setPlaceholder('ruqyahSearch', t('search_ruqyah'));
 setPlaceholder('notesSearchInput', t('notes'));
 setPlaceholder('noteTitle', t('note_title'));
 setPlaceholder('noteBody', t('note_body'));
-setText('saveNoteBtn', t('save_note'));
+	setText('saveNoteBtn', t('save_note'));
+	if (languageChanged && settings.quranReminders && typeof scheduleQuranReminders === 'function') scheduleQuranReminders();
 setPlaceholder('searchInput', t('search_quran'));
 setText('pageLabel', t('page') + ':');
 setText('goToPageBtn', t('go_to'));
@@ -1993,8 +2014,9 @@ async function init() {
 await (window.__nativeStorageReady || Promise.resolve());
 bookmarks = readStoredJSON('mq_bk', []).filter(b => b && Number.isInteger(Number(b.page)) && Number(b.page) >= 1 && Number(b.page) <= 604).map(b => ({...b, page:Number(b.page), surahNames:String(b.surahNames || '')}));
 settings = {...defaultSettings, ...readStoredJSON('mq_settings', {})};
-if (!['gold','light','dark','sepia','blue','rose','midnight'].includes(settings.theme)) settings.theme = defaultSettings.theme;
-settings.fontSize = Math.max(18, Math.min(44, Number(settings.fontSize) || defaultSettings.fontSize));
+	if (!['gold','light','dark','sepia','blue','rose','midnight'].includes(settings.theme)) settings.theme = defaultSettings.theme;
+	settings.fontSize = Math.max(18, Math.min(44, Number(settings.fontSize) || defaultSettings.fontSize));
+	if (!reminderMinutes[Number(settings.quranReminderMinutes)]) settings.quranReminderMinutes = defaultSettings.quranReminderMinutes;
 lastRead = readStoredJSON('mq_lastRead', null);
 if (!lastRead || !Number.isInteger(Number(lastRead.page)) || Number(lastRead.page) < 1 || Number(lastRead.page) > 604) lastRead = null; else lastRead = {...lastRead, page:Number(lastRead.page)};
 notes = readStoredJSON('mq_notes', []).filter(note => note && typeof note === 'object');
@@ -2014,7 +2036,8 @@ await openDB();
 } catch(e) {
 console.log('Local content storage is unavailable', e);
 }
-setLanguage(savedLang);
+	setLanguage(savedLang);
+	if (settings.quranReminders) scheduleQuranReminders();
 window.addEventListener('online', updateOnlineStatus);
 window.addEventListener('offline', updateOnlineStatus);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
@@ -2234,14 +2257,14 @@ if(pageSurahTitle) pageSurahTitle.textContent = surahsOnPage.map(s => getSurahNa
 const modeButton = document.getElementById('readerModeBtn');
 const sourceNote = document.getElementById('translationSourceNote');
 if (modeButton) { modeButton.style.display = currentLang === 'ar' ? 'none' : 'block'; modeButton.textContent = readerShowsArabic ? t('show_translation') : t('show_arabic'); }
-if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'block'; sourceNote.textContent = currentLang === 'en' ? 'Tanzil — Mohammed Marmaduke William Pickthall' : 'Tanzil — Kementerian Agama Republik Indonesia (Kemenag)'; }
+	if (sourceNote) { sourceNote.style.display = currentLang === 'ar' ? 'none' : 'block'; sourceNote.textContent = `${currentLang === 'en' ? 'Tanzil — Mohammed Marmaduke William Pickthall' : 'Tanzil — Kementerian Agama Republik Indonesia (Kemenag)'}\n${t('translation_notice')}`; }
 const isLTR = currentLang !== 'ar';
 let html = '';
 ayahs.forEach((ayah, idx) => {
-if (currentLang === 'ar' && ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9 && !String(ayah.text || '').trim().startsWith('بِسْمِ')) {
-html += `<div class="basmala">${t('basmala')}</div>`;
-}
-const text = (isLTR && !readerShowsArabic ? ayah.text : (ayah.arabicText || ayah.text)) || '';
+	if (currentLang === 'ar' && ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+	html += `<div class="basmala">${t('basmala')}</div>`;
+	}
+	const text = displayAyahText(ayah, currentLang, isLTR && readerShowsArabic);
 html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
 if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
 html += ` <span class="ayah-marker" dir="ltr" aria-label="${t('ayah')} ${ayah.numberInSurah}">﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾</span> `;
@@ -2889,6 +2912,48 @@ grid.innerHTML = `
 updateCachedCount();
 }
 
+// ==================== QURAN REMINDERS ====================
+const localNotifications = window.Capacitor?.Plugins?.LocalNotifications || null;
+const REMINDER_IDS = Array.from({length: 120}, (_, i) => 41000 + i);
+const reminderMinutes = {10:10, 30:30, 60:60, 720:720, 1440:1440};
+function reminderIntervalLabel(minutes) {
+return t(minutes === 10 ? 'reminder_10m' : minutes === 30 ? 'reminder_30m' : minutes === 60 ? 'reminder_1h' : minutes === 720 ? 'reminder_12h' : 'reminder_24h');
+}
+async function getRandomQuranReminder() {
+try {
+let item;
+if (currentLang === 'ar') {
+const map = await loadArabicAyahTextMap();
+const entries = [...map.entries()].filter(([key]) => /^([1-9]|[1-9][0-9]|1[01][0-9]):[1-9][0-9]*$/.test(key));
+const [key, text] = entries[Math.floor(Math.random() * entries.length)];
+const [surah, ayah] = key.split(':').map(Number); item = {surah, ayah, text};
+} else { const items = await loadQuranTranslationDataset(currentLang); item = items[Math.floor(Math.random() * items.length)]; }
+const surah = surahs.find(s => Number(s.n) === Number(item.surah));
+const fakeAyah = {numberInSurah:item.ayah, surah:{number:item.surah}, text:item.text};
+return {title:t('quran_reminders'), body:`${displayAyahText(fakeAyah, currentLang)}\n— ${surah ? getSurahName(surah) : t('quran_reminders')}`};
+} catch (e) { return {title:t('quran_reminders'),body:currentLang === 'ar' ? 'وَقُلْ رَبِّ زِدْنِي عِلْمًا' : currentLang === 'id' ? 'Dan katakanlah: Ya Tuhanku, tambahkanlah kepadaku ilmu.' : 'And say: My Lord, increase me in knowledge.'}; }
+}
+async function setQuranRemindersEnabled(enabled) {
+settings.quranReminders = Boolean(enabled); localStorage.setItem('mq_settings', JSON.stringify(settings));
+await scheduleQuranReminders(); renderSettings(); showToast(enabled ? t('reminders_saved') : t('reminders_off'));
+}
+async function updateQuranReminderInterval(value) {
+settings.quranReminderMinutes = reminderMinutes[Number(value)] ? Number(value) : 60; localStorage.setItem('mq_settings', JSON.stringify(settings));
+if (settings.quranReminders) await scheduleQuranReminders(); renderSettings(); showToast(t('reminders_saved'));
+}
+async function scheduleQuranReminders() {
+if (!localNotifications) { if (settings.quranReminders) showToast(t('reminders_unavailable')); return; }
+try {
+const permission = await localNotifications.requestPermissions();
+if (settings.quranReminders && permission.display !== 'granted') { settings.quranReminders = false; localStorage.setItem('mq_settings', JSON.stringify(settings)); showToast(t('reminders_permission')); return; }
+await localNotifications.cancel({notifications:REMINDER_IDS.map(id => ({id}))}); if (!settings.quranReminders) return;
+await localNotifications.createChannel({id:'quran-reminders',name:t('quran_reminders'),description:t('quran_reminders_desc'),importance:4,sound:'default',vibration:true,visibility:1});
+const interval = reminderMinutes[Number(settings.quranReminderMinutes)] || 60; const notifications = [];
+for (let i=0;i<REMINDER_IDS.length;i++) { const verse=await getRandomQuranReminder(); notifications.push({id:REMINDER_IDS[i],title:verse.title,body:verse.body,channelId:'quran-reminders',sound:'default',schedule:{at:new Date(Date.now()+(i+1)*interval*60000),allowWhileIdle:true},extra:{type:'quran-reminder'}}); }
+await localNotifications.schedule({notifications});
+} catch (e) { console.warn('Quran reminders unavailable',e); showToast(t('reminders_unavailable')); }
+}
+
 function renderSettings() {
 const content = document.getElementById('settingsContent');
 if(!content) return;
@@ -2952,10 +3017,17 @@ content.innerHTML = `
 <div><div class="settings-label">${t('ruqyah_download_title')}</div></div>
 </div>
 <span style="color:var(--txm)">${currentLang==='ar'?'←':'→'}</span>
-</div>
-</div>
-<div class="settings-title">${t('general')}</div><div class="settings-card">
-<div class="settings-item" onclick="toggleAthkarSettings()">
+	</div>
+	</div>
+	<div class="settings-title">${t('general')}</div><div class="settings-card">
+	<div class="settings-item">
+	<div class="settings-item-right"><div class="settings-icon" style="background:rgba(212,168,67,0.14)">🔔</div><div><div class="settings-label">${t('quran_reminders')}</div><div class="settings-desc">${t('quran_reminders_desc')}</div></div></div>
+	<button class="reader-mode-btn" style="margin:0" onclick="setQuranRemindersEnabled(!settings.quranReminders)">${settings.quranReminders ? t('reminders_off') : t('reminders_on')}</button>
+	</div>
+	<div class="settings-item"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">⏱️</div><div><div class="settings-label">${t('reminder_interval')}</div></div></div><select onchange="updateQuranReminderInterval(this.value)" style="padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bgc);color:var(--tx)">
+	${[[10,'reminder_10m'],[30,'reminder_30m'],[60,'reminder_1h'],[720,'reminder_12h'],[1440,'reminder_24h']].map(([v,k])=>`<option value="${v}" ${Number(settings.quranReminderMinutes||60)===v?'selected':''}>${t(k)}</option>`).join('')}
+	</select></div>
+	<div class="settings-item" onclick="toggleAthkarSettings()">
 <div class="settings-item-right">
 <div class="settings-icon" style="background:rgba(26,107,74,0.1)">
 <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>

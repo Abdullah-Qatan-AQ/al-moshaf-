@@ -6,7 +6,7 @@ Original application source is licensed under the MIT License, copyright © 2026
 
 ## npm packages in `package-lock.json`
 
-This inventory is generated from the committed npm lockfile and lists **95 locked packages** (development/build dependencies may not be shipped in the installed app). The corresponding SPDX license identifiers and package versions are:
+This inventory is generated from the committed npm lockfile and lists **96 locked packages** (development/build dependencies may not be shipped in the installed app). The corresponding SPDX license identifiers and package versions are:
 
 ### [0BSD](https://spdx.org/licenses/0BSD.html) — 1 package(s)
 
@@ -32,11 +32,11 @@ Permits use, copying, modification, and distribution (including commercial use) 
 
 `@capacitor/synapse@1.0.4`, `@isaacs/fs-minipass@4.0.1`, `at-least-node@1.0.0`, `graceful-fs@4.2.11`, `inherits@2.0.4`, `ini@4.1.3`, `isexe@2.0.0`, `sax@1.1.4`, `semver@7.8.5`, `signal-exit@3.0.7`, `split2@4.2.0`, `which@2.0.2`
 
-### [MIT](https://spdx.org/licenses/MIT.html) — 70 package(s)
+### [MIT](https://spdx.org/licenses/MIT.html) — 71 package(s)
 
 Permissive license allowing commercial/non-commercial use, modification, redistribution, sublicensing, and sale. Include the copyright notice and license text. No warranty or liability.
 
-`@capacitor/android@7.6.9`, `@capacitor/cli@7.6.9`, `@capacitor/core@7.6.9`, `@capacitor/filesystem@7.1.8`, `@capacitor/preferences@7.0.4`, `@ionic/cli-framework-output@2.2.8`, `@ionic/utils-array@2.1.6`, `@ionic/utils-fs@3.1.7`, `@ionic/utils-object@2.1.6`, `@ionic/utils-process@2.1.12`, `@ionic/utils-stream@3.1.7`, `@ionic/utils-subprocess@3.0.1`, `@ionic/utils-terminal@2.3.5`, `@types/fs-extra@8.1.5`, `@types/node@26.6.3`, `@types/slice-ansi@4.0.0`, `@xmldom/xmldom@0.9.12`, `ansi-regex@5.0.1`, `ansi-styles@4.3.0`, `astral-regex@2.0.0`, `balanced-match@4.0.4`, `base64-js@1.5.1`, `bplist-parser@0.3.2`, `brace-expansion@5.0.12`, `buffer-crc32@0.2.13`, `color-convert@2.0.1`, `color-name@1.1.4`, `commander@12.1.0`, `cross-spawn@7.0.6`, `debug@4.4.3`, `define-lazy-prop@2.0.0`, `emoji-regex@8.0.0`, `env-paths@2.2.1`, `fd-slicer@1.1.0`, `fs-extra@11.4.1`, `fs-extra@9.1.0`, `is-docker@2.2.1`, `is-fullwidth-code-point@3.0.0`, `is-wsl@2.2.0`, `jsonfile@6.2.1`, `kleur@3.0.3`, `kleur@4.1.5`, `minizlib@3.1.0`, `ms@2.1.3`, `native-run@2.0.3`, `open@8.4.2`, `path-key@3.1.1`, `pend@1.2.0`, `plist@3.1.1`, `prompts@2.4.2`, `readable-stream@3.6.2`, `safe-buffer@5.2.1`, `shebang-command@2.0.0`, `shebang-regex@3.0.0`, `sisteransi@1.0.5`, `slice-ansi@4.0.0`, `string-width@4.2.3`, `string_decoder@1.3.0`, `strip-ansi@6.0.1`, `through2@4.0.2`, `tree-kill@1.2.2`, `undici-types@8.9.0`, `universalify@2.0.1`, `untildify@4.0.0`, `util-deprecate@1.0.2`, `wrap-ansi@7.0.0`, `xml2js@0.6.2`, `xmlbuilder@11.0.1`, `xmlbuilder@15.1.1`, `yauzl@2.10.0`
+`@capacitor/android@7.6.9`, `@capacitor/cli@7.6.9`, `@capacitor/core@7.6.9`, `@capacitor/filesystem@7.1.8`, `@capacitor/local-notifications@7.0.4`, `@capacitor/preferences@7.0.4`, `@ionic/cli-framework-output@2.2.8`, `@ionic/utils-array@2.1.6`, `@ionic/utils-fs@3.1.7`, `@ionic/utils-object@2.1.6`, `@ionic/utils-process@2.1.12`, `@ionic/utils-stream@3.1.7`, `@ionic/utils-subprocess@3.0.1`, `@ionic/utils-terminal@2.3.5`, `@types/fs-extra@8.1.5`, `@types/node@26.6.3`, `@types/slice-ansi@4.0.0`, `@xmldom/xmldom@0.9.12`, `ansi-regex@5.0.1`, `ansi-styles@4.3.0`, `astral-regex@2.0.0`, `balanced-match@4.0.4`, `base64-js@1.5.1`, `bplist-parser@0.3.2`, `brace-expansion@5.0.12`, `buffer-crc32@0.2.13`, `color-convert@2.0.1`, `color-name@1.1.4`, `commander@12.1.0`, `cross-spawn@7.0.6`, `debug@4.4.3`, `define-lazy-prop@2.0.0`, `emoji-regex@8.0.0`, `env-paths@2.2.1`, `fd-slicer@1.1.0`, `fs-extra@11.4.1`, `fs-extra@9.1.0`, `is-docker@2.2.1`, `is-fullwidth-code-point@3.0.0`, `is-wsl@2.2.0`, `jsonfile@6.2.1`, `kleur@3.0.3`, `kleur@4.1.5`, `minizlib@3.1.0`, `ms@2.1.3`, `native-run@2.0.3`, `open@8.4.2`, `path-key@3.1.1`, `pend@1.2.0`, `plist@3.1.1`, `prompts@2.4.2`, `readable-stream@3.6.2`, `safe-buffer@5.2.1`, `shebang-command@2.0.0`, `shebang-regex@3.0.0`, `sisteransi@1.0.5`, `slice-ansi@4.0.0`, `string-width@4.2.3`, `string_decoder@1.3.0`, `strip-ansi@6.0.1`, `through2@4.0.2`, `tree-kill@1.2.2`, `undici-types@8.9.0`, `universalify@2.0.1`, `untildify@4.0.0`, `util-deprecate@1.0.2`, `wrap-ansi@7.0.0`, `xml2js@0.6.2`, `xmlbuilder@11.0.1`, `xmlbuilder@15.1.1`, `yauzl@2.10.0`
 
 ### [Unlicense](https://spdx.org/licenses/Unlicense.html) — 1 package(s)
 

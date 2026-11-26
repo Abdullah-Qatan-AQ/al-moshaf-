@@ -491,6 +491,7 @@ img,video,canvas,iframe{max-width:100%}
 </div>
 <div id="tafsirContent" style="padding:12px"></div>
 </div>
+<div class="page" id="misbarPage"><div id="misbarMount"></div></div>
 <div class="page" id="ruqyahPage">
 <div class="search-ct">
 <div class="search-box">
@@ -1958,6 +1959,7 @@ updateTafsirDownloadStatus();
 updateRuqyahDownloadStatus();
 updateMegaDownloadStatus();
 if (languageChanged && document.getElementById('readerPage')?.classList.contains('active')) openPage(currentPage);
+if (window.Misbar) window.Misbar.refresh();
 setText('statusBarTitle', t('app_title'));
 setText('mainHeaderTitle', t('main_title'));
 setPlaceholder('homeSearch', t('search_surah'));
@@ -2152,6 +2154,7 @@ function renderQuickActions() {
 const c = document.getElementById('quickActions');
 if(!c) return;
 c.innerHTML = `
+<div class="quick-action" onclick="showPage('misbar')"><div class="quick-action-icon"><span style="font-size:28px;color:var(--p)">۞</span></div><span>مسبار القرآن</span></div>
 <div class="quick-action" onclick="showPage('juz')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>
 <span>${t('open_juz')}</span>
@@ -2829,6 +2832,7 @@ function renderBottomNav() {
 const nav = document.getElementById('bottomNav');
 if(!nav) return;
 const items = [
+{id:'misbar', icon:'<span style="font:24px var(--qf)">۞</span>', label:'مسبار'},
 {id:'home', icon:'<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>', label:t('home')},
 {id:'counter', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('counter_short')},
 {id:'athkar', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('athkar_short')},
@@ -2856,7 +2860,7 @@ if (typeof pageLoadToken === 'number') pageLoadToken++;
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const map = {
 home:'homePage',juz:'juzPage',bookmarks:'bookmarksPage',notes:'notesPage',
-search:'searchPage',settings:'settingsPage',download:'downloadPage',
+search:'searchPage',misbar:'misbarPage',settings:'settingsPage',download:'downloadPage',
 stats:'statsPage',athkar:'athkarPage',names:'namesPage',counter:'counterPage',
 tafsir:'tafsirPage', ruqyah:'ruqyahPage'
 };
@@ -2865,6 +2869,7 @@ if (pageId) {
 const el = document.getElementById(pageId);if(el) el.classList.add('active');
 }
 renderBottomNav();
+if (page === 'misbar' && window.Misbar) window.Misbar.mount();
 if (page === 'bookmarks') renderBookmarks();
 if (page === 'notes') renderNotes();
 if (page === 'stats') renderStats();
@@ -3728,6 +3733,13 @@ function saveNote(){const title=document.getElementById('noteTitle'),body=docume
 function deleteNote(id){notes=notes.filter(n=>n.id!==id);localStorage.setItem('mq_notes',JSON.stringify(notes));renderNotes();}
 
 // ==================== START ====================
+Object.defineProperty(window, 'db', { configurable:true, get:() => db });
+window.surahs = surahs;
+window.quranEditions = quranEditions;
+window.getSurahName = getSurahName;
+window.fetchQuranPageData = fetchQuranPageData;
+window.dbGet = dbGet;
+window.dbPut = dbPut;
 window.addEventListener('load', () => { init(); setupReaderSwipe(); });
-</script></body>
+</script><script src="features/misbar.js"></script></body>
 </html>

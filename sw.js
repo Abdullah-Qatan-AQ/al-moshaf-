@@ -1,5 +1,5 @@
 const CACHE_NAME = 'quran-v3';
-const assets = ['/', '/index.html'];
+const assets = ['/', '/index.html', '/features/misbar.html', '/features/misbar.css', '/features/misbar.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
 });

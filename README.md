@@ -21,6 +21,8 @@
 ```sh
 npm ci
 cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
+mkdir -p www/features
+cp features/misbar.html features/misbar.css features/misbar.js www/features/
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py
@@ -45,6 +47,8 @@ python3 scripts/configure_capacitor_android.py
 - `deploy.yml` مخصص لتشغيل بناء موقّع يدويًا، مع خيار مستقل لرفع AAB إلى Google Play Internal Track. الخيار الافتراضي لا يرفع إلى Google Play.
 
 لا تُعدّل ملفات `android/` أو `www/` مباشرة؛ أي تعديل دائم يجب أن يكون في المصدر أو في أحد السكربتات المتعقبة.
+
+قسم «مسبار القرآن» مستقل في `features/misbar.html` و`features/misbar.css` و`features/misbar.js`، ويُنسخ إلى `www/features/` عند البناء.
 
 ### التخزين دون اتصال
 

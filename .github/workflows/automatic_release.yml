@@ -151,13 +151,13 @@ jobs:
           done
           npx cap copy android
 
-      - name: Build signed APK, debug APK, and AAB
+      - name: Build signed APK and AAB
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
           cd android
-          ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
+          ./gradlew --no-daemon assembleRelease bundleRelease \
             -PversionName="$APP_VERSION_NAME" \
             -PversionCode="$APP_VERSION_CODE"
 
@@ -168,7 +168,6 @@ jobs:
         run: |
           set -euo pipefail
           APK=android/app/build/outputs/apk/release/app-release.apk
-          DEBUG_APK=android/app/build/outputs/apk/debug/app-debug.apk
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           SIGNATURE_REPORT="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK")"
           printf '%s\n' "$SIGNATURE_REPORT"
@@ -176,11 +175,10 @@ jobs:
             echo 'The APK signing certificate does not match the previously published update key.'
             exit 1
           }
-          test -s "$DEBUG_APK"
           test -s "$AAB"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.qatan.quranoffline' versionCode='${VERSION_CODE}' versionName='${VERSION_NAME}'"
           mkdir -p release-metadata
-          sha256sum "$DEBUG_APK" "$APK" "$AAB" > release-metadata/SHA256SUMS.txt
+          sha256sum "$APK" "$AAB" > release-metadata/SHA256SUMS.txt
           {
             printf 'Application: com.qatan.quranoffline\n'
             printf 'Version name: %s\n' "$VERSION_NAME"
@@ -194,7 +192,6 @@ jobs:
         with:
           name: al-moshaf-${{ steps.version.outputs.version_name }}-signed-android
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
             release-metadata/SHA256SUMS.txt
@@ -220,10 +217,8 @@ jobs:
             - **versionName:** `${{ steps.version.outputs.version_name }}`
             - **versionCode:** `${{ steps.version.outputs.version_code }}`
             - تم التحقق من توقيع APK عبر `apksigner`.
-            - **app-debug.apk:** نسخة تجريبية غير موقّعة للاختبار السريع فقط.
             - تم إنشاء AAB للنشر في Google Play.
           files: |
-            android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
             release-metadata/SHA256SUMS.txt

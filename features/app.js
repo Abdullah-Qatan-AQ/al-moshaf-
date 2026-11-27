@@ -1661,7 +1661,7 @@ function renderQuickActions() {
 const c = document.getElementById('quickActions');
 if(!c) return;
 c.innerHTML = `
-<div class="quick-action" onclick="showPage('recitation')"><div class="quick-action-icon"><span style="font-size:28px;color:var(--p)">۞</span></div><span>التحفيظ</span></div>
+<div class="quick-action" onclick="showPage('recitation')"><div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21H8v2h8v-2h-3v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></div><span>التحفيظ</span></div>
 <div class="quick-action" onclick="showPage('juz')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>
 <span>${t('open_juz')}</span>
@@ -2339,7 +2339,7 @@ function renderBottomNav() {
 const nav = document.getElementById('bottomNav');
 if(!nav) return;
 const items = [
-{id:'recitation', icon:'<span style="font:24px var(--qf)">۞</span>', label:'التسميع'},
+{id:'recitation', icon:'<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21H8v2h8v-2h-3v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg>', label:'التسميع'},
 {id:'home', icon:'<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>', label:t('home')},
 {id:'counter', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('counter_short')},
 {id:'athkar', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('athkar_short')},

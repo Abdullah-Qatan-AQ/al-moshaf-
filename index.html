@@ -1996,7 +1996,7 @@ function renderQuickActions() {
 const c = document.getElementById('quickActions');
 if(!c) return;
 c.innerHTML = `
-<div class="quick-action" onclick="showPage('recitation')"><div class="quick-action-icon"><span style="font-size:28px;color:var(--p)">۞</span></div><span>التسميع الذكي</span></div>
+<div class="quick-action" onclick="showPage('recitation')"><div class="quick-action-icon"><span style="font-size:28px;color:var(--p)">۞</span></div><span>التحفيظ</span></div>
 <div class="quick-action" onclick="showPage('juz')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg></div>
 <span>${t('open_juz')}</span>
@@ -3593,5 +3593,5 @@ window.addEventListener('load', async () => {
     if (mount) mount.innerHTML = '<div class="empty-state"><div class="empty-state-title">تعذر تحميل واجهة التطبيق</div><div class="empty-state-desc">تحقق من ملفات التطبيق ثم أعد فتحه.</div></div>';
   }
 });
-</script><script src="features/misbar.js"></script></body>
+</script><script src="features/tahfiz.js"></script></body>
 </html>

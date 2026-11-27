@@ -135,7 +135,7 @@ jobs:
           mkdir -p www
           cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md www/
           mkdir -p www/features
-          cp features/misbar.html features/misbar.css features/misbar.js www/features/
+          cp features/tahfiz.html features/tahfiz.css features/tahfiz.js www/features/
           mkdir -p www/features/pages
           cp features/pages/*.html www/features/pages/
           npx cap add android

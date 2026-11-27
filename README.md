@@ -22,7 +22,7 @@
 npm ci
 cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
 mkdir -p www/features
-cp features/misbar.html features/misbar.css features/misbar.js www/features/
+cp features/tahfiz.html features/tahfiz.css features/tahfiz.js www/features/
 mkdir -p www/features/pages
 cp features/pages/*.html www/features/pages/
 npx cap add android
@@ -50,7 +50,7 @@ python3 scripts/configure_capacitor_android.py
 
 لا تُعدّل ملفات `android/` أو `www/` مباشرة؛ أي تعديل دائم يجب أن يكون في المصدر أو في أحد السكربتات المتعقبة.
 
-صفحات التطبيق مفصولة إلى ملفات HTML مستقلة داخل `features/pages/`، ويُحمّلها التطبيق محليًا قبل التهيئة. قسم التسميع الذكي وملفاته المساندة موجودة في `features/misbar.html` و`features/misbar.css` و`features/misbar.js`، وتُنسخ جميعها إلى `www/features/` عند البناء.
+صفحات التطبيق مفصولة إلى ملفات HTML مستقلة داخل `features/pages/`، ويُحمّلها التطبيق محليًا قبل التهيئة. قسم التحفيظ وملفاته المساندة موجودة في `features/tahfiz.html` و`features/tahfiz.css` و`features/tahfiz.js`، وتُنسخ جميعها إلى `www/features/` عند البناء.
 
 ### التخزين دون اتصال
 

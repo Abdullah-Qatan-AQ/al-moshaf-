@@ -1,42 +1,42 @@
-<section class="misbar-shell" aria-labelledby="misbarTitle">
-  <div class="misbar-hero">
-    <div class="misbar-hero-mark" aria-hidden="true">۞</div>
+<section class="recitation-shell" aria-labelledby="recitationTitle">
+  <div class="recitation-hero">
+    <div class="recitation-hero-mark" aria-hidden="true">۞</div>
     <div>
-      <p class="misbar-eyebrow">تسميع القرآن دون انتظار</p>
-      <h1 id="misbarTitle">مسبار القرآن</h1>
-      <p class="misbar-hero-copy">اقرأ من حفظك، ودع المسبار يتابعك كلمة كلمة وينبهك في موضع الخطأ.</p>
+      <p class="recitation-eyebrow">تسميع القرآن دون انتظار</p>
+      <h1 id="recitationTitle">التسميع الذكي</h1>
+      <p class="recitation-hero-copy">اقرأ من حفظك، ودع التسميع الذكي يتابعك كلمة كلمة وينبهك في موضع الخطأ.</p>
     </div>
   </div>
 
-  <div class="misbar-notice" role="note"><strong>يعمل محليًا:</strong> تُحفظ جلساتك وأخطاؤك على جهازك. دقة التعرف تعتمد على المتصفح والميكروفون، والتنبيهات إرشادية ولا تحكم على طول المد.</div>
+  <div class="recitation-notice" role="note"><strong>يعمل محليًا:</strong> تُحفظ جلساتك وأخطاؤك على جهازك. دقة التعرف تعتمد على المتصفح والميكروفون، والتنبيهات إرشادية ولا تحكم على طول المد.</div>
 
-  <div class="misbar-card misbar-setup-card">
-    <div class="misbar-card-heading"><div><span class="misbar-kicker">ابدأ جلسة جديدة</span><h2>ماذا ستسمّع اليوم؟</h2></div><span class="misbar-live-dot" aria-hidden="true"></span></div>
-    <label class="misbar-label" for="misbarSurahSelect">السورة</label>
-    <select id="misbarSurahSelect" class="misbar-select"></select>
-    <div class="misbar-mode-grid" role="group" aria-label="نوع التسميع">
-      <button type="button" class="misbar-mode active" data-misbar-mode="recite"><span>◉</span><strong>تسميع بالصوت</strong><small>يتابع قراءتك كلمة كلمة</small></button>
-      <button type="button" class="misbar-mode" data-misbar-mode="quiz"><span>؟</span><strong>اختبر حفظك</strong><small>أسئلة قصيرة من الآيات</small></button>
+  <div class="recitation-card recitation-setup-card">
+    <div class="recitation-card-heading"><div><span class="recitation-kicker">ابدأ جلسة جديدة</span><h2>ماذا ستسمّع اليوم؟</h2></div><span class="recitation-live-dot" aria-hidden="true"></span></div>
+    <label class="recitation-label" for="recitationSurahSelect">السورة</label>
+    <select id="recitationSurahSelect" class="recitation-select"></select>
+    <div class="recitation-mode-grid" role="group" aria-label="نوع التسميع">
+      <button type="button" class="recitation-mode active" data-recitation-mode="recite"><span>◉</span><strong>تسميع بالصوت</strong><small>يتابع قراءتك كلمة كلمة</small></button>
+      <button type="button" class="recitation-mode" data-recitation-mode="quiz"><span>؟</span><strong>اختبر حفظك</strong><small>أسئلة قصيرة من الآيات</small></button>
     </div>
-    <button type="button" class="misbar-primary" id="misbarStartBtn">ابدأ التسميع <span>←</span></button>
-    <p class="misbar-offline-hint" id="misbarDataHint">لأفضل تجربة دون اتصال، نزّل صفحات القرآن من قسم «التحميل» أولًا.</p>
+    <button type="button" class="recitation-primary" id="recitationStartBtn">ابدأ التسميع <span>←</span></button>
+    <p class="recitation-offline-hint" id="recitationDataHint">لأفضل تجربة دون اتصال، نزّل صفحات القرآن من قسم «التحميل» أولًا.</p>
   </div>
 
-  <div class="misbar-card misbar-session-card" id="misbarSession" hidden>
-    <div class="misbar-session-top"><div><span class="misbar-kicker" id="misbarSessionLabel">جلسة التسميع</span><h2 id="misbarSessionSurah">—</h2></div><span class="misbar-progress-pill" id="misbarProgress">٠٪</span></div>
-    <div class="misbar-progress-track"><span id="misbarProgressBar"></span></div>
-    <div class="misbar-verse-stage" id="misbarVerseStage" aria-live="polite"><p class="misbar-stage-label">اقرأ الآية من حفظك</p><div class="misbar-verse" id="misbarVerse"></div><p class="misbar-current-word" id="misbarCurrentWord">اضغط «استمع لي» ثم ابدأ القراءة</p></div>
-    <div class="misbar-feedback" id="misbarFeedback" role="status">ستظهر الملاحظات هنا أثناء القراءة.</div>
-    <div class="misbar-session-actions"><button type="button" class="misbar-primary" id="misbarListenBtn">● استمع لي</button><button type="button" class="misbar-secondary" id="misbarStopBtn">إيقاف الجلسة</button></div>
-    <div class="misbar-disclosure">المقارنة آلية وقد تخطئ؛ جرّب إعادة الموضع إذا شعرت أن التنبيه غير صحيح.</div>
+  <div class="recitation-card recitation-session-card" id="recitationSession" hidden>
+    <div class="recitation-session-top"><div><span class="recitation-kicker" id="recitationSessionLabel">جلسة التسميع</span><h2 id="recitationSessionSurah">—</h2></div><span class="recitation-progress-pill" id="recitationProgress">٠٪</span></div>
+    <div class="recitation-progress-track"><span id="recitationProgressBar"></span></div>
+    <div class="recitation-verse-stage" id="recitationVerseStage" aria-live="polite"><p class="recitation-stage-label">اقرأ الآية من حفظك</p><div class="recitation-verse" id="recitationVerse"></div><p class="recitation-current-word" id="recitationCurrentWord">اضغط «استمع لي» ثم ابدأ القراءة</p></div>
+    <div class="recitation-feedback" id="recitationFeedback" role="status">ستظهر الملاحظات هنا أثناء القراءة.</div>
+    <div class="recitation-session-actions"><button type="button" class="recitation-primary" id="recitationListenBtn">● استمع لي</button><button type="button" class="recitation-secondary" id="recitationStopBtn">إيقاف الجلسة</button></div>
+    <div class="recitation-disclosure">المقارنة آلية وقد تخطئ؛ جرّب إعادة الموضع إذا شعرت أن التنبيه غير صحيح.</div>
   </div>
 
-  <div class="misbar-two-col">
-    <article class="misbar-card misbar-feature-card"><span class="misbar-feature-icon">⌁</span><h2>مراجعة متباعدة</h2><p>تعود المواضع التي أخطأت فيها أقرب، وتبتعد المواضع التي أتقنتها.</p><button type="button" class="misbar-link" data-misbar-action="review">عرض خطة اليوم ←</button></article>
-    <article class="misbar-card misbar-feature-card"><span class="misbar-feature-icon">⌕</span><h2>أخطائي</h2><p><strong id="misbarErrorCount">٠</strong> موضعًا محفوظًا للمراجعة الشخصية.</p><button type="button" class="misbar-link" data-misbar-action="errors">فتح سجل الأخطاء ←</button></article>
+  <div class="recitation-two-col">
+    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌁</span><h2>مراجعة متباعدة</h2><p>تعود المواضع التي أخطأت فيها أقرب، وتبتعد المواضع التي أتقنتها.</p><button type="button" class="recitation-link" data-recitation-action="review">عرض خطة اليوم ←</button></article>
+    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌕</span><h2>أخطائي</h2><p><strong id="recitationErrorCount">٠</strong> موضعًا محفوظًا للمراجعة الشخصية.</p><button type="button" class="recitation-link" data-recitation-action="errors">فتح سجل الأخطاء ←</button></article>
   </div>
 
-  <div class="misbar-card misbar-tools-card"><div class="misbar-card-heading"><div><span class="misbar-kicker">اختبارات سريعة</span><h2>كما يختبرك المعلّم</h2></div><span class="misbar-mini-badge">بدون نت</span></div><div class="misbar-quiz-links"><button type="button" data-misbar-quiz="next">ما الآية التالية؟</button><button type="button" data-misbar-quiz="previous">ما الآية السابقة؟</button><button type="button" data-misbar-quiz="missing">أكمل الآية</button><button type="button" data-misbar-quiz="page">بدايات الصفحات</button></div><div id="misbarQuizArea" class="misbar-quiz-area" hidden></div></div>
+  <div class="recitation-card recitation-tools-card"><div class="recitation-card-heading"><div><span class="recitation-kicker">اختبارات سريعة</span><h2>كما يختبرك المعلّم</h2></div><span class="recitation-mini-badge">بدون نت</span></div><div class="recitation-quiz-links"><button type="button" data-recitation-quiz="next">ما الآية التالية؟</button><button type="button" data-recitation-quiz="previous">ما الآية السابقة؟</button><button type="button" data-recitation-quiz="missing">أكمل الآية</button><button type="button" data-recitation-quiz="page">بدايات الصفحات</button></div><div id="recitationQuizArea" class="recitation-quiz-area" hidden></div></div>
 
-  <div class="misbar-footnote">مسبار القرآن أداة مساعدة للحفظ، وليس بديلًا عن الشيخ أو المعلّم. راجع النص الموروث من مصادره المرخّصة عند الحاجة.</div>
+  <div class="recitation-footnote">التسميع الذكي أداة مساعدة للحفظ، وليس بديلًا عن الشيخ أو المعلّم. راجع النص الموروث من مصادره المرخّصة عند الحاجة.</div>
 </section>

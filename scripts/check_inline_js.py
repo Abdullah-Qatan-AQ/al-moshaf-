@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate inline JavaScript syntax and references used by HTML event handlers."""
+"""Validate JavaScript syntax and references used by HTML event handlers."""
 from __future__ import annotations
 
 import re
@@ -9,34 +9,34 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "index.html").read_text(encoding="utf-8")
-blocks = []
-for match in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", HTML, flags=re.IGNORECASE):
-    attributes, source = match.group(1), match.group(2)
-    if re.search(r"\bsrc\s*=", attributes, flags=re.IGNORECASE) or not source.strip():
-        continue
-    blocks.append(source)
-if not blocks:
-    raise SystemExit("No inline JavaScript blocks found.")
+HTML_FILES = [ROOT / "index.html", ROOT / "features" / "layout.html"]
+HTML_FILES.extend(sorted((ROOT / "features" / "pages").glob("*.html")))
+HTML_FILES.extend([ROOT / "features" / "tahfiz.html"])
+HTML = "\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
+APP_SOURCES = [ROOT / "features" / "app.js", ROOT / "features" / "tahfiz.js", ROOT / "sw.js"]
 
+# JavaScript is intentionally external now; validate each shipped source file directly.
 with tempfile.TemporaryDirectory(prefix="al-moshaf-js-check-") as temp_dir:
-    for index, source in enumerate(blocks, start=1):
-        path = Path(temp_dir) / f"inline-{index}.js"
-        path.write_text(source, encoding="utf-8")
-        result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+    for source_path in APP_SOURCES:
+        if not source_path.exists():
+            raise SystemExit(f"JavaScript source missing: {source_path.relative_to(ROOT)}")
+        check_path = Path(temp_dir) / source_path.name
+        check_path.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+        result = subprocess.run(["node", "--check", str(check_path)], capture_output=True, text=True)
         if result.returncode:
             print(result.stdout, end="")
             print(result.stderr, end="")
-            raise SystemExit(f"JavaScript parse check failed in inline script block {index}.")
+            raise SystemExit(f"JavaScript parse check failed in {source_path.relative_to(ROOT)}.")
 
 # Inline attributes and template-generated HTML call app-global functions directly.
-# Check those function names against declarations/assignments in the app source.
-app_functions = set(re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", HTML))
+# Check those function names against declarations/assignments in the application sources.
+APP_SOURCE = "\n".join(path.read_text(encoding="utf-8") for path in APP_SOURCES if path.exists())
+app_functions = set(re.findall(r"\bfunction\s+([A-Za-z_$][\w$]*)\s*\(", APP_SOURCE))
 app_functions.update(re.findall(
     r"\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|(?:\([^)]*\)|[A-Za-z_$][\w$]*)\s*=>)",
-    HTML,
+    APP_SOURCE,
 ))
-app_functions.update(re.findall(r"\bwindow\.([A-Za-z_$][\w$]*)\s*=", HTML))
+app_functions.update(re.findall(r"\bwindow\.([A-Za-z_$][\w$]*)\s*=", APP_SOURCE))
 required_shared_helpers = {"showToast"}
 missing_shared_helpers = sorted(required_shared_helpers - app_functions)
 if missing_shared_helpers:
@@ -66,5 +66,5 @@ if duplicate_ids:
     details = ", ".join(f"{identifier!r} ({count} occurrences)" for identifier, count in duplicate_ids)
     raise SystemExit(f"Duplicate static HTML id values found: {details}")
 
-print(f"JavaScript syntax valid in {len(blocks)} inline script block(s).")
-print(f"HTML event-handler references resolved; {len(ids)} static ids are unique.")
+print(f"JavaScript syntax valid in {len(APP_SOURCES)} external source files.")
+print(f"HTML event-handler references resolved; {len(ids)} static ids are unique across fragments.")

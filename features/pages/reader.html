@@ -1,0 +1,27 @@
+<div class="page" id="readerPage">
+<div class="reader-top">
+<button class="reader-back" onclick="goBack()">→</button>
+<div class="reader-title" id="readerTitle">سورة الفاتحة</div>
+
+</div><div class="page-jump-bar">
+<span style="font-size:12px;color:var(--txm)" id="pageLabel">صفحة:</span>
+<input type="number" id="goToPageInput" placeholder="١-٦٠٤" min="1" max="604">
+<button onclick="goToPage()" id="goToPageBtn">انتقال</button>
+</div>
+<div class="mushaf-ct" id="mushafCt">
+<div class="loading" id="pageLoading"><div class="spinner"></div><div class="loading-text" id="loadingText">جاري التحميل...</div></div><div class="mushaf-page" id="mushafPage" style="display:none">
+<div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div><div class="corner corner-br"></div>
+<div class="page-header"><div class="page-surah-title" id="pageSurahTitle"></div><button class="reader-mode-btn" id="readerModeBtn" onclick="toggleReaderArabic()" style="display:none"></button><div class="translation-source-note" id="translationSourceNote" style="display:none"></div></div><div class="ayah-content" id="ayahContent"></div>
+</div>
+</div>
+<div class="page-nav" id="pageNav" style="display:none">
+<button class="page-nav-btn" id="prevPageBtn" onclick="prevPage()">الصفحة السابقة →</button>
+<div class="page-nav-info"><div class="page-num-display" id="pageNumDisp">١</div><div class="page-num-label" id="pageNumLabel">من ٦٠٤</div></div>
+<button class="page-nav-btn" id="nextPageBtn" onclick="nextPage()">← الصفحة التالية</button>
+</div>
+<div class="bookmark-bar" id="bookmarkBar" style="display:none">
+<span style="font-size:12px;color:var(--txm)" id="bookmarkPageLabel">صفحة</span> <span id="bookmarkPageNum"></span>
+<button class="bookmark-page-btn" onclick="bookmarkCurrentPage()" id="bookmarkPageBtn">🔖 حفظ الصفحة</button>
+</div>
+</div>

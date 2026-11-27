@@ -329,178 +329,7 @@ img,video,canvas,iframe{max-width:100%}
 </button>
 </div>
 <div class="main-content">
-<div class="page active" id="homePage">
-<div class="search-ct"><div class="search-box"><span>🔍</span><input type="text" id="homeSearch" placeholder="ابحث عن سورة..." oninput="filterSurahs(this.value)"></div></div>
-<div id="lastReadCard"></div>
-<div class="quick-actions" id="quickActions"></div>
-<div class="surah-list" id="surahList"></div>
-</div>
-<div class="page" id="readerPage">
-<div class="reader-top">
-<button class="reader-back" onclick="goBack()">→</button>
-<div class="reader-title" id="readerTitle">سورة الفاتحة</div>
-
-</div><div class="page-jump-bar">
-<span style="font-size:12px;color:var(--txm)" id="pageLabel">صفحة:</span>
-<input type="number" id="goToPageInput" placeholder="١-٦٠٤" min="1" max="604">
-<button onclick="goToPage()" id="goToPageBtn">انتقال</button>
-</div>
-<div class="mushaf-ct" id="mushafCt">
-<div class="loading" id="pageLoading"><div class="spinner"></div><div class="loading-text" id="loadingText">جاري التحميل...</div></div><div class="mushaf-page" id="mushafPage" style="display:none">
-<div class="corner corner-tl"></div><div class="corner corner-tr"></div>
-<div class="corner corner-bl"></div><div class="corner corner-br"></div>
-<div class="page-header"><div class="page-surah-title" id="pageSurahTitle"></div><button class="reader-mode-btn" id="readerModeBtn" onclick="toggleReaderArabic()" style="display:none"></button><div class="translation-source-note" id="translationSourceNote" style="display:none"></div></div><div class="ayah-content" id="ayahContent"></div>
-</div>
-</div>
-<div class="page-nav" id="pageNav" style="display:none">
-<button class="page-nav-btn" id="prevPageBtn" onclick="prevPage()">الصفحة السابقة →</button>
-<div class="page-nav-info"><div class="page-num-display" id="pageNumDisp">١</div><div class="page-num-label" id="pageNumLabel">من ٦٠٤</div></div>
-<button class="page-nav-btn" id="nextPageBtn" onclick="nextPage()">← الصفحة التالية</button>
-</div>
-<div class="bookmark-bar" id="bookmarkBar" style="display:none">
-<span style="font-size:12px;color:var(--txm)" id="bookmarkPageLabel">صفحة</span> <span id="bookmarkPageNum"></span>
-<button class="bookmark-page-btn" onclick="bookmarkCurrentPage()" id="bookmarkPageBtn">🔖 حفظ الصفحة</button>
-</div>
-</div>
-<div class="page" id="bookmarksPage">
-<div class="search-ct"><div class="search-box"><span>🔖</span><input type="text" id="bookmarksSearchInput" placeholder="العلامات المرجعية" readonly></div></div>
-<div class="bookmarks-list" id="bookmarksList"></div>
-</div>
-<div class="page" id="searchPage">
-<div class="search-ct"><div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="ابحث في القرآن..." oninput="searchQuran(this.value)"></div></div>
-<div class="search-results" id="searchResults"></div>
-</div>
-<div class="page" id="athkarPage">
-<div class="search-ct"><div class="search-box"><span>🤲</span><input type="text" id="athkarSearchInput" placeholder="الأذكار والأدعية" readonly></div></div>
-<div id="athkarContent"></div>
-</div>
-<div class="page" id="namesPage">
-<div class="search-ct"><div class="search-box"><span>✨</span><input type="text" id="namesSearchInput" placeholder="أسماء الله الحسنى" oninput="filterNames(this.value)"></div></div>
-<div class="names-intro" id="namesIntro"></div>
-<div class="names-grid" id="namesGrid"></div>
-</div>
-<div class="page" id="athkarReaderPage">
-<div class="reader-top">
-<button class="reader-back" id="athkarBackBtn" onclick="showAthkarList()" aria-label="العودة إلى قائمة الأذكار">→</button>
-<div class="reader-title" id="athkarReaderTitle">أذكار الصباح</div>
-<span aria-hidden="true" style="width:36px;height:36px;display:block"></span>
-</div>
-<div class="athkar-reader" id="athkarReaderContent"></div>
-</div>
-<div class="page" id="counterPage">
-<div class="search-ct"><div class="search-box"><span>🔢</span><input type="text" id="counterSearchInput" placeholder="المسبحة الإلكترونية" readonly></div></div>
-	<div class="counter-ct">
-	<div class="tally-counter">
-	    <div class="screen-container">
-	        <div class="counter-number" id="counterDisplay">0</div>
-	    </div>
-	    <button class="btn-count" id="counterBtn" onclick="countTasbih()"></button>
-	    <button class="btn-reset" onclick="resetCounter()">↺</button>
-	    <div class="label-text">تسبـيح</div>
-	</div>
-<div class="counter-options">
-<div class="counter-phrase-ct">
-<div class="counter-phrase-label" id="counterPhraseLabel">الذكر الحالي</div>
-<div class="counter-phrase-display" id="counterLabel">سبحان الله</div></div>
-<div class="counter-phrases" id="counterPhrases"></div>
-<div class="counter-target-ct">
-<div class="counter-target-label" id="counterTargetLabel">الهدف:</div>
-<div class="counter-target-input">
-<input type="number" id="counterTarget" value="33" onchange="updateCounterTarget()">
-<span id="counterTargetText">33</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="page" id="downloadPage">
-<div class="search-ct"><div class="search-box"><span>📥</span><input type="text" id="downloadSearchInput" placeholder="التحميل للعمل بدون نت" readonly></div></div>
-<div class="download-section">
-<div class="download-card">
-<div class="download-icon">📖</div>
-<div class="download-title" id="downloadTitle">تحميل القرآن</div>
-<div class="download-desc" id="downloadDesc">تحميل جميع صفحات المصحف (٦٠٤) للعمل بدون إنترنت</div>
-<button class="download-btn" id="downloadBtn" onclick="startDownload()">📥 تحميل القرآن</button>
-<div class="download-progress" id="downloadProgress">
-<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-<div class="progress-text" id="progressText">جاري التحميل... 0%</div>
-</div>
-<div class="download-status" id="downloadStatus"></div>
-</div>
-<div class="download-card">
-<div class="download-icon">📚</div>
-<div class="download-title" id="tafsirDownloadTitle">تحميل التفسير</div>
-<div class="download-desc" id="tafsirDownloadDesc">تحميل جميع سور القرآن مع تفاسيرها (114 سورة) لتعمل محلياً</div>
-<button class="download-btn tafsir-btn" id="downloadTafsirBtn" onclick="startTafsirDownload()">📥 تحميل التفسير كاملاً</button>
-<div class="download-progress" id="tafsirDownloadProgress" style="display:none">
-<div class="progress-bar"><div class="progress-fill" id="tafsirProgressFill"></div></div>
-<div class="progress-text" id="tafsirProgressText">جاري التحميل... 0%</div>
-</div>
-<div class="download-status" id="tafsirDownloadStatus"></div>
-</div>
-<div class="download-card ruqyah-download-card">
-<div class="download-icon">🕌</div>
-<div class="download-title" id="ruqyahDownloadTitle">تحميل الرقية الشرعية</div>
-<div class="download-desc" id="ruqyahDownloadDesc">تحميل جميع أدعية وآيات الرقية للقراءة والعمل دون اتصال</div>
-<button class="download-btn ruqyah-btn" id="downloadRuqyahBtn" onclick="startRuqyahDownload()">📥 تحميل الرقية كاملاً</button>
-<div class="download-progress" id="ruqyahDownloadProgress" style="display:none">
-<div class="progress-bar"><div class="progress-fill" id="ruqyahProgressFill"></div></div>
-<div class="progress-text" id="ruqyahProgressText">جاري التحميل... 0%</div>
-</div>
-<div class="download-status" id="ruqyahDownloadStatus"></div>
-</div>
-<div class="download-card download-all-card" style="background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;border:2px solid #8b0000">
-<div class="download-icon">🌟</div><div class="download-title" id="downloadAllTitle">التحميل الشامل لكل شيء</div>
-<div class="download-desc" id="downloadAllDesc" style="color:rgba(255,255,255,0.9)">تنزيل القرآن + الأذكار + كل التفاسير + الرقية الشرعية بجميع اللغات (عربي، إنجليزي، إندونيسي) - يعمل بدون إنترنت تماماً</div>
-<button class="download-btn mega" id="downloadAllBtn" onclick="startMegaDownload()">🌟 تحميل كل شيء بكل اللغات</button>
-<div class="download-progress" id="downloadAllProgress">
-<div class="progress-bar"><div class="progress-fill" id="progressAllFill"></div></div>
-<div class="progress-text" id="progressAllText" style="color:#fff">جاري التحميل... 0%</div>
-</div>
-<div class="download-status" id="downloadAllStatus" style="background:rgba(255,255,255,0.2);color:#fff"></div>
-</div>
-</div>
-</div>
-<div class="page" id="notesPage">
-<div class="search-ct"><div class="search-box"><span>📝</span><input type="text" id="notesSearchInput" placeholder="ملاحظاتي" readonly></div></div>
-<div class="notes-editor"><input id="noteTitle" placeholder="عنوان الملاحظة"><textarea id="noteBody" placeholder="اكتب ملاحظتك هنا..."></textarea><button class="download-btn" id="saveNoteBtn" onclick="saveNote()">حفظ الملاحظة</button></div>
-<div class="notes-list" id="notesList"></div>
-</div>
-<div class="page" id="settingsPage">
-<div class="search-ct"><div class="search-box"><span>⚙️</span><input type="text" id="settingsSearchInput" placeholder="الإعدادات" readonly></div></div>
-<div class="settings-section" id="settingsContent"></div>
-</div>
-<div class="page" id="statsPage">
-<div class="search-ct"><div class="search-box"><span>📊</span><input type="text" id="statsSearchInput" placeholder="الإحصائيات" readonly></div></div>
-<div class="stats-grid" id="statsGrid"></div>
-</div>
-<div class="page" id="juzPage"><div class="search-ct"><div class="search-box"><span>📚</span><input type="text" id="juzSearchInput" placeholder="الأجزاء" readonly></div></div>
-<div class="juz-grid" id="juzGrid"></div>
-</div>
-<div class="page" id="tafsirPage">
-<div class="search-ct">
-<div class="search-box">
-<span>📚</span>
-<input type="text" id="tafsirSearch" placeholder="ابحث في التفسير..." oninput="searchTafsir(this.value)">
-</div></div>
-<div style="padding:12px;display:flex;gap:8px;flex-wrap:wrap">
-<select id="tafsirSource" onchange="changeTafsirSource()" style="padding:10px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--bgc);color:var(--tx);font-family:var(--uf);font-size:14px;outline:none"></select>
-<select id="tafsirSurahSelect" onchange="loadTafsirSurah()" style="padding:10px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--bgc);color:var(--tx);font-family:var(--uf);font-size:14px;outline:none;flex:1;min-width:150px">
-<option value="">اختر سورة للتفسير...</option>
-</select>
-</div>
-<div id="tafsirContent" style="padding:12px"></div>
-</div>
-<div class="page" id="recitationPage"><div id="recitationMount"></div></div>
-<div class="page" id="ruqyahPage">
-<div class="search-ct">
-<div class="search-box">
-<span>🕌</span>
-<input type="text" id="ruqyahSearch" placeholder="ابحث في الرقية..." oninput="searchRuqyah(this.value)">
-</div>
-</div>
-<div id="ruqyahContent"></div>
-</div>
+<div id="appSections" aria-live="polite"></div>
 </div>
 <div class="bottom-nav" id="bottomNav" role="navigation" aria-label="التنقل الرئيسي"></div>
 <div class="toast" id="toast"></div>
@@ -2011,6 +1840,19 @@ function toggleLangSelector() {
 document.getElementById('langSelector').classList.toggle('active');
 }
 
+// ==================== PAGE FRAGMENTS ====================
+const appPageFragments = ['home','reader','bookmarks','search','athkar','names','athkarReader','counter','download','notes','settings','stats','juz','tafsir','recitation','ruqyah'];
+async function loadAppSections() {
+  const mount = document.getElementById('appSections');
+  if (!mount) throw new Error('Missing appSections mount');
+  const fragments = await Promise.all(appPageFragments.map(async name => {
+    const response = await fetch(`features/pages/${name}.html`, {cache:'no-cache'});
+    if (!response.ok) throw new Error(`Unable to load page fragment: ${name}`);
+    return response.text();
+  }));
+  mount.innerHTML = fragments.join('\n');
+  if (window.QuranRecitation) await window.QuranRecitation.mount();
+}
 // ==================== INIT ====================
 async function init() {
 await (window.__nativeStorageReady || Promise.resolve());
@@ -3740,6 +3582,16 @@ window.getSurahName = getSurahName;
 window.fetchQuranPageData = fetchQuranPageData;
 window.dbGet = dbGet;
 window.dbPut = dbPut;
-window.addEventListener('load', () => { init(); setupReaderSwipe(); });
+window.addEventListener('load', async () => {
+  try {
+    await loadAppSections();
+    await init();
+    setupReaderSwipe();
+  } catch (error) {
+    console.error('Application sections failed to load:', error);
+    const mount = document.getElementById('appSections');
+    if (mount) mount.innerHTML = '<div class="empty-state"><div class="empty-state-title">تعذر تحميل واجهة التطبيق</div><div class="empty-state-desc">تحقق من ملفات التطبيق ثم أعد فتحه.</div></div>';
+  }
+});
 </script><script src="features/misbar.js"></script></body>
 </html>

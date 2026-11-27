@@ -1,0 +1,14 @@
+<div class="page" id="tafsirPage">
+<div class="search-ct">
+<div class="search-box">
+<span>📚</span>
+<input type="text" id="tafsirSearch" placeholder="ابحث في التفسير..." oninput="searchTafsir(this.value)">
+</div></div>
+<div style="padding:12px;display:flex;gap:8px;flex-wrap:wrap">
+<select id="tafsirSource" onchange="changeTafsirSource()" style="padding:10px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--bgc);color:var(--tx);font-family:var(--uf);font-size:14px;outline:none"></select>
+<select id="tafsirSurahSelect" onchange="loadTafsirSurah()" style="padding:10px 14px;border:2px solid var(--bd);border-radius:10px;background:var(--bgc);color:var(--tx);font-family:var(--uf);font-size:14px;outline:none;flex:1;min-width:150px">
+<option value="">اختر سورة للتفسير...</option>
+</select>
+</div>
+<div id="tafsirContent" style="padding:12px"></div>
+</div>

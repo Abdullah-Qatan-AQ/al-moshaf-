@@ -1,0 +1,26 @@
+<div class="page" id="counterPage">
+<div class="search-ct"><div class="search-box"><span>🔢</span><input type="text" id="counterSearchInput" placeholder="المسبحة الإلكترونية" readonly></div></div>
+	<div class="counter-ct">
+	<div class="tally-counter">
+	    <div class="screen-container">
+	        <div class="counter-number" id="counterDisplay">0</div>
+	    </div>
+	    <button class="btn-count" id="counterBtn" onclick="countTasbih()"></button>
+	    <button class="btn-reset" onclick="resetCounter()">↺</button>
+	    <div class="label-text">تسبـيح</div>
+	</div>
+<div class="counter-options">
+<div class="counter-phrase-ct">
+<div class="counter-phrase-label" id="counterPhraseLabel">الذكر الحالي</div>
+<div class="counter-phrase-display" id="counterLabel">سبحان الله</div></div>
+<div class="counter-phrases" id="counterPhrases"></div>
+<div class="counter-target-ct">
+<div class="counter-target-label" id="counterTargetLabel">الهدف:</div>
+<div class="counter-target-input">
+<input type="number" id="counterTarget" value="33" onchange="updateCounterTarget()">
+<span id="counterTargetText">33</span>
+</div>
+</div>
+</div>
+</div>
+</div>

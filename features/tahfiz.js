@@ -91,11 +91,21 @@
       }
     };
     recognition.onerror = event => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
+      const error = event.error || 'unknown';
+      console.warn('[Tahfiz] SpeechRecognition error:', error);
+      if (error === 'not-allowed') {
         stopListening();
-        setFeedback('تعذر الوصول إلى الميكروفون. اسمح بإذن الميكروفون ثم أعد المحاولة.', 'warn');
-      } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
-        setFeedback('تعذر التقاط الصوت. تحقق من الميكروفون ثم أعد المحاولة.', 'warn');
+        setFeedback('لم يُسمح للتعرف الصوتي باستخدام الميكروفون. فعّل إذن الميكروفون للتطبيق ثم أعد المحاولة.', 'warn');
+      } else if (error === 'service-not-allowed') {
+        stopListening();
+        setFeedback('خدمة التعرف الصوتي غير مسموحة على هذا الجهاز. فعّل خدمة الكلام أو جرّب محركًا عربيًا مثبتًا.', 'warn');
+      } else if (error === 'audio-capture') {
+        stopListening();
+        setFeedback('تعذر فتح الميكروفون. أغلق أي تطبيق يستخدمه، ثم أعد المحاولة.', 'warn');
+      } else if (error === 'network') {
+        setFeedback('تعذر تشغيل خدمة التعرف الصوتي. قد يحتاج محرك الكلام إلى اتصال أو حزمة عربية غير متوفرة.', 'warn');
+      } else if (error !== 'no-speech' && error !== 'aborted') {
+        setFeedback(`تعذر التقاط الصوت (${error}). تحقق من الميكروفون ثم أعد المحاولة.`, 'warn');
       }
     };
     recognition.onend = () => {
@@ -106,7 +116,14 @@
         try { recognition.start(); } catch (_) { /* browser may still be closing the session */ }
       }, 180);
     };
-    try { recognition.start(); } catch (_) { state.listening = false; state.recognition = null; }
+    try {
+      recognition.start();
+    } catch (_) {
+      state.listening = false;
+      state.recognition = null;
+      $('recitationListenBtn').textContent = '● استمع لي';
+      setFeedback('تعذر بدء التعرف الصوتي. أغلق أي جلسة استماع أخرى ثم أعد المحاولة.', 'warn');
+    }
   }
   function stopListening() {
     state.listening = false;

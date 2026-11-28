@@ -99,6 +99,7 @@ jobs:
           npx cap add android
           npx cap sync android
           python3 scripts/ensure_android_permissions.py
+          python3 scripts/ensure_native_speech.py
           # Use the repository icon; remove Capacitor's adaptive placeholder so
           # Android does not prefer it over the density PNGs below.
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml

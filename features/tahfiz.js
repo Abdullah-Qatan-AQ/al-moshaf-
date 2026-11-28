@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const state = { ready:false, mode:'recite', surahNumber:1, ayahs:[], ayahIndex:0, wordIndex:0, wrongWords:{}, listening:false, recognition:null, lastWrong:'', lastFinalTranscript:'', lastFinalAt:0, quizAyah:0, restartTimer:null };
+  const state = { ready:false, mode:'recite', surahNumber:1, ayahs:[], ayahIndex:0, wordIndex:0, wrongWords:{}, listening:false, recognition:null, nativeMode:false, nativeOnDevice:false, nativeListeners:[], lastWrong:'', lastFinalTranscript:'', lastFinalAt:0, quizAyah:0, restartTimer:null };
   const $ = id => document.getElementById(id);
   const arabicDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   const normalize = value => String(value || '').replace(/[ًٌٍَُِّْـٰٓٱۖۗۘۙۚۛۜ۝۞]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[أإآ]/g, 'ا').replace(/[؛،؟,.!؟:\-()[\]{}«»]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -71,7 +71,20 @@
   function renderVerse() {
     const verse = $('recitationVerse'); if (!verse) return;
     const tokenList = tokensForCurrent();
-    verse.innerHTML = tokenList.map((token, index) => `<span class="recitation-token ${index < state.wordIndex ? 'revealed' : ''} ${index === state.wordIndex ? 'current' : ''} ${state.wrongWords[state.ayahIndex]?.has(index) ? 'wrong revealed' : ''}" data-word="${index}">${index < state.wordIndex || state.wrongWords[state.ayahIndex]?.has(index) ? escapeHtml(token) : '•••'}</span>`).join(' ');
+    const currentPage = state.ayahs[state.ayahIndex]?.page;
+    const pageAyahs = state.ayahs.map((ayah, index) => ({ayah, index})).filter(item => item.ayah.page === currentPage);
+    verse.innerHTML = pageAyahs.map(({ayah, index: ayahIndex}) => {
+      const tokens = displayWords(ayah.text);
+      const completed = ayahIndex < state.ayahIndex;
+      const current = ayahIndex === state.ayahIndex;
+      const wrong = state.wrongWords[ayahIndex];
+      const content = tokens.map((token, index) => {
+        const revealed = completed || index < state.wordIndex && current || wrong?.has(index);
+        const active = current && index === state.wordIndex;
+        return `<span class="recitation-token ${revealed ? 'revealed' : ''} ${active ? 'current' : ''} ${wrong?.has(index) ? 'wrong revealed' : ''}" data-ayah="${ayahIndex}" data-word="${index}">${revealed ? escapeHtml(token) : '•••'}</span>`;
+      }).join(' ');
+      return `<div class="recitation-page-ayah ${current ? 'active' : ''} ${completed ? 'completed' : ''}"><span class="recitation-ayah-number">${arabicDigits(ayah.number)}</span><span class="recitation-ayah-text">${content}</span></div>`;
+    }).join('');
     const current = $('recitationCurrentWord'); if (current) current.textContent = state.wordIndex < tokenList.length ? `الكلمة ${arabicDigits(state.wordIndex + 1)} من ${arabicDigits(tokenList.length)}` : 'أحسنت، انتقل إلى الآية التالية';
     const total = state.ayahs.reduce((n, a) => n + words(a.text).length, 0) || 1;
     const done = state.ayahs.slice(0, state.ayahIndex).reduce((n, a) => n + words(a.text).length, 0) + state.wordIndex;
@@ -90,10 +103,10 @@
         const result = await window.fetchQuranPageData(page, 'ar', window.quranEditions?.ar);
         if (result?.code === 200 && result.data?.ayahs) { data = { ayahs: result.data.ayahs, pageNum:key, lang:'ar' }; if (window.db) await window.dbPut('pages', data); }
       }
-      if (data?.ayahs) pages.push(...data.ayahs.filter(a => Number(a.surah?.number) === Number(number)));
+      if (data?.ayahs) pages.push(...data.ayahs.filter(a => Number(a.surah?.number) === Number(number)).map(a => ({...a, page})));
     }
     if (!pages.length) throw new Error('offline');
-    return pages.map(a => ({ number:a.numberInSurah, text:a.text }));
+    return pages.map(a => ({ number:a.numberInSurah, text:a.text, page:a.page }));
   }
   function setFeedback(text, type) { const el = $('recitationFeedback'); if (!el) return; el.textContent = text; el.className = `recitation-feedback ${type || ''}`; }
   function showSession() { $('recitationSession').hidden = false; $('recitationSessionSurah').textContent = $('recitationSurahSelect').selectedOptions[0]?.textContent || 'السورة'; $('recitationSessionLabel').textContent = state.mode === 'quiz' ? 'اختبار الحفظ' : 'جلسة التسميع'; renderVerse(); }
@@ -104,11 +117,59 @@
     finally { btn.disabled = false; btn.innerHTML = 'ابدأ التسميع <span>←</span>'; }
   }
   function recognitionSupported() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
-  function startListening() {
+  function nativeSpeechPlugin() { return window.Capacitor?.Plugins?.NativeSpeech || null; }
+  function chooseTranscript(transcripts) {
+    let best = transcripts?.[0] || '', bestScore = -Infinity;
+    for (const candidate of transcripts || []) {
+      const score = transcriptAlignmentScore(words(candidate));
+      if (score > bestScore) { best = candidate; bestScore = score; }
+    }
+    return best;
+  }
+  async function startNativeListening(plugin) {
+    try {
+      const availability = await plugin.isAvailable();
+      if (!availability?.available) return false;
+      state.nativeMode = true; state.nativeOnDevice = Boolean(availability.onDevice); state.listening = true; state.lastWrong = '';
+      const handle = await plugin.addListener('result', event => {
+        const best = chooseTranscript(event.transcripts || []);
+        const normalizedTranscript = normalize(best);
+        const now = Date.now();
+        if (!normalizedTranscript || (normalizedTranscript === state.lastFinalTranscript && now - state.lastFinalAt < 1800)) return;
+        state.lastFinalTranscript = normalizedTranscript; state.lastFinalAt = now;
+        processSpeech(words(best));
+        if (state.listening) { clearTimeout(state.restartTimer); state.restartTimer = setTimeout(() => { if (state.listening) plugin.start({language:'ar-SA'}).catch(() => {}); }, 180); }
+      });
+      state.nativeListeners.push(handle);
+      state.nativeListeners.push(await plugin.addListener('error', event => {
+        if ([1, 2, 4, 6, 7, 8, 9, 10, 11, 12, 13].includes(Number(event.code))) {
+          if (Number(event.code) === 6 || Number(event.code) === 7) return;
+          stopListening();
+          setFeedback(state.nativeOnDevice ? 'لم أفهم الصوت بوضوح. أعد القراءة من الموضع الحالي.' : 'التعرف المحلي غير متوفر للغة العربية على هذا الجهاز. نزّل حزمة الكلام العربية ثم أعد المحاولة.', 'warn');
+        }
+      }));
+      state.nativeListeners.push(await plugin.addListener('status', event => {
+        if (event.status === 'end' && state.listening) {
+          clearTimeout(state.restartTimer);
+          state.restartTimer = setTimeout(() => { if (state.listening) plugin.start({language:'ar-SA'}).catch(() => {}); }, 220);
+        }
+      }));
+      $('recitationListenBtn').textContent = '■ إيقاف الاستماع';
+      setFeedback(state.nativeOnDevice ? 'المستمع المحلي يعمل دون اتصال… اقرأ بسرعة طبيعية.' : 'أستمع إليك عبر خدمة الكلام المتاحة…', 'good');
+      await plugin.start({language:'ar-SA'});
+      return true;
+    } catch (_) {
+      state.nativeListeners.forEach(listener => listener?.remove?.()); state.nativeListeners = []; state.nativeMode = false; state.listening = false;
+      return false;
+    }
+  }
+  async function startListening() {
     if (!state.ayahs.length) { setFeedback('ابدأ جلسة واختر سورة أولًا قبل تشغيل الاستماع.', 'warn'); return; }
-    const Recognition = recognitionSupported();
-    if (!Recognition) { setFeedback('التعرف الصوتي غير متاح في هذا المتصفح. يمكنك استخدام الاختبارات النصية بدلًا منه.', 'warn'); return; }
     if (state.listening) { stopListening(); return; }
+    const plugin = nativeSpeechPlugin();
+    if (plugin && await startNativeListening(plugin)) return;
+    const Recognition = recognitionSupported();
+    if (!Recognition) { setFeedback('التعرف الصوتي غير متاح على هذا الجهاز. نزّل حزمة الكلام العربية أو استخدم الاختبارات النصية.', 'warn'); return; }
     const recognition = new Recognition(); state.recognition = recognition; state.listening = true; state.lastWrong = '';
     recognition.lang = 'ar-SA'; recognition.continuous = true; recognition.interimResults = false; recognition.maxAlternatives = 5;
     $('recitationListenBtn').textContent = '■ إيقاف الاستماع'; setFeedback('أستمع إليك… اقرأ بهدوء من حفظك.', 'good');
@@ -171,6 +232,13 @@
     state.listening = false;
     clearTimeout(state.restartTimer);
     state.restartTimer = null;
+    if (state.nativeMode) {
+      const plugin = nativeSpeechPlugin();
+      state.nativeListeners.forEach(listener => listener?.remove?.());
+      state.nativeListeners = [];
+      state.nativeMode = false;
+      if (plugin) plugin.stop().catch(() => {});
+    }
     if (state.recognition) { state.recognition.onend = null; try { state.recognition.stop(); } catch (_) {} }
     state.recognition = null;
     const button = $('recitationListenBtn'); if (button) button.textContent = '● استمع لي';
@@ -188,7 +256,7 @@
     saveError({surah:state.surahNumber, ayah:state.ayahs[state.ayahIndex].number, expected, heard, kind, createdAt:Date.now()});
     if (!state.wrongWords[state.ayahIndex]) state.wrongWords[state.ayahIndex] = new Set();
     state.wrongWords[state.ayahIndex].add(index);
-    const node = document.querySelector(`[data-word="${index}"]`);
+    const node = document.querySelector(`[data-ayah="${state.ayahIndex}"][data-word="${index}"]`);
     if (node) { node.textContent = escapeHtml(expected); node.classList.add('wrong','revealed'); }
   }
   function processSpeech(spoken) {

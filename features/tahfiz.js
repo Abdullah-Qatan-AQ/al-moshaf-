@@ -25,7 +25,12 @@
     const withoutArticle = value => value.startsWith('ال') && value.length > 3 ? value.slice(2) : value;
     if (withoutArticle(a) === withoutArticle(b)) return 0.94;
     if (a.length < 3 || b.length < 3) return 0;
-    return 1 - editDistance(a, b) / Math.max(a.length, b.length);
+    const score = 1 - editDistance(a, b) / Math.max(a.length, b.length);
+    // An inserted or missing Arabic letter can change the recitation meaning
+    // (for example مَلِك versus مَالِك). Do not let fuzzy matching promote
+    // that kind of difference to a correct answer.
+    if (a.length !== b.length) return Math.min(score, 0.44);
+    return score;
   }
   function isWordMatch(spoken, expected, score = wordSimilarity(spoken, expected)) {
     const length = Math.min(normalize(spoken).length, normalize(expected).length);
@@ -40,6 +45,9 @@
     let wordScore = 0;
     for (let index = 0; index < pairs; index += 1) wordScore += wordSimilarity(spoken[index], expected[index]);
     wordScore = pairs ? wordScore / pairs : 0;
+    // Keep exact joined/split phrases valid, but penalize a changed character
+    // count so a short/long-vowel substitution cannot pass as correct.
+    if (a.length !== b.length) return Math.min(compactScore, 0.44);
     return Math.max(compactScore, (compactScore * 0.62) + (wordScore * 0.38));
   }
   function bestChunk(spoken, expected, start) {
@@ -194,13 +202,14 @@
       // Arabic engines to emit a transient or unrelated word between chunks.
       if (chunk.score < 0.70) {
         const directScore = wordSimilarity(remaining[0], expected[state.wordIndex]);
-        if (directScore >= 0.46) {
+        if (directScore >= 0.35) {
           const target = expected[state.wordIndex];
           recordMistake(state.wordIndex, target, remaining[0]);
+          const lengthChanged = normalize(remaining[0]).length !== normalize(target).length;
           state.wordIndex += 1;
           remaining = remaining.slice(1);
           renderVerse();
-          setFeedback(`تنبيه: راجع كلمة «${target}».`, 'warn');
+          setFeedback(lengthChanged ? `تنبيه: تحقق من حرف المد في «${target}».` : `تنبيه: راجع كلمة «${target}».`, 'warn');
         }
         break;
       }

@@ -2,13 +2,13 @@
   <div class="recitation-hero">
     <div class="recitation-hero-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21H8v2h8v-2h-3v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></div>
     <div>
-      <p class="recitation-eyebrow">تسميع القرآن دون انتظار</p>
+      <p class="recitation-eyebrow">عرض التلاوة أثناء القراءة</p>
       <h1 id="recitationTitle">التحفيظ</h1>
-      <p class="recitation-hero-copy">اقرأ من حفظك، ودع التحفيظ يتابعك كلمة كلمة وينبهك في موضع الخطأ.</p>
+      <p class="recitation-hero-copy">اقرأ من حفظك، ويعرض لك Quran Lab ما سمعه النموذج أثناء التلاوة.</p>
     </div>
   </div>
 
-  <div class="recitation-notice" role="note"><strong>اقرأ بطريقتك:</strong> تظهر صفحة المصحف كاملة وتنكشف الآيات مع قراءتك. تُحفظ جلساتك وأخطاؤك على جهازك، والتنبيهات إرشادية.</div>
+  <div class="recitation-notice" role="note"><strong>اقرأ بطريقتك:</strong> يعمل النموذج على الجهاز ويعرض ما سمعه فقط. قد يخطئ التعرف الآلي، ولا يغني عن الشيخ أو المعلّم.</div>
 
   <div class="recitation-card recitation-setup-card">
     <div class="recitation-card-heading"><div><span class="recitation-kicker">ابدأ جلسة جديدة</span><h2>ماذا ستسمّع اليوم؟</h2></div><span class="recitation-live-dot" aria-hidden="true"></span></div>
@@ -26,14 +26,14 @@
     <div class="recitation-session-top"><div><span class="recitation-kicker" id="recitationSessionLabel">جلسة التسميع</span><h2 id="recitationSessionSurah">—</h2></div><span class="recitation-progress-pill" id="recitationProgress">٠٪</span></div>
     <div class="recitation-progress-track"><span id="recitationProgressBar"></span></div>
     <div class="recitation-verse-stage" id="recitationVerseStage" aria-live="polite"><p class="recitation-stage-label">اقرأ الصفحة من حفظك</p><div class="recitation-verse" id="recitationVerse"></div><p class="recitation-current-word" id="recitationCurrentWord">اضغط «استمع لي» ثم ابدأ القراءة بسرعة طبيعية</p></div>
-    <div class="recitation-feedback" id="recitationFeedback" role="status">ستظهر الملاحظات هنا أثناء القراءة.</div>
+    <div class="recitation-feedback" id="recitationFeedback" role="status">سيظهر هنا ما سمعه النموذج أثناء القراءة.</div>
     <div class="recitation-session-actions"><button type="button" class="recitation-primary" id="recitationListenBtn">● استمع لي</button><button type="button" class="recitation-secondary" id="recitationRepeatBtn">↻ تكرار الآية</button><button type="button" class="recitation-secondary" id="recitationStopBtn">إيقاف الجلسة</button></div>
-    <div class="recitation-disclosure">المقارنة آلية وقد تخطئ؛ جرّب إعادة الموضع إذا شعرت أن التنبيه غير صحيح.</div>
+    <div class="recitation-disclosure">Quran Lab يعرض مخرجات النموذج ولا يصدر حكمًا دينيًا على تلاوتك. قد يخطئ التعرف الآلي.</div>
   </div>
 
   <div class="recitation-two-col">
-    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌁</span><h2>مراجعة متباعدة</h2><p>تعود المواضع التي أخطأت فيها أقرب، وتبتعد المواضع التي أتقنتها.</p><button type="button" class="recitation-link" data-recitation-action="review">عرض خطة اليوم ←</button></article>
-    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌕</span><h2>أخطائي</h2><p><strong id="recitationErrorCount">٠</strong> موضعًا محفوظًا للمراجعة الشخصية.</p><button type="button" class="recitation-link" data-recitation-action="errors">فتح سجل الأخطاء ←</button></article>
+    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌁</span><h2>مراجعة متباعدة</h2><p>استخدم أسئلة المراجعة السريعة لمتابعة حفظك يدويًا.</p><button type="button" class="recitation-link" data-recitation-quiz="page">مراجعة الآية الحالية ←</button></article>
+    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌕</span><h2>ما سمعه النموذج</h2><p>تظهر النتيجة المرحلية في بطاقة الجلسة أثناء القراءة.</p><button type="button" class="recitation-link" data-recitation-quiz="missing">اختبر حفظك ←</button></article>
   </div>
 
   <div class="recitation-card recitation-tools-card"><div class="recitation-card-heading"><div><span class="recitation-kicker">اختبارات سريعة</span><h2>كما يختبرك المعلّم</h2></div><span class="recitation-mini-badge">بدون نت</span></div><div class="recitation-quiz-links"><button type="button" data-recitation-quiz="next">ما الآية التالية؟</button><button type="button" data-recitation-quiz="previous">ما الآية السابقة؟</button><button type="button" data-recitation-quiz="missing">أكمل الآية</button><button type="button" data-recitation-quiz="page">بدايات الصفحات</button></div><div id="recitationQuizArea" class="recitation-quiz-area" hidden></div></div>

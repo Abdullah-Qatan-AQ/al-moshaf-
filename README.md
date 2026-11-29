@@ -25,13 +25,15 @@ mkdir -p www/features
 cp features/*.html features/*.css features/*.js www/features/
 mkdir -p www/features/pages
 cp features/pages/*.html www/features/pages/
-mkdir -p www/models/whisper-base-ar-quran-web
-cp -R models/whisper-base-ar-quran-web/. www/models/whisper-base-ar-quran-web/
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py
+cp android-template/build.gradle android/build.gradle
+cp app/build.gradle android/app/build.gradle
+cp android-template/app/src/main/java/com/qatan/quranoffline/MainActivity.java android/app/src/main/java/com/qatan/quranoffline/MainActivity.java
+cp android-template/app/src/main/java/com/qatan/quranoffline/QuranLabPlugin.kt android/app/src/main/java/com/qatan/quranoffline/QuranLabPlugin.kt
 npx cap copy android
-(cd android && ./gradlew assembleDebug)
+(cd android && ./gradlew assembleDebug -PquranlabKey="$QURANLAB_KEY")
 ```
 
 لإنشاء نسخة محلية بقيم اختبارية دون تعديل المصدر؛ يحقن CI قيم النشر تلقائيًا:
@@ -39,8 +41,9 @@ npx cap copy android
 ```sh
 export APP_VERSION_NAME=dev APP_VERSION_CODE=1
 python3 scripts/configure_capacitor_android.py
-(cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
-  -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE")
+  (cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
+  -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE" \
+  -PquranlabKey="$QURANLAB_KEY")
 ```
 
 ## GitHub Actions والإصدار
@@ -54,13 +57,11 @@ python3 scripts/configure_capacitor_android.py
 
 صفحات التطبيق مفصولة إلى ملفات HTML مستقلة داخل `features/pages/`، ويُحمّلها التطبيق محليًا قبل التهيئة. غلاف التطبيق موجود في `features/layout.html`، والمنطق العام في `features/app.js`، والتنسيق العام في `styles.css`، وقسم التحفيظ وملفاته المساندة في `features/tahfiz.html` و`features/tahfiz.css` و`features/tahfiz.js`. تُنسخ ملفات الواجهة جميعها إلى `www/` عند البناء.
 
-### التعرف القرآني والحماية المرجعية
+### التعرف القرآني عبر Quran Lab
 
-يحتوي المستودع نفسه على النموذج المضغوط داخل `models/whisper-base-ar-quran-web/`. وهو [nael239/tasme3-whisper-base-ar-quran-web](https://huggingface.co/nael239/tasme3-whisper-base-ar-quran-web)، تحويل ONNX ديناميكي INT8 للنموذج الأصلي [tarteel-ai/whisper-base-ar-quran](https://huggingface.co/tarteel-ai/whisper-base-ar-quran) بترخيص Apache-2.0. يثبت الموصل revision النموذج ويحمّل encoder وdecoder من المسار المحلي، وتنسخ workflows المجلد كاملًا إلى `www/models/` أثناء بناء APK؛ لا يعتمد تشغيل النموذج على تنزيل الأوزان من الإنترنت.
+يستخدم Android SDK الرسمي `ai.quranlab:tajweedformer:4.0.5` عبر جسر Capacitor باسم `QuranLabPlugin`. النموذج مشفّر ويُنزّل ويدقّق بواسطة SDK عند أول استخدام (`client.model()`)، ثم يعمل على الجهاز؛ لا توجد أوزان أو ملفات Whisper داخل المستودع أو حزمة التطبيق. يحتاج أول تشغيل إلى اتصال، ويبلغ التنزيل التقريبي 55.5 MB، بينما يتطلب الاستخدام Android API 26 أو أحدث وبيئة ABI مناسبة.
 
-لا يعتبر ناتج Whisper نصًا مرجعيًا. الملف `features/recitation-guard.js` يقارن كل كلمة بالنص العثماني الذي تحمله قاعدة بيانات التطبيق، ويرفض اختلاف الحروف، ويبلغ عن التشكيل المفقود أو المختلف، ويسجل الإسقاط والتكرار بدل تحريك الموضع بصمت. لذلك فإن غياب التشكيل من ناتج محرك الكلام يُصنف «غير متحقق» لا «صحيحًا»؛ ولا يمكن لمحرك التعرف أن يصحح كلمة خاطئة من السياق.
-
-يحتاج التطبيق إلى runtime الخاص بـ Transformers.js، ويمكنه تنزيل runtime نفسه عند استخدام CDN، لكن أوزان النموذج موجودة داخل APK بعد البناء. يبقى جسر `NativeSpeech` الحالي مسارًا احتياطيًا للأجهزة التي لا تسمح بتشغيل WebAssembly، وتطبق عليه طبقة الحماية نفسها.
+تعرض شاشة التحفيظ ما يسمعه النموذج من `chunk.decoded.text` فقط. لا يقارن التطبيق النص الناتج بالنص القرآني ولا يصدر حكمًا أو درجة أو أخطاء تلاوة؛ يمكن إضافة محرك feedback موثق من Quran Lab لاحقًا إذا طُلب ذلك. يرسل SDK تحليلات مجهولة مفعّلة دائمًا، وقد يعرض للمتعلم ورقة Quran Lab لاختياره مشاركة التسجيلات؛ القرار لكل متعلم، وليس للتطبيق شاشة موافقة بديلة.
 
 ### التخزين دون اتصال
 
@@ -99,7 +100,7 @@ python3 scripts/check_repo_hygiene.py
 
 ## الجاهزية التجارية والخصوصية
 
-أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي والاتصالات الخارجية وعدم وجود حساب أو تحليلات في النسخة الحالية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت مصدر ورخصة كل محتوى خارجي، مع إبقاء إسناد Tafsir Center وTanzil، ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
+أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي وQuran Lab والاتصالات الخارجية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت مصدر ورخصة كل محتوى خارجي، مع إبقاء إسناد Tafsir Center وTanzil، ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
 
 ## البيانات والرخص
 

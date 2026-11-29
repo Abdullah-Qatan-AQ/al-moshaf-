@@ -94,12 +94,14 @@ jobs:
           cp features/*.html features/*.css features/*.js www/features/
           mkdir -p www/features/pages
           cp features/pages/*.html www/features/pages/
-          mkdir -p www/models/whisper-base-ar-quran-web
-          cp -R models/whisper-base-ar-quran-web/. www/models/whisper-base-ar-quran-web/
           npx cap add android
           npx cap sync android
+          python3 scripts/configure_capacitor_android.py
+          cp android-template/build.gradle android/build.gradle
+          cp app/build.gradle android/app/build.gradle
+          cp android-template/app/src/main/java/com/qatan/quranoffline/MainActivity.java android/app/src/main/java/com/qatan/quranoffline/MainActivity.java
+          cp android-template/app/src/main/java/com/qatan/quranoffline/QuranLabPlugin.kt android/app/src/main/java/com/qatan/quranoffline/QuranLabPlugin.kt
           python3 scripts/ensure_android_permissions.py
-          python3 scripts/ensure_native_speech.py
           # Use the repository icon; remove Capacitor's adaptive placeholder so
           # Android does not prefer it over the density PNGs below.
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
@@ -108,16 +110,17 @@ jobs:
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
           done
-          python3 scripts/configure_capacitor_android.py
           npx cap copy android
       - name: Build APK and AAB (unsigned release plus debug APK)
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          QURANLAB_KEY: ${{ secrets.QURANLAB_KEY }}
         run: |
           cd android
           ./gradlew --no-daemon assembleDebug assembleRelease bundleRelease \
-            -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE"
+            -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE" \
+            -PquranlabKey="$QURANLAB_KEY"
       - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
         with:

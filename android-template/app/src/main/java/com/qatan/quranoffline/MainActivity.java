@@ -7,7 +7,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(NativeSpeechPlugin.class);
+        registerPlugin(QuranLabPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -1,0 +1,133 @@
+package com.qatan.quranoffline
+
+import com.getcapacitor.JSObject
+import com.getcapacitor.Plugin
+import com.getcapacitor.PluginCall
+import com.getcapacitor.PluginMethod
+import com.getcapacitor.annotation.CapacitorPlugin
+import ai.quranlab.tajweedformer.TajweedClient
+import ai.quranlab.tajweedformer.TajweedError
+import ai.quranlab.tajweedformer.TajweedModel
+import ai.quranlab.tajweedformer.TajweedSession
+import ai.quranlab.tajweedformer.TajweedSessionOptions
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
+
+@CapacitorPlugin(name = "QuranLab")
+class QuranLabPlugin : Plugin() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var client: TajweedClient? = null
+    private var model: TajweedModel? = null
+    private var session: TajweedSession? = null
+
+    private fun client(): TajweedClient {
+        return client ?: TajweedClient(getContext(), BuildConfig.QURANLAB_KEY).also { client = it }
+    }
+
+    private suspend fun loadModel(): TajweedModel {
+        return model ?: client().model().also { model = it }
+    }
+
+    private fun errorObject(error: Throwable): JSObject {
+        val result = JSObject()
+        if (error is TajweedError) {
+            result.put("code", error.code)
+            result.put("message", error.message ?: error.code)
+            result.put("fix", error.fix)
+        } else {
+            result.put("code", "unknown")
+            result.put("message", error.message ?: "Quran Lab SDK error")
+        }
+        return result
+    }
+
+    private fun reject(call: PluginCall, error: Throwable) {
+        val details = errorObject(error)
+        notifyListeners("error", details)
+        call.reject(details.getString("message", "Quran Lab SDK error"), details.getString("code", "unknown"))
+    }
+
+    @PluginMethod
+    fun start(call: PluginCall) {
+        if (session != null) {
+            call.reject("A recitation session is already running", "session_open")
+            return
+        }
+        scope.launch {
+            try {
+                val activeModel = loadModel()
+                val activeSession = activeModel.listen(TajweedSessionOptions(endOnSilenceMs = 1500))
+                session = activeSession
+                call.resolve(JSObject().put("started", true))
+                activeSession.chunks.collect { chunk ->
+                    val data = JSObject()
+                    data.put("text", chunk.decoded.text)
+                    data.put("settled", chunk.decoded.settled)
+                    data.put("isFinal", chunk.decoded.isFinal)
+                    notifyListeners("chunk", data)
+                }
+            } catch (error: Throwable) {
+                reject(call, error)
+            } finally {
+                session = null
+                notifyListeners("ended", JSObject())
+            }
+        }
+    }
+
+    @PluginMethod
+    fun stop(call: PluginCall) {
+        scope.launch {
+            try {
+                session?.finish()
+                session = null
+                call.resolve(JSObject().put("stopped", true))
+            } catch (error: Throwable) {
+                reject(call, error)
+            }
+        }
+    }
+
+    @PluginMethod
+    fun diagnose(call: PluginCall) {
+        scope.launch {
+            try {
+                val diagnosis = client().diagnose().toJson()
+                call.resolve(JSObject().put("diagnosis", diagnosis))
+            } catch (error: Throwable) {
+                reject(call, error)
+            }
+        }
+    }
+
+    @PluginMethod
+    fun sample(call: PluginCall) {
+        scope.launch {
+            try {
+                val activeModel = loadModel()
+                val clip = activeModel.sampleClips.firstOrNull()
+                    ?: throw IllegalStateException("Quran Lab model has no sample clips")
+                val sampleSession = activeModel.listen(clip)
+                var finalText: String? = null
+                sampleSession.chunks.collect { chunk ->
+                    if (chunk.decoded.isFinal) {
+                        finalText = chunk.decoded.text
+                    }
+                }
+                sampleSession.finish()
+                call.resolve(JSObject().put("text", finalText ?: "").put("sample", clip.name))
+            } catch (error: Throwable) {
+                reject(call, error)
+            }
+        }
+    }
+
+    override fun handleOnDestroy() {
+        scope.cancel()
+        super.handleOnDestroy()
+    }
+}

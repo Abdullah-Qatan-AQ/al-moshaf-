@@ -9,6 +9,9 @@ def localProperties = new Properties()
 def localPropertiesFile = rootProject.file('local.properties')
 if (localPropertiesFile.exists()) localPropertiesFile.withInputStream { localProperties.load(it) }
 def quranLabKey = project.findProperty('quranlabKey') ?: localProperties.getProperty('QURANLAB_KEY', '') ?: System.getenv('QURANLAB_KEY') ?: ''
+if (!(quranLabKey ==~ /^qlk_v1_[a-z0-9][a-z0-9-]{1,38}[a-z0-9]_[A-Za-z0-9_-]{22}$/)) {
+    throw new GradleException('QURANLAB_KEY is missing or is not a valid Quran Lab app-key shape')
+}
 def releaseKeyStore = System.getenv('KEYSTORE')
 def releaseStorePassword = System.getenv('STORE_PASSWORD')
 def releaseKeyPassword = System.getenv('KEY_PASSWORD')

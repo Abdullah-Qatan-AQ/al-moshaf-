@@ -138,6 +138,8 @@ jobs:
           cp features/*.html features/*.css features/*.js www/features/
           mkdir -p www/features/pages
           cp features/pages/*.html www/features/pages/
+          mkdir -p www/models/whisper-base-ar-quran-web
+          cp -R models/whisper-base-ar-quran-web/. www/models/whisper-base-ar-quran-web/
           npx cap add android
           npx cap sync android
           python3 scripts/ensure_android_permissions.py

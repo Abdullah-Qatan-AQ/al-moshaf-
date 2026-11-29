@@ -52,6 +52,15 @@ The interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts
 
 The generated Capacitor Android project uses AndroidX and Capacitor Android libraries. AndroidX is distributed under Apache License 2.0; review notices in the exact generated dependency graph when producing a release. This generated Gradle dependency graph is not represented by the npm lockfile inventory above.
 
+## Quran speech model
+
+The repository vendors `nael239/tasme3-whisper-base-ar-quran-web`, an ONNX
+dynamic INT8 conversion of `tarteel-ai/whisper-base-ar-quran`, in
+`models/whisper-base-ar-quran-web/`. The upstream model and conversion are
+licensed Apache-2.0. Preserve the upstream attribution and license when
+redistributing the APK. The model source and pinned revision are documented in
+`models/whisper-base-ar-quran-web/README.md`.
+
 ## Quran, translation, and tafsir content
 
 - Unified data repository: [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) provides Arabic Quran pages, Tafsir Center datasets, Tanzil English and Indonesian translations, and the Al-Jami Al-Wajiz commentary.

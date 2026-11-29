@@ -1,67 +1,21 @@
 (function () {
   'use strict';
-  const state = { ready:false, mode:'recite', surahNumber:1, ayahs:[], ayahIndex:0, wordIndex:0, wrongWords:{}, listening:false, recognition:null, nativeMode:false, nativeOnDevice:false, nativeListeners:[], lastWrong:'', lastFinalTranscript:'', lastFinalAt:0, quizAyah:0, restartTimer:null };
+  const state = { ready:false, mode:'recite', surahNumber:1, ayahs:[], ayahIndex:0, wordIndex:0, wrongWords:{}, listening:false, recognition:null, nativeMode:false, nativeOnDevice:false, nativeListeners:[], lastWrong:'', lastFinalTranscript:'', lastFinalAt:0, quizAyah:0, restartTimer:null, guard:null };
   const $ = id => document.getElementById(id);
   const arabicDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-  const normalize = value => String(value || '').replace(/[ًٌٍَُِّْـٰٓٱۖۗۘۙۚۛۜ۝۞]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[أإآ]/g, 'ا').replace(/[؛،؟,.!؟:\-()[\]{}«»]/g, ' ').replace(/\s+/g, ' ').trim();
   const displayWords = text => String(text || '').replace(/[؛،؟,.!؟:\-()[\]{}«»]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-  const words = text => displayWords(text).map(normalize).filter(Boolean);
-  function editDistance(a, b) {
-    const previous = Array.from({length:b.length + 1}, (_, i) => i);
-    for (let i = 1; i <= a.length; i += 1) {
-      const current = [i];
-      for (let j = 1; j <= b.length; j += 1) current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      for (let j = 0; j < current.length; j += 1) previous[j] = current[j];
+  const words = text => displayWords(text).map(word => window.RecitationGuard ? window.RecitationGuard.stripMarks(word) : word).filter(Boolean);
+  function exactTranscriptScore(spoken) {
+    const expected = displayWords(state.ayahs[state.ayahIndex]?.text || '').slice(state.wordIndex);
+    const heard = displayWords(spoken || '');
+    if (!heard.length || !expected.length) return -100;
+    let score = 0;
+    for (let i = 0; i < Math.min(heard.length, expected.length); i += 1) {
+      if (window.RecitationGuard?.normalizeBase(heard[i]) === window.RecitationGuard?.normalizeBase(expected[i])) score += 1;
     }
-    return previous[b.length];
+    return score - Math.max(0, heard.length - expected.length) * 0.25;
   }
-  function wordSimilarity(spoken, expected) {
-    const a = normalize(spoken), b = normalize(expected);
-    if (!a || !b) return 0;
-    if (a === b) return 1;
-    // Speech engines may attach or drop the definite article, or join a short
-    // Quranic word to its neighbour. Keep this forgiving but never accept a
-    // one-letter match as a correct word.
-    const withoutArticle = value => value.startsWith('ال') && value.length > 3 ? value.slice(2) : value;
-    if (withoutArticle(a) === withoutArticle(b)) return 0.94;
-    if (a.length < 3 || b.length < 3) return 0;
-    const score = 1 - editDistance(a, b) / Math.max(a.length, b.length);
-    // An inserted or missing Arabic letter can change the recitation meaning
-    // (for example مَلِك versus مَالِك). Do not let fuzzy matching promote
-    // that kind of difference to a correct answer.
-    if (a.length !== b.length) return Math.min(score, 0.44);
-    return score;
-  }
-  function isWordMatch(spoken, expected, score = wordSimilarity(spoken, expected)) {
-    const length = Math.min(normalize(spoken).length, normalize(expected).length);
-    return score >= (length <= 4 ? 0.78 : 0.68);
-  }
-  function compactTokens(list) { return list.map(normalize).join(''); }
-  function phraseSimilarity(spoken, expected) {
-    const a = compactTokens(spoken), b = compactTokens(expected);
-    if (!a || !b) return 0;
-    const compactScore = a === b ? 1 : 1 - editDistance(a, b) / Math.max(a.length, b.length);
-    const pairs = Math.min(spoken.length, expected.length);
-    let wordScore = 0;
-    for (let index = 0; index < pairs; index += 1) wordScore += wordSimilarity(spoken[index], expected[index]);
-    wordScore = pairs ? wordScore / pairs : 0;
-    // Keep exact joined/split phrases valid, but penalize a changed character
-    // count so a short/long-vowel substitution cannot pass as correct.
-    if (a.length !== b.length) return Math.min(compactScore, 0.44);
-    return Math.max(compactScore, (compactScore * 0.62) + (wordScore * 0.38));
-  }
-  function bestChunk(spoken, expected, start) {
-    let best = { score:0, spokenCount:1, expectedCount:1, offset:0 };
-    for (let spokenCount = 1; spokenCount <= Math.min(3, spoken.length); spokenCount += 1) {
-      for (let expectedCount = 1; expectedCount <= Math.min(3, expected.length - start); expectedCount += 1) {
-        for (let offset = 0; offset <= Math.min(4, expected.length - start - expectedCount); offset += 1) {
-          const score = phraseSimilarity(spoken.slice(0, spokenCount), expected.slice(start + offset, start + offset + expectedCount));
-          if (score > best.score || (score === best.score && expectedCount > best.expectedCount)) best = { score, spokenCount, expectedCount, offset };
-        }
-      }
-    }
-    return best;
-  }
+  function transcriptAlignmentScore(spoken) { return exactTranscriptScore(displayWords(spoken).join(' ')); }
   const storedErrors = () => { try { return JSON.parse(localStorage.getItem('mq_recitation_errors') || '[]'); } catch (_) { return []; } };
   const saveError = item => { const errors = storedErrors(); const duplicate = errors.find(error => error.surah === item.surah && error.ayah === item.ayah && error.expected === item.expected && error.heard === item.heard && error.kind === item.kind); if (duplicate) { duplicate.lastSeen = item.createdAt; } else errors.unshift({...item, id: Date.now()}); localStorage.setItem('mq_recitation_errors', JSON.stringify(errors.slice(0, 200))); updateErrorCount(); };
   function updateErrorCount() { const el = $('recitationErrorCount'); if (el) el.textContent = arabicDigits(storedErrors().length); }
@@ -112,7 +66,7 @@
   function showSession() { $('recitationSession').hidden = false; $('recitationSessionSurah').textContent = $('recitationSurahSelect').selectedOptions[0]?.textContent || 'السورة'; $('recitationSessionLabel').textContent = state.mode === 'quiz' ? 'اختبار الحفظ' : 'جلسة التسميع'; renderVerse(); }
   async function start() {
     const btn = $('recitationStartBtn'); state.surahNumber = Number($('recitationSurahSelect').value); btn.disabled = true; btn.textContent = 'جارٍ تجهيز الآيات...';
-    try { state.ayahs = await loadSurah(state.surahNumber); state.ayahIndex = 0; state.wordIndex = 0; state.wrongWords = {}; state.lastWrong = ''; showSession(); setFeedback(state.mode === 'quiz' ? 'اختر سؤالًا من الأسفل أو ابدأ بالآية الحالية.' : 'اضغط «استمع لي» ثم اقرأ من حفظك.', ''); }
+    try { state.ayahs = await loadSurah(state.surahNumber); state.ayahIndex = 0; state.wordIndex = 0; state.wrongWords = {}; state.guard = window.RecitationGuard.create(displayWords(state.ayahs[0]?.text || '')); state.lastWrong = ''; showSession(); setFeedback(state.mode === 'quiz' ? 'اختر سؤالًا من الأسفل أو ابدأ بالآية الحالية.' : 'اضغط «استمع لي» ثم اقرأ من حفظك.', ''); }
     catch (error) { setFeedback(error.message === 'offline' ? 'هذه السورة غير موجودة في التخزين المحلي. نزّل صفحات القرآن أولًا أو اتصل بالإنترنت مرة واحدة.' : 'تعذر تجهيز السورة. حاول مرة أخرى.', 'warn'); }
     finally { btn.disabled = false; btn.innerHTML = 'ابدأ التسميع <span>←</span>'; }
   }
@@ -133,11 +87,11 @@
       state.nativeMode = true; state.nativeOnDevice = Boolean(availability.onDevice); state.listening = true; state.lastWrong = '';
       const handle = await plugin.addListener('result', event => {
         const best = chooseTranscript(event.transcripts || []);
-        const normalizedTranscript = normalize(best);
+        const normalizedTranscript = window.RecitationGuard.normalizeBase(best);
         const now = Date.now();
         if (!normalizedTranscript || (normalizedTranscript === state.lastFinalTranscript && now - state.lastFinalAt < 1800)) return;
         state.lastFinalTranscript = normalizedTranscript; state.lastFinalAt = now;
-        processSpeech(words(best));
+        processSpeech(best);
         if (state.listening) { clearTimeout(state.restartTimer); state.restartTimer = setTimeout(() => { if (state.listening) plugin.start({language:'ar-SA'}).catch(() => {}); }, 180); }
       });
       state.nativeListeners.push(handle);
@@ -185,12 +139,12 @@
           const score = transcriptAlignmentScore(words(candidate));
           if (score > bestScore) { bestScore = score; best = candidate; }
         }
-        const normalizedTranscript = normalize(best);
+        const normalizedTranscript = window.RecitationGuard.normalizeBase(best);
         const now = Date.now();
         if (!normalizedTranscript || (normalizedTranscript === state.lastFinalTranscript && now - state.lastFinalAt < 1800)) continue;
         state.lastFinalTranscript = normalizedTranscript;
         state.lastFinalAt = now;
-        processSpeech(words(best));
+        processSpeech(best);
       }
     };
     recognition.onerror = event => {
@@ -243,12 +197,6 @@
     state.recognition = null;
     const button = $('recitationListenBtn'); if (button) button.textContent = '● استمع لي';
   }
-  function transcriptAlignmentScore(spoken) {
-    if (!spoken.length || !state.ayahs[state.ayahIndex]) return -100;
-    const expected = tokensForCurrent();
-    const chunk = bestChunk(spoken, expected, state.wordIndex);
-    return chunk.score - (chunk.offset * 0.08);
-  }
   function recordMistake(index, expected, heard, kind = 'mismatch') {
     const key = `${state.ayahIndex}:${index}:${heard}:${kind}`;
     if (state.lastWrong === key) return;
@@ -259,58 +207,47 @@
     const node = document.querySelector(`[data-ayah="${state.ayahIndex}"][data-word="${index}"]`);
     if (node) { node.textContent = escapeHtml(expected); node.classList.add('wrong','revealed'); }
   }
-  function processSpeech(spoken) {
-    if (!spoken.length || !state.ayahs[state.ayahIndex]) return;
-    let remaining = spoken.slice();
-    while (remaining.length && state.ayahs[state.ayahIndex]) {
-      const expected = tokensForCurrent();
-      if (state.wordIndex >= expected.length) { nextAyah(); continue; }
-      const chunk = bestChunk(remaining, expected, state.wordIndex);
-      // Do not punish a low-confidence Web Speech guess. It is common for
-      // Arabic engines to emit a transient or unrelated word between chunks.
-      if (chunk.score < 0.70) {
-        const directScore = wordSimilarity(remaining[0], expected[state.wordIndex]);
-        if (directScore >= 0.35) {
-          const target = expected[state.wordIndex];
-          recordMistake(state.wordIndex, target, remaining[0]);
-          const lengthChanged = normalize(remaining[0]).length !== normalize(target).length;
-          state.wordIndex += 1;
-          remaining = remaining.slice(1);
-          renderVerse();
-          setFeedback(lengthChanged ? `تنبيه: تحقق من حرف المد في «${target}».` : `تنبيه: راجع كلمة «${target}».`, 'warn');
-        }
-        break;
-      }
-      const heard = remaining.slice(0, chunk.spokenCount).join(' ');
-      if (chunk.offset > 0) {
-        const skipped = expected.slice(state.wordIndex, state.wordIndex + chunk.offset);
-        skipped.forEach((missing, offset) => recordMistake(state.wordIndex + offset, missing, heard, 'skipped'));
-        state.wordIndex += chunk.offset;
-        setFeedback(`تنبيه: تم تجاوز ${arabicDigits(skipped.length)} كلمة؛ راجع الموضع المعلّم.`, 'warn');
-      }
-      state.wordIndex += chunk.expectedCount;
-      state.lastWrong = '';
-      remaining = remaining.slice(chunk.spokenCount);
-      renderVerse();
-      if (state.wordIndex >= expected.length) {
-        nextAyah();
-      } else {
-        setFeedback('صحيح — واصل القراءة.', 'good');
+  function processSpeech(transcript) {
+    if (!transcript || !state.ayahs[state.ayahIndex] || !state.guard) return;
+    const result = state.guard.consume(transcript, state.wordIndex);
+    if (result.ignored) return;
+    for (const event of result.events) {
+      if (event.kind === 'exact' || event.kind === 'unvocalized') {
+        state.wordIndex = event.index + 1;
+        if (event.kind === 'unvocalized') {
+          recordMistake(event.index, event.expected, event.heard, 'diacritic-unverified');
+          setFeedback(`الكلمة صحيحة حرفياً، لكن التشكيل غير موجود في ناتج التعرف: «${event.expected}».`, 'warn');
+        } else setFeedback('صحيح — واصل القراءة.', 'good');
+      } else if (event.kind === 'diacritic-mismatch') {
+        state.wordIndex = event.index + 1;
+        recordMistake(event.index, event.expected, event.heard, 'diacritic-mismatch');
+        setFeedback(`تنبيه تشكيل: نُطق «${event.heard}» بينما المرجع «${event.expected}».`, 'warn');
+      } else if (event.kind === 'missing') {
+        recordMistake(event.index, event.expected, event.heard, 'missing');
+        setFeedback(`نقص: لم تُسمع كلمة «${event.expected}».`, 'warn');
+      } else if (event.kind === 'mismatch') {
+        state.wordIndex = event.index + 1;
+        recordMistake(event.index, event.expected, event.heard, 'mismatch');
+        setFeedback(`خطأ: سُمعت «${event.heard}» والمتوقع «${event.expected}». لم يُجرَ تصحيح تلقائي.`, 'warn');
       }
     }
+    state.wordIndex = Math.max(state.wordIndex, result.cursor);
+    renderVerse();
+    if (state.wordIndex >= displayWords(state.ayahs[state.ayahIndex].text).length) nextAyah();
   }
   function repeatAyah() {
     if (!state.ayahs.length) { setFeedback('ابدأ جلسة واختر سورة أولًا لتكرار الآية.', 'warn'); return; }
     const restartRecognition = state.listening;
     stopListening();
     state.wordIndex = 0;
+    state.guard = window.RecitationGuard.create(displayWords(state.ayahs[state.ayahIndex]?.text || ''));
     delete state.wrongWords[state.ayahIndex];
     state.lastWrong = '';
     renderVerse();
     setFeedback(`أعيدت الآية ${arabicDigits(state.ayahIndex + 1)}؛ ابدأ التسميع من جديد.`, 'good');
     if (restartRecognition) setTimeout(() => { if (!state.listening) startListening(); }, 120);
   }
-  function nextAyah() { if (state.ayahIndex >= state.ayahs.length - 1) { stopListening(); setFeedback('اكتمل التسميع — بارك الله في حفظك.', 'good'); if ($('recitationCurrentWord')) $('recitationCurrentWord').textContent = 'انتهت السورة تلقائيًا'; return; } state.ayahIndex += 1; state.wordIndex = 0; state.lastWrong = ''; renderVerse(); }
+  function nextAyah() { if (state.ayahIndex >= state.ayahs.length - 1) { stopListening(); setFeedback('اكتمل التسميع — بارك الله في حفظك.', 'good'); if ($('recitationCurrentWord')) $('recitationCurrentWord').textContent = 'انتهت السورة تلقائيًا'; return; } state.ayahIndex += 1; state.wordIndex = 0; state.guard = window.RecitationGuard.create(displayWords(state.ayahs[state.ayahIndex]?.text || '')); state.lastWrong = ''; renderVerse(); }
   function quiz(type) { if (!state.ayahs.length) { setFeedback('ابدأ جلسة واختر سورة أولًا لتفعيل الاختبار.', 'warn'); return; } const current = state.ayahs[state.quizAyah % state.ayahs.length]; const previous = state.ayahs[(state.quizAyah - 1 + state.ayahs.length) % state.ayahs.length]; const next = state.ayahs[(state.quizAyah + 1) % state.ayahs.length]; const area = $('recitationQuizArea'); area.hidden = false; let prompt = '', answer = '';
     if (type === 'next') { prompt = `ما الآية التالية للآية ${arabicDigits(current.number)}؟`; answer = next.text; } else if (type === 'previous') { prompt = `ما الآية السابقة للآية ${arabicDigits(current.number)}؟`; answer = previous.text; } else if (type === 'missing') { const list = displayWords(current.text); const hidden = list[Math.floor(list.length / 2)]; prompt = `أكمل الآية ${arabicDigits(current.number)}: ${escapeHtml(current.text).replace(escapeHtml(hidden), 'ـــــــ')}`; answer = `الكلمة الناقصة: ${hidden}`; } else { prompt = `هذه الآية في سورة ${escapeHtml($('recitationSessionSurah').textContent)} — الآية ${arabicDigits(current.number)}`; answer = current.text; }
     area.innerHTML = `<div>${prompt}</div><button type="button" data-recitation-reveal>إظهار الإجابة</button><div class="recitation-quiz-answer" hidden>${escapeHtml(answer)}</div>`; area.querySelector('[data-recitation-reveal]').onclick = e => { e.currentTarget.nextElementSibling.hidden = false; e.currentTarget.disabled = true; }; state.quizAyah += 1;

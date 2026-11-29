@@ -25,6 +25,8 @@ mkdir -p www/features
 cp features/*.html features/*.css features/*.js www/features/
 mkdir -p www/features/pages
 cp features/pages/*.html www/features/pages/
+mkdir -p www/models/whisper-base-ar-quran-web
+cp -R models/whisper-base-ar-quran-web/. www/models/whisper-base-ar-quran-web/
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py
@@ -51,6 +53,14 @@ python3 scripts/configure_capacitor_android.py
 لا تُعدّل ملفات `android/` أو `www/` مباشرة؛ أي تعديل دائم يجب أن يكون في المصدر أو في أحد السكربتات المتعقبة.
 
 صفحات التطبيق مفصولة إلى ملفات HTML مستقلة داخل `features/pages/`، ويُحمّلها التطبيق محليًا قبل التهيئة. غلاف التطبيق موجود في `features/layout.html`، والمنطق العام في `features/app.js`، والتنسيق العام في `styles.css`، وقسم التحفيظ وملفاته المساندة في `features/tahfiz.html` و`features/tahfiz.css` و`features/tahfiz.js`. تُنسخ ملفات الواجهة جميعها إلى `www/` عند البناء.
+
+### التعرف القرآني والحماية المرجعية
+
+يحتوي المستودع نفسه على النموذج المضغوط داخل `models/whisper-base-ar-quran-web/`. وهو [nael239/tasme3-whisper-base-ar-quran-web](https://huggingface.co/nael239/tasme3-whisper-base-ar-quran-web)، تحويل ONNX ديناميكي INT8 للنموذج الأصلي [tarteel-ai/whisper-base-ar-quran](https://huggingface.co/tarteel-ai/whisper-base-ar-quran) بترخيص Apache-2.0. يثبت الموصل revision النموذج ويحمّل encoder وdecoder من المسار المحلي، وتنسخ workflows المجلد كاملًا إلى `www/models/` أثناء بناء APK؛ لا يعتمد تشغيل النموذج على تنزيل الأوزان من الإنترنت.
+
+لا يعتبر ناتج Whisper نصًا مرجعيًا. الملف `features/recitation-guard.js` يقارن كل كلمة بالنص العثماني الذي تحمله قاعدة بيانات التطبيق، ويرفض اختلاف الحروف، ويبلغ عن التشكيل المفقود أو المختلف، ويسجل الإسقاط والتكرار بدل تحريك الموضع بصمت. لذلك فإن غياب التشكيل من ناتج محرك الكلام يُصنف «غير متحقق» لا «صحيحًا»؛ ولا يمكن لمحرك التعرف أن يصحح كلمة خاطئة من السياق.
+
+يحتاج التطبيق إلى runtime الخاص بـ Transformers.js، ويمكنه تنزيل runtime نفسه عند استخدام CDN، لكن أوزان النموذج موجودة داخل APK بعد البناء. يبقى جسر `NativeSpeech` الحالي مسارًا احتياطيًا للأجهزة التي لا تسمح بتشغيل WebAssembly، وتطبق عليه طبقة الحماية نفسها.
 
 ### التخزين دون اتصال
 

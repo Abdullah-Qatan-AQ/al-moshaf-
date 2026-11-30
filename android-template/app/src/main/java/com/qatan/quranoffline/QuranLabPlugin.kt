@@ -98,20 +98,27 @@ class QuranLabPlugin : Plugin() {
         }
         startInProgress = true
         startJob = scope.launch {
+            var startCallResolved = false
+            fun resolveStart(started: Boolean) {
+                if (!startCallResolved) {
+                    startCallResolved = true
+                    call.resolve(JSObject().put("started", started))
+                }
+            }
             try {
                 val activeModel = loadModel()
                 if (cancelRequested) {
-                    call.resolve(JSObject().put("started", false))
+                    resolveStart(false)
                     return@launch
                 }
                 val activeSession = activeModel.listen(TajweedSessionOptions(endOnSilenceMs = 1500))
                 if (cancelRequested) {
                     activeSession.finish()
-                    call.resolve(JSObject().put("started", false))
+                    resolveStart(false)
                     return@launch
                 }
                 session = activeSession
-                call.resolve(JSObject().put("started", true))
+                resolveStart(true)
                 activeSession.chunks.collect { chunk ->
                     val data = JSObject()
                     data.put("text", chunk.decoded.text)
@@ -120,9 +127,9 @@ class QuranLabPlugin : Plugin() {
                     notifyListeners("chunk", data)
                 }
             } catch (error: CancellationException) {
-                call.resolve(JSObject().put("started", false))
+                resolveStart(false)
             } catch (error: Throwable) {
-                reject(call, error)
+                if (startCallResolved) notifyListeners("error", errorObject(error)) else reject(call, error)
             } finally {
                 session = null
                 startInProgress = false

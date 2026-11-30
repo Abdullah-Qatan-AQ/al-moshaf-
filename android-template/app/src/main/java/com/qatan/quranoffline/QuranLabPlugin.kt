@@ -16,8 +16,6 @@ import ai.quranlab.tajweedformer.TajweedSession
 import ai.quranlab.tajweedformer.TajweedSessionOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
@@ -29,10 +27,6 @@ class QuranLabPlugin : Plugin() {
     private var client: TajweedClient? = null
     private var model: TajweedModel? = null
     private var session: TajweedSession? = null
-    private var startJob: Job? = null
-    private var startInProgress = false
-    private var permissionPending = false
-    private var cancelRequested = false
 
     private fun client(): TajweedClient {
         return client ?: TajweedClient(getContext(), BuildConfig.QURANLAB_KEY).also { client = it }
@@ -63,13 +57,7 @@ class QuranLabPlugin : Plugin() {
 
     @PluginMethod
     fun start(call: PluginCall) {
-        if (startInProgress || permissionPending || session != null) {
-            call.reject("A recitation session is already starting or running", "session_open")
-            return
-        }
-        cancelRequested = false
         if (getPermissionState("audio") != PermissionState.GRANTED) {
-            permissionPending = true
             requestPermissionForAlias("audio", call, "audioPermissionCallback")
             return
         }
@@ -78,12 +66,6 @@ class QuranLabPlugin : Plugin() {
 
     @PermissionCallback
     private fun audioPermissionCallback(call: PluginCall) {
-        permissionPending = false
-        if (cancelRequested) {
-            cancelRequested = false
-            call.resolve(JSObject().put("started", false))
-            return
-        }
         if (getPermissionState("audio") != PermissionState.GRANTED) {
             call.reject("Microphone permission is required for recitation practice", "permission_denied")
             return
@@ -92,33 +74,16 @@ class QuranLabPlugin : Plugin() {
     }
 
     private fun startSession(call: PluginCall) {
-        if (startInProgress || session != null) {
-            call.reject("A recitation session is already starting or running", "session_open")
+        if (session != null) {
+            call.reject("A recitation session is already running", "session_open")
             return
         }
-        startInProgress = true
-        startJob = scope.launch {
-            var startCallResolved = false
-            fun resolveStart(started: Boolean) {
-                if (!startCallResolved) {
-                    startCallResolved = true
-                    call.resolve(JSObject().put("started", started))
-                }
-            }
+        scope.launch {
             try {
                 val activeModel = loadModel()
-                if (cancelRequested) {
-                    resolveStart(false)
-                    return@launch
-                }
                 val activeSession = activeModel.listen(TajweedSessionOptions(endOnSilenceMs = 1500))
-                if (cancelRequested) {
-                    activeSession.finish()
-                    resolveStart(false)
-                    return@launch
-                }
                 session = activeSession
-                resolveStart(true)
+                call.resolve(JSObject().put("started", true))
                 activeSession.chunks.collect { chunk ->
                     val data = JSObject()
                     data.put("text", chunk.decoded.text)
@@ -126,15 +91,10 @@ class QuranLabPlugin : Plugin() {
                     data.put("isFinal", chunk.decoded.isFinal)
                     notifyListeners("chunk", data)
                 }
-            } catch (error: CancellationException) {
-                resolveStart(false)
             } catch (error: Throwable) {
-                if (startCallResolved) notifyListeners("error", errorObject(error)) else reject(call, error)
+                reject(call, error)
             } finally {
                 session = null
-                startInProgress = false
-                startJob = null
-                cancelRequested = false
                 notifyListeners("ended", JSObject())
             }
         }
@@ -142,17 +102,10 @@ class QuranLabPlugin : Plugin() {
 
     @PluginMethod
     fun stop(call: PluginCall) {
-        cancelRequested = true
-        if (permissionPending) {
-            call.resolve(JSObject().put("stopped", true))
-            return
-        }
-        if (startInProgress && session == null) {
-            startJob?.cancel()
-        }
         scope.launch {
             try {
                 session?.finish()
+                session = null
                 call.resolve(JSObject().put("stopped", true))
             } catch (error: Throwable) {
                 reject(call, error)

@@ -1,14 +1,10 @@
 package com.qatan.quranoffline
 
-import android.Manifest
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
-import com.getcapacitor.annotation.Permission
-import com.getcapacitor.annotation.PermissionCallback
-import com.getcapacitor.PermissionState
 import ai.quranlab.tajweedformer.TajweedClient
 import ai.quranlab.tajweedformer.TajweedError
 import ai.quranlab.tajweedformer.TajweedModel
@@ -21,7 +17,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
-@CapacitorPlugin(name = "QuranLab", permissions = [Permission(alias = "audio", strings = [Manifest.permission.RECORD_AUDIO])])
+@CapacitorPlugin(name = "QuranLab")
 class QuranLabPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var client: TajweedClient? = null
@@ -57,19 +53,6 @@ class QuranLabPlugin : Plugin() {
 
     @PluginMethod
     fun start(call: PluginCall) {
-        if (getPermissionState("audio") != PermissionState.GRANTED) {
-            requestPermissionForAlias("audio", call, "audioPermissionCallback")
-            return
-        }
-        startSession(call)
-    }
-
-    @PermissionCallback
-    private fun audioPermissionCallback(call: PluginCall) {
-        if (getPermissionState("audio") != PermissionState.GRANTED) {
-            call.reject("Microphone permission is required for recitation practice", "permission_denied")
-            return
-        }
         startSession(call)
     }
 
@@ -79,10 +62,12 @@ class QuranLabPlugin : Plugin() {
             return
         }
         scope.launch {
+            var startCallResolved = false
             try {
                 val activeModel = loadModel()
                 val activeSession = activeModel.listen(TajweedSessionOptions(endOnSilenceMs = 1500))
                 session = activeSession
+                startCallResolved = true
                 call.resolve(JSObject().put("started", true))
                 activeSession.chunks.collect { chunk ->
                     val data = JSObject()
@@ -92,7 +77,11 @@ class QuranLabPlugin : Plugin() {
                     notifyListeners("chunk", data)
                 }
             } catch (error: Throwable) {
-                reject(call, error)
+                if (startCallResolved) {
+                    notifyListeners("error", errorObject(error))
+                } else {
+                    reject(call, error)
+                }
             } finally {
                 session = null
                 notifyListeners("ended", JSObject())

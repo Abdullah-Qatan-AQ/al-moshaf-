@@ -1,10 +1,14 @@
 package com.qatan.quranoffline
 
+import android.Manifest
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
+import com.getcapacitor.PermissionState
 import ai.quranlab.tajweedformer.TajweedClient
 import ai.quranlab.tajweedformer.TajweedError
 import ai.quranlab.tajweedformer.TajweedModel
@@ -17,7 +21,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
-@CapacitorPlugin(name = "QuranLab")
+@CapacitorPlugin(name = "QuranLab", permissions = [Permission(alias = "audio", strings = [Manifest.permission.RECORD_AUDIO])])
 class QuranLabPlugin : Plugin() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var client: TajweedClient? = null
@@ -53,6 +57,23 @@ class QuranLabPlugin : Plugin() {
 
     @PluginMethod
     fun start(call: PluginCall) {
+        if (getPermissionState("audio") != PermissionState.GRANTED) {
+            requestPermissionForAlias("audio", call, "audioPermissionCallback")
+            return
+        }
+        startSession(call)
+    }
+
+    @PermissionCallback
+    private fun audioPermissionCallback(call: PluginCall) {
+        if (getPermissionState("audio") != PermissionState.GRANTED) {
+            call.reject("Microphone permission is required for recitation practice", "permission_denied")
+            return
+        }
+        startSession(call)
+    }
+
+    private fun startSession(call: PluginCall) {
         if (session != null) {
             call.reject("A recitation session is already running", "session_open")
             return

@@ -1,42 +1,8 @@
 <section class="recitation-shell" aria-labelledby="recitationTitle">
-  <div class="recitation-hero">
-    <div class="recitation-hero-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21H8v2h8v-2h-3v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></div>
-    <div>
-      <p class="recitation-eyebrow">عرض التلاوة أثناء القراءة</p>
-      <h1 id="recitationTitle">التحفيظ</h1>
-      <p class="recitation-hero-copy">اقرأ من حفظك، ويعرض لك Quran Lab ما سمعه النموذج أثناء التلاوة.</p>
-    </div>
-  </div>
-
-  <div class="recitation-notice" role="note"><strong>اقرأ بطريقتك:</strong> يعمل النموذج على الجهاز ويعرض ما سمعه فقط. قد يخطئ التعرف الآلي، ولا يغني عن الشيخ أو المعلّم.</div>
-
-  <div class="recitation-card recitation-setup-card">
-    <div class="recitation-card-heading"><div><span class="recitation-kicker">ابدأ جلسة جديدة</span><h2>ماذا ستسمّع اليوم؟</h2></div><span class="recitation-live-dot" aria-hidden="true"></span></div>
-    <label class="recitation-label" for="recitationSurahSelect">السورة</label>
-    <select id="recitationSurahSelect" class="recitation-select"></select>
-    <div class="recitation-mode-grid" role="group" aria-label="نوع التسميع">
-      <button type="button" class="recitation-mode active" data-recitation-mode="recite"><span>◉</span><strong>تسميع بالصوت</strong><small>يتابع قراءتك كلمة كلمة</small></button>
-      <button type="button" class="recitation-mode" data-recitation-mode="quiz"><span>؟</span><strong>اختبر حفظك</strong><small>أسئلة قصيرة من الآيات</small></button>
-    </div>
-    <button type="button" class="recitation-primary" id="recitationStartBtn">ابدأ التسميع <span>←</span></button>
-
-  </div>
-
-  <div class="recitation-card recitation-session-card" id="recitationSession" hidden>
-    <div class="recitation-session-top"><div><span class="recitation-kicker" id="recitationSessionLabel">جلسة التسميع</span><h2 id="recitationSessionSurah">—</h2></div><span class="recitation-progress-pill" id="recitationProgress">٠٪</span></div>
-    <div class="recitation-progress-track"><span id="recitationProgressBar"></span></div>
-    <div class="recitation-verse-stage" id="recitationVerseStage" aria-live="polite"><p class="recitation-stage-label">اقرأ الصفحة من حفظك</p><div class="recitation-verse" id="recitationVerse"></div><p class="recitation-current-word" id="recitationCurrentWord">اضغط «استمع لي» ثم ابدأ القراءة بسرعة طبيعية</p></div>
-    <div class="recitation-feedback" id="recitationFeedback" role="status">سيظهر هنا ما سمعه النموذج أثناء القراءة.</div>
-    <div class="recitation-session-actions"><button type="button" class="recitation-primary" id="recitationListenBtn">● استمع لي</button><button type="button" class="recitation-secondary" id="recitationRepeatBtn">↻ تكرار الآية</button><button type="button" class="recitation-secondary" id="recitationStopBtn">إيقاف الجلسة</button></div>
-    <div class="recitation-disclosure">Quran Lab يعرض مخرجات النموذج ولا يصدر حكمًا دينيًا على تلاوتك. قد يخطئ التعرف الآلي.</div>
-  </div>
-
-  <div class="recitation-two-col">
-    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌁</span><h2>مراجعة متباعدة</h2><p>استخدم أسئلة المراجعة السريعة لمتابعة حفظك يدويًا.</p><button type="button" class="recitation-link" data-recitation-quiz="page">مراجعة الآية الحالية ←</button></article>
-    <article class="recitation-card recitation-feature-card"><span class="recitation-feature-icon">⌕</span><h2>ما سمعه النموذج</h2><p>تظهر النتيجة المرحلية في بطاقة الجلسة أثناء القراءة.</p><button type="button" class="recitation-link" data-recitation-quiz="missing">اختبر حفظك ←</button></article>
-  </div>
-
-  <div class="recitation-card recitation-tools-card"><div class="recitation-card-heading"><div><span class="recitation-kicker">اختبارات سريعة</span><h2>كما يختبرك المعلّم</h2></div><span class="recitation-mini-badge">بدون نت</span></div><div class="recitation-quiz-links"><button type="button" data-recitation-quiz="next">ما الآية التالية؟</button><button type="button" data-recitation-quiz="previous">ما الآية السابقة؟</button><button type="button" data-recitation-quiz="missing">أكمل الآية</button><button type="button" data-recitation-quiz="page">بدايات الصفحات</button></div><div id="recitationQuizArea" class="recitation-quiz-area" hidden></div></div>
-
-  <div class="recitation-footnote">التحفيظ أداة مساعدة للحفظ، وليس بديلًا عن الشيخ أو المعلّم. راجع النص الموروث من مصادره المرخّصة عند الحاجة.</div>
+  <div class="recitation-hero"><div class="recitation-hero-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21H8v2h8v-2h-3v-3.08A7 7 0 0 0 19 11h-1.7z"/></svg></div><div><p class="recitation-eyebrow">تدرّب من حفظك خطوةً خطوة</p><h1 id="recitationTitle">التحفيظ</h1><p class="recitation-hero-copy">أخفِ الآيات، سمّع لنفسك، ثم سجّل مستوى إتقانك لتُنظّم مراجعتك القادمة.</p></div></div>
+  <div class="recitation-notice" role="note"><strong>تنبيه:</strong> التفريغ الصوتي مساعد تقريبي، وليس مصحفاً محققاً ولا حكماً على صحة التلاوة أو أحكام التجويد. اعتمد المصحف وراجع معلماً عند الالتباس.</div>
+  <div class="recitation-card recitation-setup-card"><div class="recitation-card-heading"><div><span class="recitation-kicker">جلسة الحفظ</span><h2>اختر السورة وابدأ</h2></div><span class="recitation-live-dot" aria-hidden="true"></span></div><label class="recitation-label" for="recitationSurahSelect">السورة</label><select id="recitationSurahSelect" class="recitation-select"></select><div class="recitation-mode-grid" role="group" aria-label="وضع التدريب"><button type="button" class="recitation-mode active" data-recitation-mode="memorize"><span>◉</span><strong>تسميع من الحفظ</strong><small>تُخفى الآيات حتى تختبر نفسك</small></button><button type="button" class="recitation-mode" data-recitation-mode="review"><span>↻</span><strong>مراجعة الآيات المستحقة</strong><small>ابدأ بما حان موعد مراجعته</small></button></div><button type="button" class="recitation-primary" id="recitationStartBtn">ابدأ التسميع <span>←</span></button></div>
+  <div class="recitation-card recitation-session-card" id="recitationSession" hidden><div class="recitation-session-top"><div><span class="recitation-kicker" id="recitationSessionLabel">جلسة الحفظ</span><h2 id="recitationSessionSurah">—</h2></div><span class="recitation-progress-pill" id="recitationProgress">٠٪</span></div><div class="recitation-progress-track"><span id="recitationProgressBar"></span></div><div class="recitation-verse-stage" id="recitationVerseStage" aria-live="polite"><p class="recitation-stage-label">حاول التسميع قبل كشف النص</p><div class="recitation-verse" id="recitationVerse"></div><p class="recitation-current-word" id="recitationCurrentWord"></p></div><div class="recitation-controls"><button type="button" class="recitation-secondary" id="recitationRevealBtn" aria-pressed="false">إظهار الآيات</button><button type="button" class="recitation-secondary" id="recitationTajweedBtn" aria-pressed="false">وضع التجويد: إيقاف</button></div><div class="recitation-tajweed-guide" id="recitationTajweedGuide" hidden><strong>مفاتيح للمراجعة مع معلّم:</strong><span>أحكام النون الساكنة والتنوين: إظهار، إدغام، إقلاب، إخفاء.</span><span>أحكام الميم الساكنة: إظهار شفوي، إدغام شفوي، إخفاء شفوي.</span><span>المدود ومخارج الحروف وصفاتها تُراجع بالسماع والمشافهة.</span><small>هذا دليل تذكيري فقط؛ التطبيق لا يحدد مواضع الأحكام ولا يشخّص أخطاء التجويد آلياً.</small></div><div class="recitation-feedback" id="recitationFeedback" role="status">ابدأ المحاولة بنفسك، ثم اكشف النص للمراجعة.</div><div class="recitation-session-actions"><button type="button" class="recitation-primary" id="recitationListenBtn">● ابدأ التسميع الصوتي</button><button type="button" class="recitation-secondary" id="recitationPrevBtn">الآية السابقة</button><button type="button" class="recitation-secondary" id="recitationNextBtn">الآية التالية</button></div><div class="recitation-session-actions recitation-rating"><button type="button" data-review-rating="again">أعدها قريباً</button><button type="button" data-review-rating="good">جيدة</button><button type="button" data-review-rating="easy">متقنة</button></div><div class="recitation-disclosure">تُحفظ مواعيد المراجعة على هذا الجهاز فقط. لا يُرسل التسجيل إلى خادم التطبيق.</div><button type="button" class="recitation-secondary recitation-end" id="recitationStopBtn">إنهاء الجلسة</button></div>
+  <div class="recitation-card recitation-tools-card"><div class="recitation-card-heading"><div><span class="recitation-kicker">خطة المراجعة</span><h2>مراجعتك المتباعدة</h2></div><span class="recitation-mini-badge" id="recitationDueCount">٠ مستحقة</span></div><p class="recitation-review-copy" id="recitationReviewSummary">سجّل تقييمك بعد كل آية لتظهر هنا الآيات المستحقة.</p><div id="recitationReviewList" class="recitation-review-list"></div><div class="recitation-quiz-links"><button type="button" data-recitation-quiz="next">اختبر الآية التالية</button><button type="button" data-recitation-quiz="previous">اختبر الآية السابقة</button><button type="button" data-recitation-quiz="missing">أكمل كلمة ناقصة</button><button type="button" data-recitation-quiz="page">تذكّر بداية الآية</button></div><div id="recitationQuizArea" class="recitation-quiz-area" hidden></div></div>
+  <div class="recitation-footnote">التطبيق أداة مساعدة للحفظ، ولا يغني عن التلقي والمراجعة على شيخ أو معلّم متقن.</div>
 </section>

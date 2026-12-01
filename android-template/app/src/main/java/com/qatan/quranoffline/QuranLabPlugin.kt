@@ -1,5 +1,7 @@
 package com.qatan.quranoffline
 
+import android.util.Base64
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -7,9 +9,14 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import ai.quranlab.tajweedformer.TajweedClient
 import ai.quranlab.tajweedformer.TajweedError
+import ai.quranlab.tajweedformer.TajweedHead
+import ai.quranlab.tajweedformer.TajweedHeads
 import ai.quranlab.tajweedformer.TajweedModel
 import ai.quranlab.tajweedformer.TajweedSession
 import ai.quranlab.tajweedformer.TajweedSessionOptions
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -23,6 +30,11 @@ class QuranLabPlugin : Plugin() {
     private var client: TajweedClient? = null
     private var model: TajweedModel? = null
     private var session: TajweedSession? = null
+    private var sessionSurah = 0
+    private var sessionAyah = 0
+    private var sessionContext = ""
+    private var speechSeen = false
+    private var finishedPayload: CompletableDeferred<JSObject>? = null
 
     private fun client(): TajweedClient {
         return client ?: TajweedClient(getContext(), BuildConfig.QURANLAB_KEY).also { client = it }
@@ -61,21 +73,46 @@ class QuranLabPlugin : Plugin() {
             call.reject("A recitation session is already running", "session_open")
             return
         }
+        val surah = call.data.optInt("surah", 0)
+        val ayah = call.data.optInt("ayah", 0)
+        if (surah !in 1..114 || ayah < 1) {
+            call.reject("A valid surah and ayah are required", "reference_missing")
+            return
+        }
         scope.launch {
             var startCallResolved = false
             try {
                 val activeModel = loadModel()
-                val activeSession = activeModel.listen(TajweedSessionOptions(endOnSilenceMs = 1500))
+                val context = activeModel.defaultContext
+                synchronized(this@QuranLabPlugin) {
+                    sessionSurah = surah
+                    sessionAyah = ayah
+                    sessionContext = context
+                    speechSeen = false
+                    finishedPayload = null
+                }
+                val activeSession = activeModel.listen(
+                    TajweedSessionOptions(
+                        context = context,
+                        endOnSilenceMs = 1500,
+                        heads = listOf("log_probs", "inter1_log_probs")
+                    )
+                )
                 session = activeSession
                 startCallResolved = true
                 call.resolve(JSObject().put("started", true))
                 activeSession.chunks.collect { chunk ->
-                    val data = JSObject()
-                    data.put("text", chunk.decoded.text)
-                    data.put("settled", chunk.decoded.settled)
-                    data.put("isFinal", chunk.decoded.isFinal)
+                    val data = JSObject().put("speech", chunk.speech)
+                    if (chunk.speech) {
+                        speechSeen = true
+                        val wordCount = chunk.decoded.text.trim()
+                            .split(Regex("\\s+"))
+                            .count { it.isNotBlank() }
+                        if (wordCount > 0) data.put("wordPosition", wordCount - 1)
+                    }
                     notifyListeners("chunk", data)
                 }
+                finishAndNotify(activeModel, activeSession, surah, ayah, context)
             } catch (error: Throwable) {
                 if (startCallResolved) {
                     notifyListeners("error", errorObject(error))
@@ -89,13 +126,96 @@ class QuranLabPlugin : Plugin() {
         }
     }
 
+    private fun encodeHead(head: TajweedHead?): JSObject? {
+        if (head == null) return null
+        val bytes = ByteBuffer.allocate(head.values.size * Float.SIZE_BYTES)
+            .order(ByteOrder.LITTLE_ENDIAN)
+        head.values.forEach(bytes::putFloat)
+        return JSObject()
+            .put("frames", head.frames)
+            .put("classes", head.classes)
+            .put("float32leBase64", Base64.encodeToString(bytes.array(), Base64.NO_WRAP))
+    }
+
+    private suspend fun buildFinishedPayload(
+        activeModel: TajweedModel,
+        activeSession: TajweedSession,
+        surah: Int,
+        ayah: Int,
+        context: String
+    ): JSObject {
+        val heads: TajweedHeads = activeSession.finish()
+        val result = JSObject().put("hadSpeech", speechSeen).put("context", context)
+        val calibration = activeModel.calibration
+        result.put("calibrationSha256", calibration?.sha256 ?: "")
+        result.put("calibration", calibration?.json ?: "")
+
+        val headData = JSObject()
+        headData.put("log_probs", encodeHead(heads["log_probs"]))
+        headData.put("inter1_log_probs", encodeHead(heads["inter1_log_probs"]))
+        result.put("heads", headData)
+
+        val reference = activeModel.reference
+        if (reference == null) {
+            result.put("referenceError", "reference_missing")
+        } else {
+            try {
+                reference.fetch()
+                val units = JSArray()
+                reference.units(surah, ayah).forEach { units.put(it) }
+                result.put("units", units)
+            } catch (error: Throwable) {
+                result.put("referenceError", error.message ?: "reference_missing")
+            }
+        }
+        return result
+    }
+
+    private suspend fun finishAndNotify(
+        activeModel: TajweedModel,
+        activeSession: TajweedSession,
+        surah: Int,
+        ayah: Int,
+        context: String
+    ): JSObject {
+        val (gate, owner) = synchronized(this) {
+            val existing = finishedPayload
+            if (existing != null) {
+                existing to false
+            } else {
+                val created = CompletableDeferred<JSObject>()
+                finishedPayload = created
+                created to true
+            }
+        }
+        if (owner) {
+            try {
+                val payload = buildFinishedPayload(activeModel, activeSession, surah, ayah, context)
+                notifyListeners("finished", payload)
+                gate.complete(payload)
+            } catch (error: Throwable) {
+                gate.completeExceptionally(error)
+                throw error
+            }
+        }
+        return gate.await()
+    }
+
     @PluginMethod
     fun stop(call: PluginCall) {
+        val activeSession = session
+        val activeModel = model
+        val surah = sessionSurah
+        val ayah = sessionAyah
+        val context = sessionContext
+        if (activeSession == null || activeModel == null) {
+            call.resolve(JSObject().put("stopped", false))
+            return
+        }
         scope.launch {
             try {
-                session?.finish()
-                session = null
-                call.resolve(JSObject().put("stopped", true))
+                val finished = finishAndNotify(activeModel, activeSession, surah, ayah, context)
+                call.resolve(JSObject().put("stopped", true).put("finished", finished))
             } catch (error: Throwable) {
                 reject(call, error)
             }
@@ -124,9 +244,7 @@ class QuranLabPlugin : Plugin() {
                 val sampleSession = activeModel.listen(clip)
                 var finalText: String? = null
                 sampleSession.chunks.collect { chunk ->
-                    if (chunk.decoded.isFinal) {
-                        finalText = chunk.decoded.text
-                    }
+                    if (chunk.decoded.isFinal) finalText = chunk.decoded.text
                 }
                 sampleSession.finish()
                 call.resolve(JSObject().put("text", finalText ?: "").put("sample", clip.name))

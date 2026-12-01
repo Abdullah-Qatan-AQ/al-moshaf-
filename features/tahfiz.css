@@ -36,3 +36,19 @@
 @media(max-width:430px){.recitation-repeat-actions{grid-template-columns:1fr}.recitation-range-grid{gap:7px}}
 .recitation-repeat-track{height:6px;margin-top:10px;border-radius:99px;background:var(--bgc);overflow:hidden}
 .recitation-repeat-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--ac),var(--p));transition:width .2s ease}
+
+
+/* Neutral live position and explicitly unvalidated, opt-in feedback */
+.recitation-experimental-panel{margin-top:10px;padding:13px;border:1px solid rgba(212,168,67,.42);border-radius:14px;background:rgba(212,168,67,.07);color:var(--tx2);font-size:11px;line-height:1.7}
+.recitation-experimental-choice{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.recitation-experimental-choice input{width:19px;height:19px;flex:none;margin:2px 0 0;accent-color:var(--p)}
+.recitation-experimental-choice strong,.recitation-experimental-choice small{display:block}
+.recitation-experimental-choice strong{color:var(--p);font-size:12px}
+.recitation-experimental-choice small{margin-top:3px;color:var(--txm);font-size:10px}
+.recitation-experimental-panel>p{margin:8px 0 0;color:var(--txm);font-size:10px}
+.recitation-ayah-word{display:inline;border-radius:5px;padding:0 1px;transition:background-color .15s ease,border-color .15s ease}
+.recitation-ayah-word.current-place{border-bottom:2px solid var(--ac);background:rgba(212,168,67,.12)}
+.recitation-ayah-word.experimental-flag{border-bottom:2px dotted #b77a0b;background:rgba(212,168,67,.16)}
+.recitation-current-word{color:var(--txm)}
+.recitation-feedback.experimental{background:rgba(212,168,67,.11);color:var(--tx2)}
+.recitation-feedback.info{background:var(--bgs);color:var(--tx2)}

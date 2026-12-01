@@ -120,6 +120,8 @@
       state.listeners.push(await plugin.addListener('chunk', event => {
         const heard = String(event?.text || '').trim(); if (!heard) return;
         const expected = state.ayahs[state.ayahIndex]?.text || '', heardWords = normalize(heard).split(' ').filter(Boolean), expectedWords = normalize(expected).split(' ').filter(Boolean);
+        if (!event?.isFinal) return;
+        if (heardWords.length < Math.max(3, Math.min(4, expectedWords.length))) { feedback('المقطع قصير للمقارنة؛ أكمل التلاوة ثم أعد المحاولة.', ''); return; }
         const phraseCovered = heardWords.length >= Math.min(4, expectedWords.length) && expectedWords.slice(0, heardWords.length).join(' ').includes(heardWords.slice(0, Math.min(4, heardWords.length)).join(' '));
         feedback(phraseCovered ? 'يبدو أن جزءاً من التفريغ يوافق الآية. راجع النص بنفسك؛ النتيجة تقريبية.' : 'قد يكون التفريغ مختلفاً عن الآية المحددة؛ أعد المحاولة أو راجع المصحف. قد يكون الاختلاف من التعرف الصوتي.', phraseCovered ? 'good' : 'warn');
       }));

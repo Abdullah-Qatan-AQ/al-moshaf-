@@ -31,7 +31,7 @@ class QuranLabPlugin : Plugin() {
     private var model: TajweedModel? = null
     private var session: TajweedSession? = null
     private var sessionSurah = 0
-    private var sessionAyah = 0
+    private var sessionAyahs: List<Int> = emptyList()
     private var sessionContext = ""
     private var speechSeen = false
     private var finishedPayload: CompletableDeferred<JSObject>? = null
@@ -79,6 +79,13 @@ class QuranLabPlugin : Plugin() {
             call.reject("A valid surah and ayah are required", "reference_missing")
             return
         }
+        val ayahs = call.data.optJSONArray("ayahs")?.let { array ->
+            (0 until array.length()).mapNotNull { index -> array.optInt(index).takeIf { it > 0 } }
+        }?.takeIf { it.isNotEmpty() } ?: listOf(ayah)
+        if (ayahs.firstOrNull() != ayah || ayahs.zipWithNext().any { (first, second) -> second != first + 1 }) {
+            call.reject("A valid ayah range is required", "reference_missing")
+            return
+        }
         scope.launch {
             var startCallResolved = false
             try {
@@ -86,7 +93,7 @@ class QuranLabPlugin : Plugin() {
                 val context = activeModel.defaultContext
                 synchronized(this@QuranLabPlugin) {
                     sessionSurah = surah
-                    sessionAyah = ayah
+                    sessionAyahs = ayahs
                     sessionContext = context
                     speechSeen = false
                     finishedPayload = null
@@ -94,7 +101,7 @@ class QuranLabPlugin : Plugin() {
                 val activeSession = activeModel.listen(
                     TajweedSessionOptions(
                         context = context,
-                        endOnSilenceMs = 1500,
+                        endOnSilenceMs = 10000,
                         heads = listOf("log_probs", "inter1_log_probs")
                     )
                 )
@@ -112,7 +119,7 @@ class QuranLabPlugin : Plugin() {
                     }
                     notifyListeners("chunk", data)
                 }
-                finishAndNotify(activeModel, activeSession, surah, ayah, context)
+                finishAndNotify(activeModel, activeSession, surah, ayahs, context)
             } catch (error: Throwable) {
                 if (startCallResolved) {
                     notifyListeners("error", errorObject(error))
@@ -141,7 +148,7 @@ class QuranLabPlugin : Plugin() {
         activeModel: TajweedModel,
         activeSession: TajweedSession,
         surah: Int,
-        ayah: Int,
+        ayahs: List<Int>,
         context: String
     ): JSObject {
         val heads: TajweedHeads = activeSession.finish()
@@ -162,7 +169,10 @@ class QuranLabPlugin : Plugin() {
             try {
                 reference.fetch()
                 val units = JSArray()
-                reference.units(surah, ayah).forEach { units.put(it) }
+                ayahs.forEachIndexed { index, ayahNumber ->
+                    if (index > 0) units.put(1)
+                    reference.units(surah, ayahNumber).forEach { units.put(it) }
+                }
                 result.put("units", units)
             } catch (error: Throwable) {
                 result.put("referenceError", error.message ?: "reference_missing")
@@ -175,7 +185,7 @@ class QuranLabPlugin : Plugin() {
         activeModel: TajweedModel,
         activeSession: TajweedSession,
         surah: Int,
-        ayah: Int,
+        ayahs: List<Int>,
         context: String
     ): JSObject {
         val (gate, owner) = synchronized(this) {
@@ -190,7 +200,7 @@ class QuranLabPlugin : Plugin() {
         }
         if (owner) {
             try {
-                val payload = buildFinishedPayload(activeModel, activeSession, surah, ayah, context)
+                val payload = buildFinishedPayload(activeModel, activeSession, surah, ayahs, context)
                 notifyListeners("finished", payload)
                 gate.complete(payload)
             } catch (error: Throwable) {
@@ -206,7 +216,7 @@ class QuranLabPlugin : Plugin() {
         val activeSession = session
         val activeModel = model
         val surah = sessionSurah
-        val ayah = sessionAyah
+        val ayahs = sessionAyahs
         val context = sessionContext
         if (activeSession == null || activeModel == null) {
             call.resolve(JSObject().put("stopped", false))
@@ -214,7 +224,7 @@ class QuranLabPlugin : Plugin() {
         }
         scope.launch {
             try {
-                val finished = finishAndNotify(activeModel, activeSession, surah, ayah, context)
+                val finished = finishAndNotify(activeModel, activeSession, surah, ayahs, context)
                 call.resolve(JSObject().put("stopped", true).put("finished", finished))
             } catch (error: Throwable) {
                 reject(call, error)

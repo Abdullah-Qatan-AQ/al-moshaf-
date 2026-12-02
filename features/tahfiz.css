@@ -52,3 +52,7 @@
 .recitation-current-word{color:var(--txm)}
 .recitation-feedback.experimental{background:rgba(212,168,67,.11);color:var(--tx2)}
 .recitation-feedback.info{background:var(--bgs);color:var(--tx2)}
+
+/* Live position follows the current ayah without judging recitation. */
+.recitation-verse-stage{max-height:68vh;overflow-y:auto;scroll-behavior:smooth}
+.recitation-basmala{margin:2px 30px 2px 0;color:var(--txm);font:20px/1.8 var(--qf);text-align:center}

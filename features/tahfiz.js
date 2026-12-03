@@ -5,7 +5,7 @@
     ready:false, mode:'memorize', surahNumber:1, ayahs:[], ayahIndex:0,
     listening:false, plugin:null, listeners:[],
     revealed:false, liveReveal:false, tajweed:false, attempted:false, repeatPlan:null,
-    currentWord:0, positionKnown:false, feedbackFlags:[], experimentalEnabled:true, speechSeen:false,
+    currentWord:0, positionKnown:false, positionTracker:null, stableTokenIds:[], positionHintShown:false, feedbackFlags:[], experimentalEnabled:true, speechSeen:false,
     evaluating:false, feedbackPromise:null, finishedHandled:false,
     takeStartIndex:0, takeAyahs:[], repeatAttemptCounted:false
   };
@@ -82,7 +82,8 @@
     const verse = $('recitationVerse'); if (!verse) return;
     verse.innerHTML = state.ayahs.map((ayah,index) => {
       const parts = verseWords(ayah.text);
-      const position = index === state.ayahIndex && state.positionKnown ? state.currentWord : -1;
+      const isCurrentPlace = index === state.ayahIndex && state.positionKnown;
+      const position = isCurrentPlace ? state.currentWord : -1;
       const liveTakeIndex = index - state.takeStartIndex;
       const live = state.liveReveal && state.positionKnown && liveTakeIndex >= 0 && liveTakeIndex < state.takeAyahs.length;
       const showBasmala = state.revealed || (live && index <= state.ayahIndex);
@@ -100,12 +101,12 @@
         return alreadyReached ? renderWord(part,wordIndex) : '<span class="recitation-token pending" aria-hidden="true"></span>';
       }).join(' ');
       else text = '<span class="recitation-hidden-copy" aria-label="النص مخفي. سيظهر تدريجيًا مع القراءة."></span>';
-      const basmala = showBasmala && ayah.separateBasmalaText ? `<div class="recitation-basmala">${escapeHtml(ayah.separateBasmalaText)}</div>` : '';
+      const basmala = showBasmala && ayah.separateBasmalaText ? `<div class="recitation-basmala${isCurrentPlace && state.currentWord === -1 ? ' current-place' : ''}">${escapeHtml(ayah.separateBasmalaText)}</div>` : '';
       return `<div class="recitation-page-ayah ${index===state.ayahIndex?'active':''} ${index<state.ayahIndex?'completed':''} ${state.repeatPlan?.active && Number(ayah.number)===Number(state.repeatPlan.ayahNumber)?'repeat-target':''}"><span class="recitation-ayah-number">${arabicDigits(ayah.number)}</span>${basmala}<span class="recitation-ayah-text ${concealed?'concealed':''}">${text}</span></div>`;
     }).join('');
     if (state.listening) verse.querySelector('.recitation-page-ayah.active')?.scrollIntoView({block:'nearest',behavior:'smooth'});
     const current=state.ayahs[state.ayahIndex], percent=state.ayahs.length<2?0:Math.round(state.ayahIndex/(state.ayahs.length-1)*100);
-    if ($('recitationCurrentWord')) $('recitationCurrentWord').textContent=current?(state.positionKnown?`الموضع التقريبي: ${state.currentWord<0?'البسملة':`الكلمة ${arabicDigits(state.currentWord+1)}`} — مؤشر محايد`:`الآية ${arabicDigits(current.number)} من ${arabicDigits(state.ayahs.length)}`):'';
+    if ($('recitationCurrentWord')) $('recitationCurrentWord').textContent=current?(state.positionKnown?`موضع التعرّف: ${state.currentWord<0?'البسملة':`الكلمة ${arabicDigits(state.currentWord+1)}`} — مؤشر موقع فقط، لا حكم على التلاوة`:`الآية ${arabicDigits(current.number)} من ${arabicDigits(state.ayahs.length)}`):'';
     if ($('recitationProgress')) $('recitationProgress').textContent=`${arabicDigits(percent)}٪`;
     if ($('recitationProgressBar')) $('recitationProgressBar').style.width=`${percent}%`;
     const reveal=$('recitationRevealBtn'); if(reveal){reveal.textContent=state.revealed?'العودة للكشف التدريجي':'إظهار النص كاملًا';reveal.setAttribute('aria-pressed',String(state.revealed));}
@@ -160,7 +161,7 @@
     if(from>to){feedback('اجعل رقم البداية أقل من رقم النهاية.', 'warn');return;}
     btn.disabled=true;btn.textContent='جارٍ تجهيز الآيات...';
     try{
-      state.repeatPlan=null;state.attempted=false;state.currentWord=0;state.positionKnown=false;state.feedbackFlags=[];state.speechSeen=false;state.liveReveal=false;if($('recitationResults'))$('recitationResults').hidden=true;if($('recitationQuizArea'))$('recitationQuizArea').hidden=true;
+      state.repeatPlan=null;state.attempted=false;state.currentWord=0;state.positionKnown=false;state.positionTracker=null;state.stableTokenIds=[];state.positionHintShown=false;state.feedbackFlags=[];state.speechSeen=false;state.liveReveal=false;if($('recitationResults'))$('recitationResults').hidden=true;if($('recitationQuizArea'))$('recitationQuizArea').hidden=true;
       if(state.mode==='review'){
         const records=readReviews(),due=Object.keys(records).map(key=>({key,due:records[key]?.due})).filter(item=>!item.due||!Number.isFinite(Date.parse(item.due))||Date.parse(item.due)<=Date.now()).sort((a,b)=>String(a.due||'').localeCompare(String(b.due||'')))[0];
         if(due){const [surah,ayah]=due.key.split(':').map(Number);state.surahNumber=surah;$('recitationSurahSelect').value=String(surah);populateAyahRange(false);const full=await loadSurah(surah);state.ayahs=requireRange(full,ayah,ayah);state.ayahIndex=0;$('recitationFromAyah').value=String(ayah);$('recitationToAyah').value=String(ayah);}
@@ -298,6 +299,9 @@
     state.speechSeen = false;
     state.currentWord = 0;
     state.positionKnown = false;
+    state.positionTracker = null;
+    state.stableTokenIds = [];
+    state.positionHintShown = false;
     state.feedbackFlags = [];
     state.repeatAttemptCounted = false;
     state.revealed = false;
@@ -310,32 +314,29 @@
     if (button) { button.disabled = true; button.textContent = 'جارٍ تجهيز الاستماع…'; }
     try {
       state.listeners.push(await plugin.addListener('chunk', event => {
-        if (event?.speech !== true) return;
-        state.speechSeen = true;
+        if (event?.speech === true) state.speechSeen = true;
+        if (!state.speechSeen) return;
+        if (Array.isArray(event?.newStableTokenIds)) state.stableTokenIds.push(...event.newStableTokenIds);
+        const position = state.positionTracker?.update(state.stableTokenIds, state.stableTokenIds.length);
+        if (!position) {
+          if (!state.positionKnown && !state.positionHintShown) {
+            state.positionHintShown = true;
+            feedback(state.positionTracker
+              ? 'التقط المحرك الصوت؛ لم يتحدد موضع من الرموز المستقرة بعد. هذا لا يعني حكماً على القراءة.'
+              : 'التقط المحرك الصوت، لكن مرجع الموضع غير متاح في هذه الجلسة؛ لا يصدر حكم أثناء القراءة.', 'info');
+          }
+          return;
+        }
         state.liveReveal = true;
-        const count = state.takeAyahs.reduce((total, ayah) => total + takeWordCount(ayah), 0);
-        const position = Number(event.wordPosition);
-        if (count > 0 && Number.isFinite(position) && position >= 0) {
-          let remaining = Math.floor(position), takeOffset = 0, localWord = 0;
-          for (let takeIndex = 0; takeIndex < state.takeAyahs.length; takeIndex += 1) {
-            const takeCount = takeWordCount(state.takeAyahs[takeIndex]);
-            if (remaining < takeCount || takeIndex === state.takeAyahs.length - 1) {
-              takeOffset = takeIndex;
-              const ayah = state.takeAyahs[takeIndex];
-              const basmalaCount = verseWords(ayah.separateBasmalaText).length;
-              localWord = remaining < basmalaCount ? -1 : Math.min(Math.max(0, verseWords(ayah.text).length - 1), remaining - basmalaCount);
-              break;
-            }
-            remaining -= takeCount;
-          }
-          const nextAyah = state.takeStartIndex + takeOffset;
-          if (!state.positionKnown || nextAyah !== state.ayahIndex || localWord !== state.currentWord) {
-            state.ayahIndex = nextAyah;
-            state.currentWord = localWord;
-            state.positionKnown = true;
-            renderVerse();
-            feedback(`الموضع التقريبي: الآية ${arabicDigits(state.ayahs[nextAyah].number)}، الكلمة ${arabicDigits(localWord + 1)}. هذا مؤشر محايد فقط.`, 'info');
-          }
+        const nextAyah = position.ayahIndex;
+        const localWord = position.word;
+        if (nextAyah < 0 || nextAyah >= state.ayahs.length) return;
+        if (!state.positionKnown || nextAyah !== state.ayahIndex || localWord !== state.currentWord) {
+          state.ayahIndex = nextAyah;
+          state.currentWord = localWord;
+          state.positionKnown = true;
+          renderVerse();
+          feedback(`موضع التعرّف: الآية ${arabicDigits(state.ayahs[nextAyah].number)}، ${localWord < 0 ? 'البسملة' : `الكلمة ${arabicDigits(localWord + 1)}`}. مؤشر للموقع فقط، لا حكم على التلاوة.`, 'info');
         }
       }));
       state.listeners.push(await plugin.addListener('finished', event => { void queueFinished(event); }));
@@ -348,10 +349,16 @@
         state.listening = false; removeListeners(); state.plugin = null;
         if (button && !state.evaluating) { button.disabled = false; button.textContent = '● ابدأ التسميع الصوتي'; }
       }));
-      await plugin.start({ surah: state.surahNumber, ayah: Number(state.takeAyahs[0].number), ayahs: state.takeAyahs.map(ayah => Number(ayah.number)) });
+      const started = await plugin.start({
+        surah: state.surahNumber,
+        ayah: Number(state.takeAyahs[0].number),
+        ayahs: state.takeAyahs.map(ayah => Number(ayah.number)),
+        separateBasmalaAyahs: state.takeAyahs.filter(ayah => ayah.separateBasmalaText).map(ayah => Number(ayah.number))
+      });
+      state.positionTracker = window.QuranLabPosition?.createTracker(started?.positionReference, state.takeAyahs, state.takeStartIndex) || null;
       state.listening = true;
       if (button) { button.disabled = false; button.textContent = '■ إنهاء المحاولة'; }
-      feedback('بدأ الاستماع. تُتجاهل المقاطع التي لا يصنفها QuranLab كلاماً؛ ولا يظهر حكم أثناء القراءة.', 'info');
+      feedback('بدأ الاستماع. يتحرك موضع القراءة بحسب الرموز المستقرة ومرجع الآيات؛ لا يصدر حكم لحظي على التلاوة.', 'info');
     } catch (error) {
       state.listening = false; removeListeners(); state.plugin = null;
       if (button) { button.disabled = false; button.textContent = '● ابدأ التسميع الصوتي'; }

@@ -34,7 +34,9 @@ class QuranLabPlugin : Plugin() {
     private var sessionAyahs: List<Int> = emptyList()
     private var sessionContext = ""
     private var speechSeen = false
+    private var sentSettledTokenCount = 0
     private var finishedPayload: CompletableDeferred<JSObject>? = null
+    private data class PositionReference(val ayah: Int, val units: List<Int>, val basmalaWordCount: Int)
 
     private fun client(): TajweedClient {
         return client ?: TajweedClient(getContext(), BuildConfig.QURANLAB_KEY).also { client = it }
@@ -42,6 +44,69 @@ class QuranLabPlugin : Plugin() {
 
     private suspend fun loadModel(): TajweedModel {
         return model ?: client().model().also { model = it }
+    }
+
+    private fun firstWords(units: List<Int>, count: Int): List<Int> {
+        if (count <= 0) return emptyList()
+        val result = mutableListOf<Int>()
+        var bars = 0
+        for (unit in units) {
+            if (unit == 1) {
+                if (bars >= count - 1) break
+                bars += 1
+            }
+            result.add(unit)
+        }
+        return result
+    }
+
+    private fun startsWithUnits(units: List<Int>, prefix: List<Int>): Boolean {
+        return prefix.isNotEmpty() && units.size >= prefix.size && prefix.indices.all { units[it] == prefix[it] }
+    }
+
+    private fun joinUnitSequences(first: List<Int>, second: List<Int>): List<Int> {
+        val separator = if (first.lastOrNull() != 1 && second.firstOrNull() != 1) listOf(1) else emptyList()
+        return first + separator + second
+    }
+
+    private suspend fun loadPositionReference(
+        activeModel: TajweedModel,
+        surah: Int,
+        ayahs: List<Int>,
+        separateBasmalaAyahs: Set<Int>
+    ): List<PositionReference> {
+        val reference = activeModel.reference ?: return emptyList()
+        return try {
+            reference.fetch()
+            val basmalaUnits = firstWords(reference.units(1, 1).map { it.toInt() }, 4)
+            ayahs.map { ayahNumber ->
+                val units = reference.units(surah, ayahNumber).map { it.toInt() }
+                val hasSeparateBasmala = ayahNumber in separateBasmalaAyahs && basmalaUnits.isNotEmpty()
+                val positionUnits = if (hasSeparateBasmala && !startsWithUnits(units, basmalaUnits)) {
+                    joinUnitSequences(basmalaUnits, units)
+                } else {
+                    units
+                }
+                PositionReference(ayahNumber, positionUnits, if (hasSeparateBasmala) 4 else 0)
+            }
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    private fun positionReferenceJson(references: List<PositionReference>): JSArray {
+        val result = JSArray()
+        references.forEach { reference ->
+            val units = JSArray()
+            reference.units.forEach { units.put(it) }
+            result.put(
+                JSObject()
+                    .put("ayah", reference.ayah)
+                    .put("units", units)
+                    .put("basmalaWordCount", reference.basmalaWordCount)
+            )
+        }
+        return result
     }
 
     private fun errorObject(error: Throwable): JSObject {
@@ -82,6 +147,9 @@ class QuranLabPlugin : Plugin() {
         val ayahs = call.data.optJSONArray("ayahs")?.let { array ->
             (0 until array.length()).mapNotNull { index -> array.optInt(index).takeIf { it > 0 } }
         }?.takeIf { it.isNotEmpty() } ?: listOf(ayah)
+        val separateBasmalaAyahs = call.data.optJSONArray("separateBasmalaAyahs")?.let { array ->
+            (0 until array.length()).mapNotNull { index -> array.optInt(index).takeIf { it > 0 } }.toSet()
+        } ?: emptySet()
         if (ayahs.firstOrNull() != ayah || ayahs.zipWithNext().any { (first, second) -> second != first + 1 }) {
             call.reject("A valid ayah range is required", "reference_missing")
             return
@@ -90,12 +158,14 @@ class QuranLabPlugin : Plugin() {
             var startCallResolved = false
             try {
                 val activeModel = loadModel()
+                val positionReference = loadPositionReference(activeModel, surah, ayahs, separateBasmalaAyahs)
                 val context = activeModel.defaultContext
                 synchronized(this@QuranLabPlugin) {
                     sessionSurah = surah
                     sessionAyahs = ayahs
                     sessionContext = context
                     speechSeen = false
+                    sentSettledTokenCount = 0
                     finishedPayload = null
                 }
                 val activeSession = activeModel.listen(
@@ -107,16 +177,28 @@ class QuranLabPlugin : Plugin() {
                 )
                 session = activeSession
                 startCallResolved = true
-                call.resolve(JSObject().put("started", true))
+                call.resolve(
+                    JSObject()
+                        .put("started", true)
+                        .put("positionReference", positionReferenceJson(positionReference))
+                )
                 activeSession.chunks.collect { chunk ->
                     val data = JSObject().put("speech", chunk.speech)
                     if (chunk.speech) {
                         speechSeen = true
-                        val wordCount = chunk.decoded.text.trim()
-                            .split(Regex("\\s+"))
-                            .count { it.isNotBlank() }
-                        if (wordCount > 0) data.put("wordPosition", wordCount - 1)
                     }
+                    val decoded = chunk.decoded
+                    val settledCount = decoded.settled.coerceIn(0, decoded.tokens.size)
+                    val newStableTokenIds = JSArray()
+                    if (speechSeen) {
+                        // Preserve the cumulative decoder prefix until speech is first detected.
+                        val firstNewSettled = minOf(sentSettledTokenCount, settledCount)
+                        for (index in firstNewSettled until settledCount) newStableTokenIds.put(decoded.tokens[index].id)
+                        sentSettledTokenCount = settledCount
+                    }
+                    data.put("newStableTokenIds", newStableTokenIds)
+                        .put("settledCount", settledCount)
+                        .put("isFinal", decoded.isFinal)
                     notifyListeners("chunk", data)
                 }
                 finishAndNotify(activeModel, activeSession, surah, ayahs, context)

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'quran-v4';
-const assets = ['/', '/index.html', '/styles.css', '/features/layout.html', '/features/app.js', '/features/tahfiz.html', '/features/tahfiz.css', '/features/tahfiz.js', ...['home','reader','bookmarks','search','athkar','names','athkarReader','counter','download','notes','settings','stats','juz','tafsir','recitation','ruqyah'].map(name => `/features/pages/${name}.html`)];
+const CACHE_NAME = 'quran-v5';
+const assets = ['/', '/index.html', '/styles.css', '/features/layout.html', '/features/app.js', '/features/tahfiz.html', '/features/tahfiz.css', '/features/tahfiz.js', '/features/quranlab-position.js', ...['home','reader','bookmarks','search','athkar','names','athkarReader','counter','download','notes','settings','stats','juz','tafsir','recitation','ruqyah'].map(name => `/features/pages/${name}.html`)];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
 });

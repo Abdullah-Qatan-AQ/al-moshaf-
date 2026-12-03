@@ -76,6 +76,7 @@ jobs:
 
       - name: Validate project and content licenses
         run: |
+          node --test tests/*.test.cjs
           python3 scripts/generate_third_party_notices.py --check
           python3 scripts/check_inline_js.py
           python3 scripts/check_bundled_tafsir.py

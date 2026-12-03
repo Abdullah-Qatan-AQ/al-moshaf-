@@ -13,7 +13,7 @@ HTML_FILES = [ROOT / "index.html", ROOT / "features" / "layout.html"]
 HTML_FILES.extend(sorted((ROOT / "features" / "pages").glob("*.html")))
 HTML_FILES.extend([ROOT / "features" / "tahfiz.html"])
 HTML = "\n".join(path.read_text(encoding="utf-8") for path in HTML_FILES if path.exists())
-APP_SOURCES = [ROOT / "features" / "app.js", ROOT / "features" / "tahfiz.js", ROOT / "sw.js"]
+APP_SOURCES = [ROOT / "features" / "app.js", ROOT / "features" / "tahfiz.js", ROOT / "features" / "quranlab-position.js", ROOT / "sw.js"]
 
 # JavaScript is intentionally external now; validate each shipped source file directly.
 with tempfile.TemporaryDirectory(prefix="al-moshaf-js-check-") as temp_dir:

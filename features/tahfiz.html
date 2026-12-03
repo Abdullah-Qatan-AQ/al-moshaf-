@@ -10,12 +10,13 @@
     <label class="recitation-label" for="recitationSurahSelect">السورة</label><select id="recitationSurahSelect" class="recitation-select"></select>
     <div class="recitation-range-grid"><label>من الآية<select id="recitationFromAyah" class="recitation-select"></select></label><label>إلى الآية<select id="recitationToAyah" class="recitation-select"></select></label></div>
     <div class="recitation-mode-grid" role="group" aria-label="وضع التدريب"><button type="button" class="recitation-mode active" data-recitation-mode="memorize"><span>◉</span><strong>تسميع من الحفظ</strong><small>تُخفى الآيات حتى تختبر نفسك</small></button><button type="button" class="recitation-mode" data-recitation-mode="review"><span>↻</span><strong>مراجعة الآيات المستحقة</strong><small>ابدأ بما حان موعد مراجعته</small></button></div>
-    <button type="button" class="recitation-primary" id="recitationStartBtn">ابدأ التسميع <span>←</span></button>
+    <button type="button" class="recitation-primary" id="recitationStartBtn">فتح جلسة الحفظ <span>←</span></button>
   </div>
 
   <div class="recitation-card recitation-session-card" id="recitationSession" hidden>
     <div class="recitation-session-top"><div><span class="recitation-kicker" id="recitationSessionLabel">جلسة الحفظ</span><h2 id="recitationSessionSurah">—</h2></div><span class="recitation-progress-pill" id="recitationProgress">٠٪</span></div>
     <div class="recitation-progress-track"><span id="recitationProgressBar"></span></div>
+    <div class="recitation-live-controls"><button type="button" class="recitation-primary" id="recitationListenBtn">● ابدأ الاستماع والتسميع</button><p class="recitation-live-status" id="recitationLiveStatus" role="status" aria-live="polite">افتح الجلسة ثم ابدأ الاستماع ليظهر النص تدريجيًا.</p></div>
     <div class="recitation-verse-stage" id="recitationVerseStage" aria-live="polite"><p class="recitation-stage-label">تُكشف الكلمات تدريجيًا بحسب الرموز المستقرة ومرجع الآيات؛ مؤشر موضع فقط، لا حكم على التلاوة</p><div class="recitation-verse" id="recitationVerse"></div><p class="recitation-current-word" id="recitationCurrentWord"></p></div>
     <div class="recitation-controls"><button type="button" class="recitation-secondary" id="recitationRevealBtn" aria-pressed="false">إظهار الآيات</button><button type="button" class="recitation-secondary" id="recitationTajweedBtn" aria-pressed="false">وضع التجويد: إيقاف</button><button type="button" class="recitation-secondary" id="recitationRandomBtn">آية عشوائية</button></div>
     <section class="recitation-results" id="recitationResults" aria-live="polite" hidden><div class="recitation-result-heading"><strong id="recitationResultTitle">مراجعة المحاولة</strong><span id="recitationResultBadge"></span></div><p id="recitationResultSummary"></p><div id="recitationResultItems" class="recitation-result-items"></div><small>لا يعرض التطبيق نسبة دقة غير معايرة. هذه المؤشرات احتمالية وليست حكمًا على صحة التلاوة أو التجويد.</small></section>
@@ -29,7 +30,7 @@
 
     <div class="recitation-tajweed-guide" id="recitationTajweedGuide" hidden><strong>مفاتيح للمراجعة مع معلّم:</strong><span>أحكام النون الساكنة والتنوين: إظهار، إدغام، إقلاب، إخفاء.</span><span>أحكام الميم الساكنة: إظهار شفوي، إدغام شفوي، إخفاء شفوي.</span><span>المدود ومخارج الحروف وصفاتها تُراجع بالسماع والمشافهة.</span><small>هذا دليل تذكيري فقط؛ التطبيق لا يحدد مواضع الأحكام ولا يشخّص أخطاء التجويد آلياً.</small></div>
     <div class="recitation-feedback" id="recitationFeedback" role="status">ابدأ المحاولة بنفسك، ثم اكشف النص للمراجعة.</div>
-    <div class="recitation-session-actions"><button type="button" class="recitation-primary" id="recitationListenBtn">● ابدأ التسميع الصوتي</button><button type="button" class="recitation-secondary" id="recitationPrevBtn">الآية السابقة</button><button type="button" class="recitation-secondary" id="recitationNextBtn">الآية التالية</button></div>
+    <div class="recitation-session-actions"><button type="button" class="recitation-secondary" id="recitationPrevBtn">الآية السابقة</button><button type="button" class="recitation-secondary" id="recitationNextBtn">الآية التالية</button></div>
     <button type="button" class="recitation-secondary recitation-manual-attempt" id="recitationManualAttemptBtn">سجّل محاولة تسميع هذه الآية</button>
     <div class="recitation-session-actions recitation-rating"><button type="button" data-review-rating="again" disabled>أعدها قريباً</button><button type="button" data-review-rating="good" disabled>جيدة</button><button type="button" data-review-rating="easy" disabled>متقنة</button></div>
     <div class="recitation-disclosure">تُحفظ مواعيد المراجعة على هذا الجهاز فقط. لا يرسل التطبيق صوت المحاولة أو نصها إلى خادمه؛ وتبقى شاشة موافقة QuranLab كما هي.</div>

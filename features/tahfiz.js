@@ -5,7 +5,7 @@
     ready:false, mode:'memorize', surahNumber:1, ayahs:[], ayahIndex:0,
     listening:false, plugin:null, listeners:[],
     revealed:false, liveReveal:false, tajweed:false, attempted:false, repeatPlan:null,
-    currentWord:0, positionKnown:false, positionTracker:null, stableTokenIds:[], positionHintShown:false, feedbackFlags:[], experimentalEnabled:true, speechSeen:false,
+    currentWord:0, positionKnown:false, positionTracker:null, stableTokenIds:[], positionHintShown:false, positionReferenceReady:false, noSpeechTimer:null, feedbackFlags:[], experimentalEnabled:true, speechSeen:false,
     evaluating:false, feedbackPromise:null, finishedHandled:false,
     takeStartIndex:0, takeAyahs:[], repeatAttemptCounted:false
   };
@@ -17,6 +17,7 @@
   const verseWords = text => String(text || '').trim().split(/\s+/u).filter(Boolean);
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function feedback(text, type) { const el = $('recitationFeedback'); if (el) { el.textContent = text; el.className = `recitation-feedback ${type || ''}`; } }
+  function setLiveStatus(text, type) { const el = $('recitationLiveStatus'), className = `recitation-live-status ${type || ''}`; if (el && (el.textContent !== text || el.className !== className)) { el.textContent = text; el.className = className; } }
   function readReviews() { try { const value = JSON.parse(localStorage.getItem(REVIEW_KEY) || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {}; } catch (_) { return {}; } }
   function saveReviews(data) { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(data)); } catch (_) { feedback('تعذر حفظ خطة المراجعة على هذا الجهاز.', 'warn'); } }
   function itemKey(surah, ayah) { return `${Number(surah)}:${Number(ayah)}`; }
@@ -114,6 +115,20 @@
     if ($('recitationTajweedGuide')) $('recitationTajweedGuide').hidden=!state.tajweed;
     renderRepeatControls(); renderRatings();
   }
+  function applyLivePosition(position) {
+    if (!position || !Number.isInteger(position.ayahIndex) || position.ayahIndex < 0 || position.ayahIndex >= state.ayahs.length || !Number.isInteger(position.word)) return false;
+    state.liveReveal = true;
+    const nextAyah = position.ayahIndex, localWord = position.word;
+    if (!state.positionKnown || nextAyah !== state.ayahIndex || localWord !== state.currentWord) {
+      state.ayahIndex = nextAyah;
+      state.currentWord = localWord;
+      state.positionKnown = true;
+      renderVerse();
+      feedback(`موضع التعرّف: الآية ${arabicDigits(state.ayahs[nextAyah].number)}، ${localWord < 0 ? 'البسملة' : `الكلمة ${arabicDigits(localWord + 1)}`}. مؤشر للموقع فقط، لا حكم على التلاوة.`, 'info');
+    }
+    setLiveStatus('تُعرض الكلمات من نصّ المصحف بحسب موضع القراءة؛ لا يصدر حكم على التلاوة أثناءها.', 'active');
+    return true;
+  }
   async function loadSurah(number) {
     const selected=window.surahs?.find(s=>Number(s.n)===Number(number)); if(!selected) throw new Error('surah');
     const pages=[];
@@ -154,14 +169,14 @@
   function showSession() {
     $('recitationSession').hidden=false;if($('recitationResults'))$('recitationResults').hidden=true;const selected=window.surahs?.find(s=>Number(s.n)===state.surahNumber);
     $('recitationSessionSurah').textContent=selected?(typeof window.getSurahName==='function'?window.getSurahName(selected):selected.name):'السورة';
-    $('recitationSessionLabel').textContent=state.mode==='review'?'مراجعة متباعدة':'جلسة الحفظ';renderVerse();
+    $('recitationSessionLabel').textContent=state.mode==='review'?'مراجعة متباعدة':'جلسة الحفظ';renderVerse();setLiveStatus('اضغط «ابدأ الاستماع والتسميع» لالتقاط القراءة وإظهار الكلمات تدريجيًا.');
   }
   async function start() {
     const btn=$('recitationStartBtn');if(state.listening||state.feedbackPromise)await stopListening();state.surahNumber=Number($('recitationSurahSelect').value);const from=Number($('recitationFromAyah').value),to=Number($('recitationToAyah').value);
     if(from>to){feedback('اجعل رقم البداية أقل من رقم النهاية.', 'warn');return;}
     btn.disabled=true;btn.textContent='جارٍ تجهيز الآيات...';
     try{
-      state.repeatPlan=null;state.attempted=false;state.currentWord=0;state.positionKnown=false;state.positionTracker=null;state.stableTokenIds=[];state.positionHintShown=false;state.feedbackFlags=[];state.speechSeen=false;state.liveReveal=false;if($('recitationResults'))$('recitationResults').hidden=true;if($('recitationQuizArea'))$('recitationQuizArea').hidden=true;
+      state.repeatPlan=null;state.attempted=false;state.currentWord=0;state.positionKnown=false;state.positionTracker=null;state.positionReferenceReady=false;state.stableTokenIds=[];state.positionHintShown=false;state.feedbackFlags=[];state.speechSeen=false;state.liveReveal=false;if($('recitationResults'))$('recitationResults').hidden=true;if($('recitationQuizArea'))$('recitationQuizArea').hidden=true;
       if(state.mode==='review'){
         const records=readReviews(),due=Object.keys(records).map(key=>({key,due:records[key]?.due})).filter(item=>!item.due||!Number.isFinite(Date.parse(item.due))||Date.parse(item.due)<=Date.now()).sort((a,b)=>String(a.due||'').localeCompare(String(b.due||'')))[0];
         if(due){const [surah,ayah]=due.key.split(':').map(Number);state.surahNumber=surah;$('recitationSurahSelect').value=String(surah);populateAyahRange(false);const full=await loadSurah(surah);state.ayahs=requireRange(full,ayah,ayah);state.ayahIndex=0;$('recitationFromAyah').value=String(ayah);$('recitationToAyah').value=String(ayah);}
@@ -169,9 +184,9 @@
       }else{const full=await loadSurah(state.surahNumber);state.ayahs=requireRange(full,from,to);state.ayahIndex=0;}
       state.revealed=false;showSession();if(!$('recitationFeedback').textContent.startsWith('لا توجد'))feedback('حاول التسميع أولاً من غير نظر، ثم اكشف الآيات لمراجعة حفظك.','');
     }catch(error){feedback(error.message==='offline'?'الآيات المطلوبة غير موجودة في التخزين المحلي. نزّل صفحات القرآن أولاً أو اتصل بالإنترنت مرة واحدة.':error.message==='incomplete'?'بعض الآيات في هذا النطاق غير متوفرة محلياً؛ نزّل الصفحات المطلوبة ثم أعد المحاولة.':'تعذر تجهيز السورة. حاول مرة أخرى.','warn');}
-    finally{btn.disabled=false;btn.innerHTML='ابدأ التسميع <span>←</span>';}
+    finally{btn.disabled=false;btn.innerHTML='فتح جلسة الحفظ <span>←</span>';}
   }
-  function removeListeners(){state.listeners.forEach(listener=>listener?.remove?.());state.listeners=[];}
+  function removeListeners(){if(state.noSpeechTimer){clearTimeout(state.noSpeechTimer);state.noSpeechTimer=null;}state.listeners.forEach(listener=>listener?.remove?.());state.listeners=[];}
   function evaluateInWorker(payload) {
     return new Promise((resolve, reject) => {
       let worker;
@@ -297,6 +312,8 @@
     state.plugin = plugin;
     state.finishedHandled = false;
     state.speechSeen = false;
+    state.positionReferenceReady = false;
+    if (state.noSpeechTimer) { clearTimeout(state.noSpeechTimer); state.noSpeechTimer = null; }
     state.currentWord = 0;
     state.positionKnown = false;
     state.positionTracker = null;
@@ -311,43 +328,46 @@
     renderRatings();
     renderVerse();
     const button = $('recitationListenBtn');
-    if (button) { button.disabled = true; button.textContent = 'جارٍ تجهيز الاستماع…'; }
+    if (button) { button.disabled = true; button.textContent = 'جارٍ تهيئة الاستماع…'; }
+    setLiveStatus('جارٍ تهيئة الميكروفون ومرجع الموضع…');
     try {
       state.listeners.push(await plugin.addListener('chunk', event => {
-        if (event?.speech === true) state.speechSeen = true;
-        if (!state.speechSeen) return;
-        if (Array.isArray(event?.newStableTokenIds)) state.stableTokenIds.push(...event.newStableTokenIds);
-        const position = state.positionTracker?.update(state.stableTokenIds, state.stableTokenIds.length);
+        if (event?.speech === true) {
+          state.speechSeen = true;
+          if (state.noSpeechTimer) { clearTimeout(state.noSpeechTimer); state.noSpeechTimer = null; }
+        }
+        state.stableTokenIds = window.QuranLabPosition?.mergeStableTokenIds(state.stableTokenIds, event) || state.stableTokenIds;
+        if (!state.speechSeen) {
+          setLiveStatus('الاستماع يعمل وينتظر التقاط صوت القراءة…');
+          return;
+        }
+        const settledCount = Number.isFinite(Number(event?.settledCount))
+          ? Math.max(0, Math.min(state.stableTokenIds.length, Math.floor(Number(event.settledCount))))
+          : state.stableTokenIds.length;
+        const position = state.positionTracker?.update(state.stableTokenIds, settledCount);
         if (!position) {
+          if (!state.positionReferenceReady) setLiveStatus('يجري تجهيز مرجع الموضع…');
+          else if (!state.positionTracker) setLiveStatus('تعذر تحميل مرجع الموضع؛ لن يظهر الكشف التدريجي في هذه المحاولة. تحقق من الاتصال ثم أعد المحاولة.', 'warn');
+          else if (settledCount > 0) setLiveStatus('التقط التطبيق صوت القراءة، لكن لم يتحدد موضع مطابق بعد. هذا ليس حكمًا على التلاوة.');
+          else setLiveStatus('التقط التطبيق صوت القراءة؛ ينتظر ثبات وحدات كافية لتحديد الموضع.');
           if (!state.positionKnown && !state.positionHintShown) {
             state.positionHintShown = true;
-            feedback(state.positionTracker
-              ? 'التقط المحرك الصوت؛ لم يتحدد موضع من الرموز المستقرة بعد. هذا لا يعني حكماً على القراءة.'
-              : 'التقط المحرك الصوت، لكن مرجع الموضع غير متاح في هذه الجلسة؛ لا يصدر حكم أثناء القراءة.', 'info');
+            feedback('صوت القراءة وصل إلى الجلسة؛ لم يُحدّد موضعه بعد. لا يصدر التطبيق حكمًا لحظيًا على التلاوة.', 'info');
           }
           return;
         }
-        state.liveReveal = true;
-        const nextAyah = position.ayahIndex;
-        const localWord = position.word;
-        if (nextAyah < 0 || nextAyah >= state.ayahs.length) return;
-        if (!state.positionKnown || nextAyah !== state.ayahIndex || localWord !== state.currentWord) {
-          state.ayahIndex = nextAyah;
-          state.currentWord = localWord;
-          state.positionKnown = true;
-          renderVerse();
-          feedback(`موضع التعرّف: الآية ${arabicDigits(state.ayahs[nextAyah].number)}، ${localWord < 0 ? 'البسملة' : `الكلمة ${arabicDigits(localWord + 1)}`}. مؤشر للموقع فقط، لا حكم على التلاوة.`, 'info');
-        }
+        applyLivePosition(position);
       }));
       state.listeners.push(await plugin.addListener('finished', event => { void queueFinished(event); }));
-      state.listeners.push(await plugin.addListener('error', event => {
+      state.listeners.push(await plugin.addListener('error', () => {
         state.listening = false; state.evaluating = false; removeListeners(); state.plugin = null;
-        if (button) { button.disabled = false; button.textContent = '● ابدأ التسميع الصوتي'; }
-        feedback(event?.fix ? `${event.message} — ${event.fix}` : (event?.message || 'تعذر تشغيل محرك التسميع.'), 'warn');
+        if (button) { button.disabled = false; button.textContent = '● ابدأ الاستماع والتسميع'; }
+        setLiveStatus('تعذر بدء الاستماع. تحقق من إذن الميكروفون ثم أعد المحاولة.', 'warn');
+        feedback('تعذر تشغيل محرك الاستماع. تحقق من إذن الميكروفون والاتصال ثم أعد المحاولة.', 'warn');
       }));
       state.listeners.push(await plugin.addListener('ended', () => {
         state.listening = false; removeListeners(); state.plugin = null;
-        if (button && !state.evaluating) { button.disabled = false; button.textContent = '● ابدأ التسميع الصوتي'; }
+        if (button && !state.evaluating) { button.disabled = false; button.textContent = '● ابدأ الاستماع والتسميع'; }
       }));
       const started = await plugin.start({
         surah: state.surahNumber,
@@ -356,13 +376,25 @@
         separateBasmalaAyahs: state.takeAyahs.filter(ayah => ayah.separateBasmalaText).map(ayah => Number(ayah.number))
       });
       state.positionTracker = window.QuranLabPosition?.createTracker(started?.positionReference, state.takeAyahs, state.takeStartIndex) || null;
+      state.positionReferenceReady = true;
       state.listening = true;
-      if (button) { button.disabled = false; button.textContent = '■ إنهاء المحاولة'; }
+      if (button) { button.disabled = false; button.textContent = '■ إيقاف الاستماع'; }
+      if (!state.positionTracker) {
+        setLiveStatus('تعذر تحميل مرجع الموضع؛ لن يظهر الكشف التدريجي في هذه المحاولة. تحقق من الاتصال ثم أعد المحاولة.', 'warn');
+      } else {
+        setLiveStatus('الاستماع جاهز. سيظهر نص المصحف تدريجيًا عندما يتحدد موضع القراءة.');
+        const bufferedPosition = state.positionTracker.update(state.stableTokenIds, state.stableTokenIds.length);
+        if (bufferedPosition) applyLivePosition(bufferedPosition);
+      }
+      state.noSpeechTimer = setTimeout(() => {
+        if (state.listening && state.positionTracker && !state.speechSeen) setLiveStatus('الاستماع يعمل، لكن لم يُلتقط صوت القراءة بعد. تأكد من التحدث قرب الميكروفون.', 'warn');
+      }, 5000);
       feedback('بدأ الاستماع. يتحرك موضع القراءة بحسب الرموز المستقرة ومرجع الآيات؛ لا يصدر حكم لحظي على التلاوة.', 'info');
-    } catch (error) {
+    } catch (_) {
       state.listening = false; removeListeners(); state.plugin = null;
-      if (button) { button.disabled = false; button.textContent = '● ابدأ التسميع الصوتي'; }
-      feedback(error?.message || 'تعذر بدء التسميع. تحقّق من إذن الميكروفون والاتصال لأول تشغيل.', 'warn');
+      if (button) { button.disabled = false; button.textContent = '● ابدأ الاستماع والتسميع'; }
+      setLiveStatus('تعذر بدء الاستماع. تحقق من إذن الميكروفون والاتصال ثم أعد المحاولة.', 'warn');
+      feedback('تعذر بدء التسميع. تحقق من إذن الميكروفون والاتصال لأول تشغيل، ثم أعد المحاولة.', 'warn');
     }
   }
   async function stopListening() {
@@ -373,13 +405,13 @@
         const result = await plugin.stop();
         if (result?.finished) await queueFinished(result.finished);
       }
-      catch (error) { feedback(error?.message || 'تعذر إنهاء المحاولة.', 'warn'); }
+      catch (_) { feedback('تعذر إنهاء المحاولة الآن. أوقف الاستماع ثم أعد المحاولة.', 'warn'); }
     }
     if (state.feedbackPromise) await state.feedbackPromise;
     state.listening = false;
     if (state.plugin === plugin) { removeListeners(); state.plugin = null; }
     const button = $('recitationListenBtn');
-    if (button && !state.evaluating) { button.disabled = false; button.textContent = '● ابدأ التسميع الصوتي'; }
+    if (button && !state.evaluating) { button.disabled = false; button.textContent = '● ابدأ الاستماع والتسميع'; }
   }
   async function moveAyah(delta) {
     if(!state.ayahs.length)return;const next=Math.max(0,Math.min(state.ayahs.length-1,state.ayahIndex+delta));if(next===state.ayahIndex){feedback(delta<0?'هذه أول آية في النطاق المختار.':'هذه آخر آية في النطاق المختار.','');return;}

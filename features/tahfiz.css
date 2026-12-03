@@ -60,6 +60,7 @@
 .recitation-token.pending{min-width:1.15em;margin-inline:3px;border-bottom:2px dotted rgba(26,107,74,.32);background:transparent}
 .recitation-results{margin-top:12px;padding:14px;border:1px solid rgba(26,107,74,.22);border-radius:15px;background:linear-gradient(145deg,rgba(26,107,74,.06),var(--bgc))}
 .recitation-result-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--p);font-size:15px}
+.recitation-live-controls{margin:8px 0 14px}.recitation-live-status{min-height:21px;margin:7px 2px 0;color:var(--txm);font-size:11px;line-height:1.6;text-align:center}.recitation-live-status.warn{color:#a62c25}.recitation-live-status.active{color:var(--p)}
 .recitation-result-heading span{padding:4px 9px;border-radius:999px;background:rgba(212,168,67,.16);font-size:11px;font-weight:700}
 .recitation-results>p{margin:8px 0;color:var(--tx2);font-size:12px;line-height:1.8}
 .recitation-results>small{display:block;margin-top:8px;color:var(--txm);font-size:10px;line-height:1.7}

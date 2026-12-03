@@ -1,6 +1,11 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createTracker } = require('../features/quranlab-position.js');
+const { createTracker, mergeStableTokenIds } = require('../features/quranlab-position.js');
+
+test('replaces the stable-token prefix from a full snapshot and supports incremental batches', () => {
+  assert.deepEqual(mergeStableTokenIds([2, 3], { stableTokenIds: [2, 3, 1], newStableTokenIds: [1] }), [2, 3, 1]);
+  assert.deepEqual(mergeStableTokenIds([2, 3], { newStableTokenIds: [1, 4] }), [2, 3, 1, 4]);
+});
 
 test('maps only settled recognized units to their Quran word position', () => {
   const tracker = createTracker([{ ayah: 1, units: [2, 3, 1, 4, 5], basmalaWordCount: 0 }], [{ number: 1, text: 'كلمة كلمة' }], 0);

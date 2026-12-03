@@ -190,13 +190,19 @@ class QuranLabPlugin : Plugin() {
                     val decoded = chunk.decoded
                     val settledCount = decoded.settled.coerceIn(0, decoded.tokens.size)
                     val newStableTokenIds = JSArray()
+                    val stableTokenIds = JSArray()
                     if (speechSeen) {
-                        // Preserve the cumulative decoder prefix until speech is first detected.
+                        // Include a complete stable prefix so a missed bridge event cannot create a gap.
                         val firstNewSettled = minOf(sentSettledTokenCount, settledCount)
-                        for (index in firstNewSettled until settledCount) newStableTokenIds.put(decoded.tokens[index].id)
+                        for (index in 0 until settledCount) {
+                            val tokenId = decoded.tokens[index].id
+                            stableTokenIds.put(tokenId)
+                            if (index >= firstNewSettled) newStableTokenIds.put(tokenId)
+                        }
                         sentSettledTokenCount = settledCount
                     }
                     data.put("newStableTokenIds", newStableTokenIds)
+                        .put("stableTokenIds", stableTokenIds)
                         .put("settledCount", settledCount)
                         .put("isFinal", decoded.isFinal)
                     notifyListeners("chunk", data)

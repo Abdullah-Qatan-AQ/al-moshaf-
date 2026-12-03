@@ -8,6 +8,17 @@
   const WORD_BAR = 1;
   const RESYNC_WINDOW = 24;
 
+  function mergeStableTokenIds(previous, event) {
+    const prior = Array.isArray(previous) ? previous : [];
+    if (Array.isArray(event?.stableTokenIds)) {
+      return event.stableTokenIds.map(Number).filter(Number.isInteger);
+    }
+    if (Array.isArray(event?.newStableTokenIds)) {
+      return prior.concat(event.newStableTokenIds.map(Number).filter(Number.isInteger));
+    }
+    return prior.slice();
+  }
+
   function uiWord(wordIndex, basmalaWordCount) {
     return basmalaWordCount > 0 && wordIndex < basmalaWordCount
       ? -1
@@ -85,5 +96,5 @@
     };
   }
 
-  return { createTracker };
+  return { createTracker, mergeStableTokenIds };
 });

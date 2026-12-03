@@ -6,6 +6,7 @@
   'use strict';
 
   const WORD_BAR = 1;
+  const RESYNC_WINDOW = 24;
 
   function uiWord(wordIndex, basmalaWordCount) {
     return basmalaWordCount > 0 && wordIndex < basmalaWordCount
@@ -53,6 +54,30 @@
         let matched = 0;
         while (matched < stableCount && matched < expected.length && Number(tokenIds[matched]) === expected[matched]) matched += 1;
         if (matched > matchedCursor) matchedCursor = matched;
+        if (stableCount > matched && Number(tokenIds[stableCount - 1]) === WORD_BAR) {
+          const maxSuffixLength = Math.min(RESYNC_WINDOW, stableCount);
+          for (let suffixLength = maxSuffixLength; suffixLength >= 2; suffixLength -= 1) {
+            const suffixStart = stableCount - suffixLength;
+            let nextCursor = -1;
+            for (let expectedStart = matchedCursor; expectedStart + suffixLength <= expected.length; expectedStart += 1) {
+              let isMatch = true;
+              for (let offset = 0; offset < suffixLength; offset += 1) {
+                if (Number(tokenIds[suffixStart + offset]) !== expected[expectedStart + offset]) {
+                  isMatch = false;
+                  break;
+                }
+              }
+              if (isMatch) {
+                nextCursor = expectedStart + suffixLength;
+                break;
+              }
+            }
+            if (nextCursor > matchedCursor) {
+              matchedCursor = nextCursor;
+              break;
+            }
+          }
+        }
         if (!matchedCursor) return null;
         const place = locations[matchedCursor - 1];
         return { ayahIndex: place.ayahIndex, word: place.word, matchedUnits: matchedCursor };

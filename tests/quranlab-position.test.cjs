@@ -14,6 +14,24 @@ test('does not advance when stable decoder tokens stop matching the reference', 
   assert.deepEqual(tracker.update([2, 3, 9, 4, 5], 5), { ayahIndex: 0, word: 0, matchedUnits: 2 });
 });
 
+test('resynchronizes position after a mismatch when a later complete word matches', () => {
+  const tracker = createTracker(
+    [{ ayah: 1, units: [2, 3, 1, 4, 5, 1, 6, 7], basmalaWordCount: 0 }],
+    [{ number: 1, text: 'كلمة كلمة كلمة' }],
+    0
+  );
+  assert.deepEqual(tracker.update([2, 9, 4, 5, 1], 5), { ayahIndex: 0, word: 1, matchedUnits: 6 });
+});
+
+test('resynchronizes after a skipped word at the next complete reference word', () => {
+  const tracker = createTracker(
+    [{ ayah: 1, units: [2, 3, 1, 4, 5, 1, 6, 7, 1, 8, 9, 1], basmalaWordCount: 0 }],
+    [{ number: 1, text: 'كلمة كلمة كلمة كلمة' }],
+    0
+  );
+  assert.deepEqual(tracker.update([2, 3, 1, 6, 7, 1], 6), { ayahIndex: 0, word: 2, matchedUnits: 9 });
+});
+
 test('maps a distinct prefatory basmala separately from the displayed ayah text', () => {
   const tracker = createTracker(
     [{ ayah: 1, units: [2, 3, 1, 4, 1, 5, 6], basmalaWordCount: 2 }],

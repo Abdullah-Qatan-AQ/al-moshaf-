@@ -144,11 +144,13 @@
     if(!pages.length)throw new Error('offline');
     return pages.map(a=>{
       const originalText=String(a.text||'');
-      const ayah={number:a.numberInSurah,text:originalText,page:a.page,separateBasmala:Number(a.numberInSurah)===1&&Number(number)!==1&&Number(number)!==9,separateBasmalaText:''};
-      if(typeof window.displayAyahText==='function'){
-        ayah.text=window.displayAyahText({numberInSurah:ayah.number,surah:{number:Number(number)},text:originalText},'ar');
-        if(ayah.separateBasmala)ayah.separateBasmalaText=originalText.slice(0,Math.max(0,originalText.length-ayah.text.length)).trim();
-      }
+      const numberInSurah=Number(a.numberInSurah);
+      const displayText=text=>typeof window.displayAyahText==='function'
+        ? window.displayAyahText({numberInSurah,surah:{number:Number(number)},text},'ar')
+        : text;
+      const prepared=window.QuranLabPosition?.prepareAyahText(originalText,number,numberInSurah,displayText)
+        || {text:displayText(originalText),separateBasmalaText:''};
+      const ayah={number:numberInSurah,text:prepared.text,page:a.page,separateBasmala:Number(a.numberInSurah)===1&&Number(number)!==1&&Number(number)!==9,separateBasmalaText:prepared.separateBasmalaText};
       return ayah;
     });
   }

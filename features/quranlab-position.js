@@ -25,6 +25,32 @@
       : Math.max(0, wordIndex - basmalaWordCount);
   }
 
+  function prepareAyahText(originalText, surahNumber, ayahNumber, displayAyahText) {
+    const original = String(originalText || '').trim();
+    const separateBasmala = Number(ayahNumber) === 1 && Number(surahNumber) !== 1 && Number(surahNumber) !== 9;
+    const displayed = typeof displayAyahText === 'function'
+      ? String(displayAyahText(original) || '').trim()
+      : original;
+    if (!separateBasmala) return { text: displayed, separateBasmalaText: '' };
+
+    // Prefer the app's canonical display helper. If its spelling pattern does not
+    // recognize this source variant, split the source record's four-word preface
+    // without synthesizing or hard-coding Quran text.
+    if (displayed && original.endsWith(displayed) && original.length > displayed.length) {
+      const prefix = original.slice(0, original.length - displayed.length).trim();
+      if (prefix) return { text: displayed, separateBasmalaText: prefix };
+    }
+    const sourceWords = Array.from(original.matchAll(/\S+/gu));
+    if (sourceWords.length > 4) {
+      const splitAt = sourceWords[3].index + sourceWords[3][0].length;
+      return {
+        text: original.slice(splitAt).trim(),
+        separateBasmalaText: original.slice(0, splitAt).trim()
+      };
+    }
+    return { text: displayed, separateBasmalaText: '' };
+  }
+
   function createTracker(positionReference, takeAyahs, takeStartIndex) {
     if (!Array.isArray(positionReference) || !Array.isArray(takeAyahs) ||
         positionReference.length !== takeAyahs.length || !Number.isInteger(takeStartIndex)) return null;
@@ -96,5 +122,5 @@
     };
   }
 
-  return { createTracker, mergeStableTokenIds };
+  return { createTracker, mergeStableTokenIds, prepareAyahText };
 });

@@ -1,6 +1,27 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { createTracker, mergeStableTokenIds } = require('../features/quranlab-position.js');
+const { createTracker, mergeStableTokenIds, prepareAyahText } = require('../features/quranlab-position.js');
+
+test('keeps the Fatiha basmala inside its ayah and does not invent one for At-Tawbah', () => {
+  const source = 'بسم الله الرحمن الرحيم بقية الآية';
+  assert.deepEqual(prepareAyahText(source, 1, 1, text => text), { text: source, separateBasmalaText: '' });
+  assert.deepEqual(prepareAyahText(source, 9, 1, text => text), { text: source, separateBasmalaText: '' });
+  assert.deepEqual(prepareAyahText(source, 2, 2, text => text), { text: source, separateBasmalaText: '' });
+});
+
+test('separates a prefatory basmala from the first ayah using the canonical display result', () => {
+  assert.deepEqual(
+    prepareAyahText('بسم الله الرحمن الرحيم آية أولى', 2, 1, text => text.replace(/^بسم الله الرحمن الرحيم\s*/u, '')),
+    { text: 'آية أولى', separateBasmalaText: 'بسم الله الرحمن الرحيم' }
+  );
+});
+
+test('separates the source record basmala when its spelling differs from the display helper pattern', () => {
+  assert.deepEqual(
+    prepareAyahText('بِسْمِ اللّٰهِ الرَّحْمَٰنِ الرَّحِيمِ نص الآية', 2, 1, text => text),
+    { text: 'نص الآية', separateBasmalaText: 'بِسْمِ اللّٰهِ الرَّحْمَٰنِ الرَّحِيمِ' }
+  );
+});
 
 test('replaces the stable-token prefix from a full snapshot and supports incremental batches', () => {
   assert.deepEqual(mergeStableTokenIds([2, 3], { stableTokenIds: [2, 3, 1], newStableTokenIds: [1] }), [2, 3, 1]);

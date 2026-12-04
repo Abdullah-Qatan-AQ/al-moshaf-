@@ -58,6 +58,16 @@ test('resynchronizes after a skipped word at the next complete reference word', 
   assert.deepEqual(tracker.update([2, 3, 1, 6, 7, 1], 6), { ayahIndex: 0, word: 2, matchedUnits: 9 });
 });
 
+test('resynchronizes on the latest complete word even when a later stable word is partial', () => {
+  const tracker = createTracker(
+    [{ ayah: 1, units: [2, 3, 1, 4, 5, 1, 6, 7, 1, 8, 9, 1], basmalaWordCount: 0 }],
+    [{ number: 1, text: 'كلمة كلمة كلمة كلمة' }],
+    0
+  );
+  assert.deepEqual(tracker.update([2, 3, 1, 9], 4), { ayahIndex: 0, word: 0, matchedUnits: 3 });
+  assert.deepEqual(tracker.update([2, 3, 1, 9, 6, 7, 1, 8], 8), { ayahIndex: 0, word: 2, matchedUnits: 9 });
+});
+
 test('maps a distinct prefatory basmala separately from the displayed ayah text', () => {
   const tracker = createTracker(
     [{ ayah: 1, units: [2, 3, 1, 4, 1, 5, 6], basmalaWordCount: 2 }],

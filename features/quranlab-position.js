@@ -91,23 +91,28 @@
         let matched = 0;
         while (matched < stableCount && matched < expected.length && Number(tokenIds[matched]) === expected[matched]) matched += 1;
         if (matched > matchedCursor) matchedCursor = matched;
-        if (stableCount > matched && Number(tokenIds[stableCount - 1]) === WORD_BAR) {
-          const maxSuffixLength = Math.min(RESYNC_WINDOW, stableCount);
-          for (let suffixLength = maxSuffixLength; suffixLength >= 2; suffixLength -= 1) {
-            const suffixStart = stableCount - suffixLength;
+        if (stableCount > matched) {
+          const earliestBoundary = Math.max(0, stableCount - RESYNC_WINDOW);
+          for (let boundary = stableCount - 1; boundary >= earliestBoundary && matchedCursor < expected.length; boundary -= 1) {
+            if (Number(tokenIds[boundary]) !== WORD_BAR) continue;
+            const maxSuffixLength = Math.min(RESYNC_WINDOW, boundary + 1);
             let nextCursor = -1;
-            for (let expectedStart = matchedCursor; expectedStart + suffixLength <= expected.length; expectedStart += 1) {
-              let isMatch = true;
-              for (let offset = 0; offset < suffixLength; offset += 1) {
-                if (Number(tokenIds[suffixStart + offset]) !== expected[expectedStart + offset]) {
-                  isMatch = false;
+            for (let suffixLength = maxSuffixLength; suffixLength >= 2; suffixLength -= 1) {
+              const suffixStart = boundary + 1 - suffixLength;
+              for (let expectedStart = matchedCursor; expectedStart + suffixLength <= expected.length; expectedStart += 1) {
+                let isMatch = true;
+                for (let offset = 0; offset < suffixLength; offset += 1) {
+                  if (Number(tokenIds[suffixStart + offset]) !== expected[expectedStart + offset]) {
+                    isMatch = false;
+                    break;
+                  }
+                }
+                if (isMatch) {
+                  nextCursor = expectedStart + suffixLength;
                   break;
                 }
               }
-              if (isMatch) {
-                nextCursor = expectedStart + suffixLength;
-                break;
-              }
+              if (nextCursor > matchedCursor) break;
             }
             if (nextCursor > matchedCursor) {
               matchedCursor = nextCursor;

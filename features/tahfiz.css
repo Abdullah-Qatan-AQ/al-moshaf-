@@ -68,3 +68,13 @@
 .recitation-result-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--bd);border-radius:11px;background:var(--bgc);font-size:11px;line-height:1.7}
 .recitation-result-row button{flex:none;padding:7px 9px;border:1px solid rgba(26,107,74,.25);border-radius:9px;background:var(--bgs);color:var(--p);font:700 10px var(--uf);cursor:pointer}
 @media(max-width:380px){.recitation-result-row{align-items:flex-start;flex-direction:column}.recitation-result-row button{width:100%}}
+.recitation-setup-hint{margin:8px 2px 0;color:var(--txm);font-size:11px;line-height:1.7;text-align:center}
+.recitation-live-controls{padding-top:4px;text-align:center}
+.recitation-live-controls .recitation-primary::before{content:'';display:inline-block;width:8px;height:15px;margin-inline-end:10px;border:2px solid currentColor;border-radius:7px;vertical-align:-3px}
+.recitation-wave{height:28px;display:flex;align-items:center;justify-content:center;gap:3px;margin:4px auto 8px;color:var(--bd)}
+.recitation-wave i{display:block;width:3px;height:5px;border-radius:9px;background:currentColor;transition:height .2s ease,background .2s ease}
+.recitation-wave.active{color:var(--p)}
+.recitation-wave.active i{animation:recitation-wave-pulse .72s ease-in-out infinite alternate}
+.recitation-wave.active i:nth-child(3n){animation-delay:-.48s}.recitation-wave.active i:nth-child(3n + 1){animation-delay:-.24s}.recitation-wave.active i:nth-child(4n){animation-duration:.58s}
+@keyframes recitation-wave-pulse{from{height:5px}to{height:24px}}
+@media(prefers-reduced-motion:reduce){.recitation-wave.active i{animation:none;height:13px}}

@@ -5,18 +5,19 @@
   </div>
   <div class="recitation-notice" role="note"><strong>تنبيه:</strong> التنبيهات الصوتية التجريبية غير معتمدة وقد تخطئ. ليست حكماً على صحة التلاوة أو أحكام التجويد، ولا تغني عن المصحف أو المعلّم.</div>
 
-  <div class="recitation-card recitation-setup-card">
+  <div class="recitation-card recitation-setup-card" id="recitationSetup">
     <div class="recitation-card-heading"><div><span class="recitation-kicker">جلسة الحفظ</span><h2>اختر السورة وابدأ</h2></div><span class="recitation-live-dot" aria-hidden="true"></span></div>
     <label class="recitation-label" for="recitationSurahSelect">السورة</label><select id="recitationSurahSelect" class="recitation-select"></select>
     <div class="recitation-range-grid"><label>من الآية<select id="recitationFromAyah" class="recitation-select"></select></label><label>إلى الآية<select id="recitationToAyah" class="recitation-select"></select></label></div>
     <div class="recitation-mode-grid" role="group" aria-label="وضع التدريب"><button type="button" class="recitation-mode active" data-recitation-mode="memorize"><span>◉</span><strong>تسميع من الحفظ</strong><small>تُخفى الآيات حتى تختبر نفسك</small></button><button type="button" class="recitation-mode" data-recitation-mode="review"><span>↻</span><strong>مراجعة الآيات المستحقة</strong><small>ابدأ بما حان موعد مراجعته</small></button></div>
-    <button type="button" class="recitation-primary" id="recitationStartBtn">فتح جلسة الحفظ <span>←</span></button>
+    <button type="button" class="recitation-primary" id="recitationStartBtn">ابدأ التسميع <span>←</span></button>
+    <p class="recitation-setup-hint">سيجهّز التطبيق الآيات ويبدأ الاستماع مباشرةً. سيطلب إذن الميكروفون عند أول تشغيل.</p>
   </div>
 
   <div class="recitation-card recitation-session-card" id="recitationSession" hidden>
     <div class="recitation-session-top"><div><span class="recitation-kicker" id="recitationSessionLabel">جلسة الحفظ</span><h2 id="recitationSessionSurah">—</h2></div><span class="recitation-progress-pill" id="recitationProgress">٠٪</span></div>
     <div class="recitation-progress-track"><span id="recitationProgressBar"></span></div>
-    <div class="recitation-live-controls"><button type="button" class="recitation-primary" id="recitationListenBtn">● ابدأ الاستماع والتسميع</button><p class="recitation-live-status" id="recitationLiveStatus" role="status" aria-live="polite">افتح الجلسة ثم ابدأ الاستماع ليظهر النص تدريجيًا.</p></div>
+    <div class="recitation-live-controls"><div class="recitation-wave" id="recitationWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button type="button" class="recitation-primary" id="recitationListenBtn">ابدأ الاستماع والتسميع</button><p class="recitation-live-status" id="recitationLiveStatus" role="status" aria-live="polite">سيبدأ الاستماع تلقائيًا عند بدء التسميع.</p></div>
     <div class="recitation-verse-stage" id="recitationVerseStage" aria-live="polite"><p class="recitation-stage-label">تُكشف الكلمات تدريجيًا بحسب الرموز المستقرة ومرجع الآيات؛ مؤشر موضع فقط، لا حكم على التلاوة</p><div class="recitation-verse" id="recitationVerse"></div><p class="recitation-current-word" id="recitationCurrentWord"></p></div>
     <div class="recitation-controls"><button type="button" class="recitation-secondary" id="recitationRevealBtn" aria-pressed="false">إظهار الآيات</button><button type="button" class="recitation-secondary" id="recitationTajweedBtn" aria-pressed="false">وضع التجويد: إيقاف</button><button type="button" class="recitation-secondary" id="recitationRandomBtn">آية عشوائية</button></div>
     <section class="recitation-results" id="recitationResults" aria-live="polite" hidden><div class="recitation-result-heading"><strong id="recitationResultTitle">مراجعة المحاولة</strong><span id="recitationResultBadge"></span></div><p id="recitationResultSummary"></p><div id="recitationResultItems" class="recitation-result-items"></div><small>لا يعرض التطبيق نسبة دقة غير معايرة. هذه المؤشرات احتمالية وليست حكمًا على صحة التلاوة أو التجويد.</small></section>

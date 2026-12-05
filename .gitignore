@@ -33,5 +33,3 @@ google-services.json
 .env.*
 !.env.example
 secrets/
-quranlab-sdk.checked
-.quranlab-research.md

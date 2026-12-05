@@ -14,9 +14,8 @@ NAME_RE = re.compile(
 )
 CONTENT_RE = re.compile(
     rb"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----|"
-    rb"(?:ghp_|github_pat_|AIza[0-9A-Za-z_-]{20,})[A-Za-z0-9_-]{20,}"
+    rb"(?:ghp_|github_pat_|AIza[0-9A-Za-z_-]{20,})[A-Za-z0-9_-]{20,}",
 )
-BINARY_SUFFIXES = {".apk", ".aab", ".png", ".jpg", ".jpeg", ".gif", ".onnx", ".wasm"}
 
 
 def tracked_files() -> list[str]:
@@ -39,8 +38,6 @@ def main() -> int:
             data = path.read_bytes()
         except OSError as exc:
             offenders.append(f"cannot read {name}: {exc}")
-            continue
-        if path.suffix.lower() in BINARY_SUFFIXES:
             continue
         if CONTENT_RE.search(data):
             offenders.append(f"credential marker in: {name}")

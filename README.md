@@ -20,20 +20,12 @@
 
 ```sh
 npm ci
-cp index.html styles.css LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
-mkdir -p www/features
-cp features/*.html features/*.css features/*.js www/features/
-mkdir -p www/features/pages
-cp features/pages/*.html www/features/pages/
+cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py
-cp android-template/build.gradle android/build.gradle
-cp app/build.gradle android/app/build.gradle
-cp android-template/app/src/main/java/com/qatan/quranoffline/MainActivity.java android/app/src/main/java/com/qatan/quranoffline/MainActivity.java
-cp android-template/app/src/main/java/com/qatan/quranoffline/QuranLabPlugin.kt android/app/src/main/java/com/qatan/quranoffline/QuranLabPlugin.kt
 npx cap copy android
-(cd android && ./gradlew assembleDebug -PquranlabKey="$QURANLAB_KEY")
+(cd android && ./gradlew assembleDebug)
 ```
 
 لإنشاء نسخة محلية بقيم اختبارية دون تعديل المصدر؛ يحقن CI قيم النشر تلقائيًا:
@@ -41,27 +33,18 @@ npx cap copy android
 ```sh
 export APP_VERSION_NAME=dev APP_VERSION_CODE=1
 python3 scripts/configure_capacitor_android.py
-  (cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
-  -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE" \
-  -PquranlabKey="$QURANLAB_KEY")
+(cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
+  -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE")
 ```
 
 ## GitHub Actions والإصدار
 
-- `android_build.yml` يعمل عند كل Pull Request إلى `main` أو يدويًا. يفحص الاختبارات والرخص والمحتوى وJavaScript، ثم ينشئ APK debug وAPK release غير موقّع وAAB كـ artifacts مؤقتة.
+- `android_build.yml` يعمل عند كل Push إلى `main`، وكل Pull Request إلى `main`، أو يدويًا. يفحص الرخص والمحتوى وJavaScript، ثم ينشئ APK debug وAPK release غير موقّع وAAB كـ artifacts مؤقتة.
 - `automatic_release.yml` يعمل عند كل Push إلى `main` أو يدويًا. يحسب رقم الإصدار التالي من وسوم Git ومسودات GitHub الموجودة، ويحسب `versionCode` بشكل متزايد، ثم يبني APK/AAB موقّعين وينشئ **GitHub Release مسودة فقط**.
 - المسودة تحتوي على checksums وبيانات البناء ووصف أولي. راجع APK والوصف ثم اضغط **Publish release** يدويًا.
 - `deploy.yml` مخصص لتشغيل بناء موقّع يدويًا، مع خيار مستقل لرفع AAB إلى Google Play Internal Track. الخيار الافتراضي لا يرفع إلى Google Play.
 
 لا تُعدّل ملفات `android/` أو `www/` مباشرة؛ أي تعديل دائم يجب أن يكون في المصدر أو في أحد السكربتات المتعقبة.
-
-صفحات التطبيق مفصولة إلى ملفات HTML مستقلة داخل `features/pages/`، ويُحمّلها التطبيق محليًا قبل التهيئة. غلاف التطبيق موجود في `features/layout.html`، والمنطق العام في `features/app.js`، والتنسيق العام في `styles.css`، وقسم التحفيظ وملفاته المساندة في `features/tahfiz.html` و`features/tahfiz.css` و`features/tahfiz.js`. تُنسخ ملفات الواجهة جميعها إلى `www/` عند البناء.
-
-### التعرف القرآني عبر Quran Lab
-
-يستخدم Android SDK الرسمي `ai.quranlab:tajweedformer:4.0.5` عبر جسر Capacitor باسم `QuranLabPlugin`. النموذج مشفّر ويُنزّل ويدقّق بواسطة SDK عند أول استخدام (`client.model()`)، ثم يعمل على الجهاز؛ لا توجد أوزان أو ملفات Whisper داخل المستودع أو حزمة التطبيق. يحتاج أول تشغيل إلى اتصال، ويبلغ التنزيل التقريبي 55.5 MB، بينما يتطلب الاستخدام Android API 26 أو أحدث وبيئة ABI مناسبة.
-
-يتجاهل قسم التحفيظ كل مقطع لا يصنّفه QuranLab كلامًا، ولا يعرض نص التفريغ أو معرّفات الرموز اللاتينية. أثناء القراءة يطابق معرّفات الرموز المستقرة مع وحدات مرجع الآيات الرسمي لتحديث مؤشر موضع القراءة وكشف الكلمات تدريجيًا؛ لا يعتمد على عدّ كلمات `chunk.decoded.text` ولا يستخدم المطابقة للحكم على صحة التلاوة. بعد انتهاء المحاولة وحده يمكن للمتعلم تفعيل تنبيهات تجريبية اختيارية؛ تُشغّل محليًا على كامل الرؤوس ومعايرة النموذج ومرجع الآية، ولا تظهر أي علامة ما لم تطابق بصمة المعايرة متجهات QuranLab المنشورة. التنبيهات الحالية موسومة بأنها غير معتمدة، ولا توقف القراءة عند الخطأ ولا تستبدل المعلّم. تبقى مراجعة الآيات والتكرار والتقييمات اليدوية محلية. يطلب `model.listen()` إذن الميكروفون وفق Android، وتبقى شاشة موافقة QuranLab كما هي؛ يرسل SDK تحليلات مجهولة مفعّلة دائمًا وقد يعرض للمتعلم ورقة اختيار مشاركة التسجيلات.
 
 ### التخزين دون اتصال
 
@@ -92,7 +75,6 @@ read -rsp 'Keystore password: ' secret; printf '\n'; printf '%s' "$secret" | gh 
 
 ```sh
 python3 scripts/generate_third_party_notices.py --check
-node --test tests/*.test.cjs
 python3 scripts/check_inline_js.py
 python3 scripts/check_bundled_tafsir.py  # يتحقق من ملف التفسير المنشور في مستودع الداتا
 python3 scripts/audit_content_licenses.py
@@ -101,7 +83,7 @@ python3 scripts/check_repo_hygiene.py
 
 ## الجاهزية التجارية والخصوصية
 
-أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي وQuran Lab والاتصالات الخارجية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت مصدر ورخصة كل محتوى خارجي، مع إبقاء إسناد Tafsir Center وTanzil، ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
+أضيفت [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). سياسة الخصوصية تصف التخزين المحلي والاتصالات الخارجية وعدم وجود حساب أو تحليلات في النسخة الحالية. قبل بيع التطبيق يجب نشر السياسة على رابط عام ثابت، وإكمال Google Play Data safety، وتثبيت مصدر ورخصة كل محتوى خارجي، مع إبقاء إسناد Tafsir Center وTanzil، ومصدر كل نص أذكار أو رقية ليس من إنشاء المشروع مباشرة. الشراء المسبق من Google Play يختلف عن الاشتراكات أو فتح الميزات الرقمية؛ الأخيرة تحتاج Google Play Billing.
 
 ## البيانات والرخص
 

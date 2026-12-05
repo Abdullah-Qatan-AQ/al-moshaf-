@@ -7,6 +7,7 @@
 
   const WORD_BAR = 1;
   const RESYNC_WINDOW = 24;
+  const MAX_EXPECTED_AHEAD = 48;
 
   function mergeStableTokenIds(previous, event) {
     const prior = Array.isArray(previous) ? previous : [];
@@ -99,7 +100,8 @@
             let nextCursor = -1;
             for (let suffixLength = maxSuffixLength; suffixLength >= 2; suffixLength -= 1) {
               const suffixStart = boundary + 1 - suffixLength;
-              for (let expectedStart = matchedCursor; expectedStart + suffixLength <= expected.length; expectedStart += 1) {
+              const maxExpectedEnd = Math.min(expected.length, matchedCursor + MAX_EXPECTED_AHEAD);
+              for (let expectedStart = matchedCursor; expectedStart + suffixLength <= maxExpectedEnd; expectedStart += 1) {
                 let isMatch = true;
                 for (let offset = 0; offset < suffixLength; offset += 1) {
                   if (Number(tokenIds[suffixStart + offset]) !== expected[expectedStart + offset]) {
@@ -122,7 +124,12 @@
         }
         if (!matchedCursor) return null;
         const place = locations[matchedCursor - 1];
-        return { ayahIndex: place.ayahIndex, word: place.word, matchedUnits: matchedCursor };
+        return {
+          ayahIndex: place.ayahIndex,
+          word: place.word,
+          matchedUnits: matchedCursor,
+          wordComplete: expected[matchedCursor - 1] === WORD_BAR
+        };
       }
     };
   }

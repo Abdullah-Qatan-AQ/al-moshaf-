@@ -10,6 +10,8 @@
     <label class="recitation-label" for="recitationSurahSelect">السورة</label><select id="recitationSurahSelect" class="recitation-select"></select>
     <div class="recitation-range-grid"><label>من الآية<select id="recitationFromAyah" class="recitation-select"></select></label><label>إلى الآية<select id="recitationToAyah" class="recitation-select"></select></label></div>
     <div class="recitation-mode-grid" role="group" aria-label="وضع التدريب"><button type="button" class="recitation-mode active" data-recitation-mode="memorize"><span>◉</span><strong>تسميع من الحفظ</strong><small>تُخفى الآيات حتى تختبر نفسك</small></button><button type="button" class="recitation-mode" data-recitation-mode="review"><span>↻</span><strong>مراجعة الآيات المستحقة</strong><small>ابدأ بما حان موعد مراجعته</small></button></div>
+    <label class="recitation-label" for="recitationSensitivity">حساسية الفحص المعاير</label><select id="recitationSensitivity" class="recitation-select"><option value="strict">متحفّظ</option><option value="balanced" selected>متوازن (افتراضي)</option><option value="sensitive">حسّاس</option></select>
+    <p class="recitation-sensitivity-note">تستخدم الخيارات مستويات المعايرة المتاحة لهذا النموذج، ولا تضيف عتبات من التطبيق. زيادة الحساسية قد تزيد المؤشرات التي تحتاج مراجعة.</p>
     <button type="button" class="recitation-primary" id="recitationStartBtn">ابدأ التسميع <span>←</span></button>
     <p class="recitation-setup-hint">سيجهّز التطبيق الآيات ويبدأ الاستماع مباشرةً. سيطلب إذن الميكروفون عند أول تشغيل.</p>
   </div>

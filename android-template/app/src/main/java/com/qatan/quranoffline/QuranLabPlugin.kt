@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 
 @CapacitorPlugin(name = "QuranLab")
 class QuranLabPlugin : Plugin() {
@@ -30,6 +31,8 @@ class QuranLabPlugin : Plugin() {
     private var client: TajweedClient? = null
     private var model: TajweedModel? = null
     private var session: TajweedSession? = null
+    private var isStarting = false
+    private var pendingStopCall: PluginCall? = null
     private var sessionSurah = 0
     private var sessionAyahs: List<Int> = emptyList()
     private var sessionContext = ""
@@ -37,6 +40,13 @@ class QuranLabPlugin : Plugin() {
     private var sentSettledTokenCount = 0
     private var finishedPayload: CompletableDeferred<JSObject>? = null
     private data class PositionReference(val ayah: Int, val units: List<Int>, val basmalaWordCount: Int)
+    private data class StopSnapshot(
+        val session: TajweedSession,
+        val model: TajweedModel,
+        val surah: Int,
+        val ayahs: List<Int>,
+        val context: String
+    )
 
     private fun client(): TajweedClient {
         return client ?: TajweedClient(getContext(), BuildConfig.QURANLAB_KEY).also { client = it }
@@ -134,10 +144,6 @@ class QuranLabPlugin : Plugin() {
     }
 
     private fun startSession(call: PluginCall) {
-        if (session != null) {
-            call.reject("A recitation session is already running", "session_open")
-            return
-        }
         val surah = call.data.optInt("surah", 0)
         val ayah = call.data.optInt("ayah", 0)
         if (surah !in 1..114 || ayah < 1) {
@@ -152,6 +158,18 @@ class QuranLabPlugin : Plugin() {
         } ?: emptySet()
         if (ayahs.firstOrNull() != ayah || ayahs.zipWithNext().any { (first, second) -> second != first + 1 }) {
             call.reject("A valid ayah range is required", "reference_missing")
+            return
+        }
+        val reserved = synchronized(this) {
+            if (session != null || isStarting) false
+            else {
+                isStarting = true
+                pendingStopCall = null
+                true
+            }
+        }
+        if (!reserved) {
+            call.reject("A recitation session is already running or starting", "session_open")
             return
         }
         scope.launch {
@@ -175,13 +193,28 @@ class QuranLabPlugin : Plugin() {
                         heads = listOf("log_probs", "inter1_log_probs")
                     )
                 )
-                session = activeSession
+                val pendingStop = synchronized(this@QuranLabPlugin) {
+                    session = activeSession
+                    isStarting = false
+                    pendingStopCall.also { pendingStopCall = null }
+                }
                 startCallResolved = true
                 call.resolve(
                     JSObject()
                         .put("started", true)
                         .put("positionReference", positionReferenceJson(positionReference))
                 )
+                pendingStop?.let { stopCall ->
+                    scope.launch {
+                        try {
+                            yield()
+                            val finished = finishAndNotify(activeModel, activeSession, surah, ayahs, context)
+                            stopCall.resolve(JSObject().put("stopped", true).put("finished", finished))
+                        } catch (error: Throwable) {
+                            reject(stopCall, error)
+                        }
+                    }
+                }
                 activeSession.chunks.collect { chunk ->
                     val data = JSObject().put("speech", chunk.speech)
                     if (chunk.speech) {
@@ -215,7 +248,12 @@ class QuranLabPlugin : Plugin() {
                     reject(call, error)
                 }
             } finally {
-                session = null
+                val unresolvedStop = synchronized(this@QuranLabPlugin) {
+                    session = null
+                    isStarting = false
+                    pendingStopCall.also { pendingStopCall = null }
+                }
+                unresolvedStop?.resolve(JSObject().put("stopped", false))
                 notifyListeners("ended", JSObject())
             }
         }
@@ -257,11 +295,16 @@ class QuranLabPlugin : Plugin() {
             try {
                 reference.fetch()
                 val units = JSArray()
+                val unitsByAyah = JSArray()
                 ayahs.forEachIndexed { index, ayahNumber ->
+                    val ayahUnits = reference.units(surah, ayahNumber).map { it.toInt() }
+                    val ayahUnitsJson = JSArray()
+                    ayahUnits.forEach { ayahUnitsJson.put(it) }
+                    unitsByAyah.put(JSObject().put("ayah", ayahNumber).put("units", ayahUnitsJson))
                     if (index > 0) units.put(1)
-                    reference.units(surah, ayahNumber).forEach { units.put(it) }
+                    ayahUnits.forEach { units.put(it) }
                 }
-                result.put("units", units)
+                result.put("units", units).put("unitsByAyah", unitsByAyah)
             } catch (error: Throwable) {
                 result.put("referenceError", error.message ?: "reference_missing")
             }
@@ -301,18 +344,31 @@ class QuranLabPlugin : Plugin() {
 
     @PluginMethod
     fun stop(call: PluginCall) {
-        val activeSession = session
-        val activeModel = model
-        val surah = sessionSurah
-        val ayahs = sessionAyahs
-        val context = sessionContext
-        if (activeSession == null || activeModel == null) {
+        var waitingForStart = false
+        var duplicatePendingStop = false
+        val snapshot = synchronized(this) {
+            if (session == null && isStarting) {
+                if (pendingStopCall == null) pendingStopCall = call else duplicatePendingStop = true
+                waitingForStart = true
+                null
+            } else {
+                val activeSession = session
+                val activeModel = model
+                if (activeSession == null || activeModel == null) null
+                else StopSnapshot(activeSession, activeModel, sessionSurah, sessionAyahs, sessionContext)
+            }
+        }
+        if (waitingForStart) {
+            if (duplicatePendingStop) call.resolve(JSObject().put("stopped", false).put("pending", true))
+            return
+        }
+        if (snapshot == null) {
             call.resolve(JSObject().put("stopped", false))
             return
         }
         scope.launch {
             try {
-                val finished = finishAndNotify(activeModel, activeSession, surah, ayahs, context)
+                val finished = finishAndNotify(snapshot.model, snapshot.session, snapshot.surah, snapshot.ayahs, snapshot.context)
                 call.resolve(JSObject().put("stopped", true).put("finished", finished))
             } catch (error: Throwable) {
                 reject(call, error)

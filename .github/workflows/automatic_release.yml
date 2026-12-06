@@ -126,34 +126,11 @@ jobs:
             echo "KEY_ALIAS=$KEY_ALIAS_VALUE"
           } >> "$GITHUB_ENV"
 
-      - name: Prepare Capacitor Android project
+      - name: Build signed root Android APK and AAB
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
-          set -euo pipefail
-          mkdir -p www
-          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
-          cp -R assets www/assets
-          npx cap add android
-          npx cap sync android
-          python3 scripts/configure_capacitor_android.py
-          # The generated adaptive XML is Capacitor's placeholder icon and
-          # overrides the PNGs on Android 8+; use the repository icon instead.
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            mkdir -p "android/app/src/main/res/mipmap-${density}"
-            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
-            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
-          done
-          npx cap copy android
-
-      - name: Build signed APK and AAB
-        env:
-          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
-          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
-        run: |
-          cd android
           ./gradlew --no-daemon assembleRelease bundleRelease \
             -PversionName="$APP_VERSION_NAME" \
             -PversionCode="$APP_VERSION_CODE"
@@ -164,8 +141,8 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
-          APK=android/app/build/outputs/apk/release/app-release.apk
-          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          APK=app/build/outputs/apk/release/app-release.apk
+          AAB=app/build/outputs/bundle/release/app-release.aab
           SIGNATURE_REPORT="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK")"
           printf '%s\n' "$SIGNATURE_REPORT"
           printf '%s\n' "$SIGNATURE_REPORT" | grep -iFq 'Signer #1 certificate SHA-256 digest: acc4b13e18a1513a1614936d178df09cff989415d33106e2803ab180d401e837' || {
@@ -189,8 +166,8 @@ jobs:
         with:
           name: al-moshaf-${{ steps.version.outputs.version_name }}-signed-android
           path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
             release-metadata/SHA256SUMS.txt
             release-metadata/BUILD-METADATA.txt
           if-no-files-found: error
@@ -216,8 +193,8 @@ jobs:
             - تم التحقق من توقيع APK عبر `apksigner`.
             - تم إنشاء AAB للنشر في Google Play.
           files: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
             release-metadata/SHA256SUMS.txt
             release-metadata/BUILD-METADATA.txt
           fail_on_unmatched_files: true

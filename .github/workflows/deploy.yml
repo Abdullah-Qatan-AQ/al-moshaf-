@@ -123,32 +123,11 @@ jobs:
             echo "KEY_ALIAS=$KEY_ALIAS_VALUE"
           } >> "$GITHUB_ENV"
 
-      - name: Prepare the Capacitor Android project
+      - name: Build signed root Android release APK and bundle
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
           APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
         run: |
-          set -euo pipefail
-          mkdir -p www
-          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
-          cp -R assets www/assets
-          npx cap add android
-          npx cap sync android
-          python3 scripts/configure_capacitor_android.py
-          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
-            mkdir -p "android/app/src/main/res/mipmap-${density}"
-            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
-            cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
-          done
-          npx cap copy android
-
-      - name: Build signed release APK and bundle
-        env:
-          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
-          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
-        run: |
-          cd android
           ./gradlew --no-daemon assembleRelease bundleRelease \
             -PversionName="$APP_VERSION_NAME" \
             -PversionCode="$APP_VERSION_CODE"
@@ -159,7 +138,7 @@ jobs:
           VERSION_NAME: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
-          APK=android/app/build/outputs/apk/release/app-release.apk
+          APK=app/build/outputs/apk/release/app-release.apk
           SIGNATURE_REPORT="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK")"
           printf '%s\n' "$SIGNATURE_REPORT"
           printf '%s\n' "$SIGNATURE_REPORT" | grep -iFq 'Signer #1 certificate SHA-256 digest: acc4b13e18a1513a1614936d178df09cff989415d33106e2803ab180d401e837' || {
@@ -167,15 +146,15 @@ jobs:
             exit 1
           }
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.qatan.quranoffline' versionCode='${VERSION_CODE}' versionName='${VERSION_NAME}'"
-          test -s android/app/build/outputs/bundle/release/app-release.aab
+          test -s app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload signed release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: al-moshaf-${{ steps.version.outputs.version_name }}-signed-android
           path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 14
 
@@ -185,7 +164,7 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_JSON_KEY }}
           packageName: com.qatan.quranoffline
-          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          releaseFiles: app/build/outputs/bundle/release/app-release.aab
           tracks: internal
 
       # Deliberately no GitHub Release upload: APK/AAB signing artifacts stay out of the Releases page.

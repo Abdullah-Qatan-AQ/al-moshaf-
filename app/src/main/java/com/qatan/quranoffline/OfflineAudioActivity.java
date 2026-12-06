@@ -36,6 +36,8 @@ public class OfflineAudioActivity extends Activity {
     editionSpinner = new Spinner(this); editionSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, new String[]{"العفاسي", "الحصري", "المنشاوي", "عبد الباسط"})); root.addView(editionSpinner);
     String[] surahs = new String[114]; for (int i = 0; i < surahs.length; i++) surahs[i] = "السورة " + (i + 1);
     surahSpinner = new Spinner(this); surahSpinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, surahs)); root.addView(surahSpinner);
+    int requestedSurah = getIntent().getIntExtra("surah", 0);
+    if (requestedSurah >= 1 && requestedSurah <= 114) surahSpinner.setSelection(requestedSurah - 1);
     download = new Button(this); download.setText("تنزيل السورة"); download.setOnClickListener(v -> startDownload()); root.addView(download);
     progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); progress.setMax(100); progress.setVisibility(View.GONE); root.addView(progress, new LinearLayout.LayoutParams(-1, -2));
     status = new TextView(this); status.setText("اختر القارئ والسورة ثم ابدأ التنزيل."); status.setPadding(0, 18, 0, 0); root.addView(status);

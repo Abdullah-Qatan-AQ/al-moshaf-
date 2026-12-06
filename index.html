@@ -6,6 +6,7 @@
 <title>المصحف الإلكتروني الشامل</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Harmattan:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/montage.css">
 </head>
 <body data-theme="gold">
 <div class="status-bar">
@@ -154,6 +155,7 @@
 </div>
 <div class="download-status" id="ruqyahDownloadStatus"></div>
 </div>
+<div id="montageAudioDownloadCard"></div>
 <div class="download-card download-all-card" style="background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;border:2px solid #8b0000">
 <div class="download-icon">🌟</div><div class="download-title" id="downloadAllTitle">التحميل الشامل لكل شيء</div>
 <div class="download-desc" id="downloadAllDesc" style="color:rgba(255,255,255,0.9)">تنزيل القرآن + الأذكار + كل التفاسير + الرقية الشرعية بجميع اللغات (عربي، إنجليزي، إندونيسي) - يعمل بدون إنترنت تماماً</div>
@@ -205,6 +207,10 @@
 </div>
 <div id="ruqyahContent"></div>
 </div>
+<div class="page" id="montagePage">
+<div class="search-ct"><div class="search-box"><span>🎬</span><input type="text" placeholder="مونتاج المقاطع القرآنية" readonly></div></div>
+<div id="montageContent"></div>
+</div>
 </div>
 <div class="bottom-nav" id="bottomNav" role="navigation" aria-label="التنقل الرئيسي"></div>
 <div class="toast" id="toast"></div>
@@ -215,5 +221,6 @@
 </div>
 </div>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/montage.js"></script>
 <script src="assets/js/audio.js"></script></body>
 </html>

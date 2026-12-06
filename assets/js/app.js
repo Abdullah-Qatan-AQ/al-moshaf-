@@ -1662,7 +1662,8 @@ c.innerHTML = `
 <div class="quick-action" onclick="showPage('names')">
 <div class="names-section-icon" aria-hidden="true">الله</div><span>${t('names_of_allah')}</span>
 </div>
-<div class="quick-action" onclick="showPage('bookmarks')">
+<div class="quick-action montage-quick-action" onclick="showPage('montage')"><div class="quick-action-icon">🎬</div><span>مونتاج</span></div>
+	<div class="quick-action" onclick="showPage('bookmarks')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></div>
 <span>${t('open_bookmarks')}</span>
 </div>
@@ -2192,7 +2193,8 @@ btn.textContent = t('download_mega_btn');
 return;
 }
 const tafsirSourceCount = Object.values(tafsirSourcesByLang).reduce((sum, sources) => sum + sources.length, 0);
-const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length;
+const selectedMontageAudio = (() => { try { return JSON.parse(localStorage.getItem('mq_montage_selected_audio') || 'null'); } catch (_) { return null; } })();
+	const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length + (selectedMontageAudio ? 1 : 0);
 let currentStep = 0;
 let failures = 0;
 const updateProgress = (label) => {
@@ -2257,6 +2259,9 @@ await dbPut('ruqyah', {key: 'all_' + lang, data: ruqyahData, timestamp: Date.now
 updateProgress('Ruqyah');
 }
 localStorage.setItem('mq_ruqyahDownloaded', 'true');
+if (selectedMontageAudio && typeof downloadAudioSurah === 'function') {
+  try { await downloadAudioSurah(selectedMontageAudio.edition, selectedMontageAudio.surah, (done,total) => { if (done === total) updateProgress('Montage audio'); }); } catch (e) { failures++; }
+}
 if (failures) {
 localStorage.removeItem('mq_megaDownloaded');
 localStorage.removeItem('mq_megaDownloadSchema');
@@ -2345,7 +2350,7 @@ const map = {
 home:'homePage',juz:'juzPage',bookmarks:'bookmarksPage',notes:'notesPage',
 search:'searchPage',settings:'settingsPage',download:'downloadPage',
 stats:'statsPage',athkar:'athkarPage',names:'namesPage',counter:'counterPage',
-tafsir:'tafsirPage', ruqyah:'ruqyahPage'
+tafsir:'tafsirPage', ruqyah:'ruqyahPage', montage:'montagePage'
 };
 const pageId = map[page];
 if (pageId) {
@@ -2355,7 +2360,8 @@ renderBottomNav();
 if (page === 'bookmarks') renderBookmarks();
 if (page === 'notes') renderNotes();
 if (page === 'stats') renderStats();
-if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); }
+if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); window.renderMontageAudioDownloadCard?.(); }
+if (page === 'montage') window.renderMontage?.();
 if (page === 'athkar') {
 renderAthkarCategories();
 }
@@ -2560,9 +2566,9 @@ const title = document.getElementById('modalTitle');
 const content = document.getElementById('modalContent');
 if (!overlay || !title || !content) return;
 const copy = {
-ar: {title:'عن التطبيق والتراخيص', intro:'المصحف الإلكتروني', owner:'كود التطبيق MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.', licenses:[['MIT — كود التطبيق','يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.'],['CC BY 3.0 — نص القرآن العربي','المصدر Tanzil Project؛ يسمح بالتوزيع الحرفي مع الإسناد، ولا يسمح بتغيير النص.'],['CC BY 4.0 — بيانات Tafsir Center','التفسير العربي والإنجليزي يجلبهما التطبيق من مستودع البيانات الموحد، وهما مرخصان CC BY 4.0 مع الإسناد ورابط الرخصة وبيان التغيير؛ وبعد التنزيل تُخزّن البيانات محليًا للعمل دون اتصال. يتوفر التفسير العربي المختصر والجامع الوجيز؛ الجامع الوجيز مرخص CC BY-ND 4.0 ويُعرض حرفياً دون تعديل.'],['التلاوات الصوتية','يمكن تنزيل سورة محددة عند الطلب من Al Quran Cloud / Islamic Network وحفظها محليًا للعمل دون اتصال. حقوق التسجيلات للقراء أو أصحاب الحقوق؛ ليست Creative Commons أو ملكًا عامًا، ولا يثبت ذلك حق إعادة التوزيع التجاري.']], deps:'التبعيات المفتوحة موثقة في THIRD_PARTY_NOTICES.md.', data:'يستمد التطبيق القرآن والتفسير العربي والإنجليزي من مستودع البيانات. عند اختيار Bahasa Indonesia لا يعرض تفسيرًا إندونيسيًا غير موجود أو نصًا بلغة خاطئة.'},
-en: {title:'About the app & licenses', intro:'Al-Moshaf digital Quran', owner:'Application code is MIT © 2026 Abdullah Qatan. Commercial redistribution is permitted with the copyright notice and license text.', licenses:[['MIT — application code','Commercial use, modification, and redistribution are permitted with the copyright notice and license text.'],['CC BY 3.0 — Arabic Quran text','Tanzil Project source; preserve attribution and distribute the text verbatim without changing it.'],['CC BY 4.0 — Tafsir Center data','The Arabic and English tafsir datasets are fetched from the unified data repository and are CC BY 4.0 with attribution, license link, and change notice. After download, the selected tafsir is cached privately for offline use. Arabic Al-Mukhtasar and Al-Jami Al-Wajiz are available; Al-Jami Al-Wajiz is CC BY-ND 4.0 and is displayed verbatim without modification.'],['Recitation audio','A selected surah can be downloaded on demand from Al Quran Cloud / Islamic Network for private or educational offline use. Recordings remain copyrighted; this is not a Creative Commons or public-domain grant or blanket commercial redistribution permission.']], deps:'Open dependencies are documented in THIRD_PARTY_NOTICES.md.', data:'The app reads Quran text and Arabic/English tafsir from the unified data repository. Al-Jami Al-Wajiz remains the original Arabic text when the English or Indonesian interface is selected; it is not presented as a translation.'},
-id: {title:'Tentang aplikasi & lisensi', intro:'Al-Moshaf Quran digital', owner:'Kode aplikasi berlisensi MIT © 2026 Abdullah Qatan. Distribusi komersial diizinkan dengan pemberitahuan hak cipta dan teks lisensi.', licenses:[['MIT — kode aplikasi','Penggunaan komersial, perubahan, dan distribusi diizinkan dengan pemberitahuan hak cipta dan teks lisensi.'],['CC BY 3.0 — teks Quran Arab','Sumber Tanzil Project; pertahankan atribusi dan distribusikan teks tanpa mengubahnya.'],['CC BY 4.0 — data tafsir Tafsir Center','Data tafsir Arab dan Inggris yang dibundel menggunakan CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan. Tafsir Arab Al-Mukhtasar dan Al-Jami Al-Wajiz tersedia; Al-Jami Al-Wajiz berlisensi CC BY-ND 4.0 dan ditampilkan tanpa perubahan.'],['Audio tilawah','Surah yang dipilih dapat diunduh sesuai permintaan dari Al Quran Cloud / Islamic Network untuk penggunaan offline pribadi atau pendidikan. Rekaman tetap memiliki hak cipta dan bukan lisensi Creative Commons أو domain publik.']], deps:'Dependensi terbuka tercantum di THIRD_PARTY_NOTICES.md.', data:'Aplikasi membaca teks Quran dan tafsir Arab/Inggris dari repositori data terpadu. Al-Jami Al-Wajiz tetap ditampilkan dalam teks Arab asli saat antarmuka Indonesia dipilih; tidak disajikan sebagai terjemahan.'}
+ar: {title:'عن التطبيق والتراخيص', intro:'المصحف الإلكتروني', owner:'كود التطبيق MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.', licenses:[['MIT — كود التطبيق','يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.'],['CC BY 3.0 — نص القرآن العربي','المصدر Tanzil Project؛ يسمح بالتوزيع الحرفي مع الإسناد، ولا يسمح بتغيير النص.'],['CC BY 4.0 — بيانات Tafsir Center','التفسير العربي والإنجليزي يجلبهما التطبيق من مستودع البيانات الموحد، وهما مرخصان CC BY 4.0 مع الإسناد ورابط الرخصة وبيان التغيير؛ وبعد التنزيل تُخزّن البيانات محليًا للعمل دون اتصال. يتوفر التفسير العربي المختصر والجامع الوجيز؛ الجامع الوجيز مرخص CC BY-ND 4.0 ويُعرض حرفياً دون تعديل.'],['التلاوات الصوتية لقسم مونتاج','تُنزّل تلاوة السورة التي يختارها المستخدم عند الطلب إلى مساحة التطبيق الخاصة عبر Islamic Network باستخدام فهرس Al Quran Cloud؛ لا تُضمّن التسجيلات في المستودع أو APK. حقوق التسجيلات للقراء أو أصحاب الحقوق وليست رخصة مفتوحة.']], deps:'التبعيات المفتوحة موثقة في THIRD_PARTY_NOTICES.md.', data:'يستمد التطبيق القرآن والتفسير العربي والإنجليزي من مستودع البيانات. عند اختيار Bahasa Indonesia لا يعرض تفسيرًا إندونيسيًا غير موجود أو نصًا بلغة خاطئة.'},
+en: {title:'About the app & licenses', intro:'Al-Moshaf digital Quran', owner:'Application code is MIT © 2026 Abdullah Qatan. Commercial redistribution is permitted with the copyright notice and license text.', licenses:[['MIT — application code','Commercial use, modification, and redistribution are permitted with the copyright notice and license text.'],['CC BY 3.0 — Arabic Quran text','Tanzil Project source; preserve attribution and distribute the text verbatim without changing it.'],['CC BY 4.0 — Tafsir Center data','The Arabic and English tafsir datasets are fetched from the unified data repository and are CC BY 4.0 with attribution, license link, and change notice. After download, the selected tafsir is cached privately for offline use. Arabic Al-Mukhtasar and Al-Jami Al-Wajiz are available; Al-Jami Al-Wajiz is CC BY-ND 4.0 and is displayed verbatim without modification.'],['Montage recitation audio','The selected Montage surah is downloaded on demand to private app storage through Islamic Network using the Al Quran Cloud index; recordings are not bundled in the repository or APK. Rights remain with reciters or rightsholders and this is not an open license.']], deps:'Open dependencies are documented in THIRD_PARTY_NOTICES.md.', data:'The app reads Quran text and Arabic/English tafsir from the unified data repository. Al-Jami Al-Wajiz remains the original Arabic text when the English or Indonesian interface is selected; it is not presented as a translation.'},
+id: {title:'Tentang aplikasi & lisensi', intro:'Al-Moshaf Quran digital', owner:'Kode aplikasi berlisensi MIT © 2026 Abdullah Qatan. Distribusi komersial diizinkan dengan pemberitahuan hak cipta dan teks lisensi.', licenses:[['MIT — kode aplikasi','Penggunaan komersial, perubahan, dan distribusi diizinkan dengan pemberitahuan hak cipta dan teks lisensi.'],['CC BY 3.0 — teks Quran Arab','Sumber Tanzil Project; pertahankan atribusi dan distribusikan teks tanpa mengubahnya.'],['CC BY 4.0 — data tafsir Tafsir Center','Data tafsir Arab dan Inggris yang dibundel menggunakan CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan. Tafsir Arab Al-Mukhtasar dan Al-Jami Al-Wajiz tersedia; Al-Jami Al-Wajiz berlisensi CC BY-ND 4.0 dan ditampilkan tanpa perubahan.'],['Audio tilawah Montage','Surah Montage yang dipilih diunduh sesuai permintaan ke penyimpanan privat melalui Islamic Network dengan indeks Al Quran Cloud; rekaman tidak dibundel di repositori atau APK. Hak tetap pada pemiliknya dan bukan lisensi terbuka.']], deps:'Dependensi terbuka tercantum di THIRD_PARTY_NOTICES.md.', data:'Aplikasi membaca teks Quran dan tafsir Arab/Inggris dari repositori data terpadu. Al-Jami Al-Wajiz tetap ditampilkan dalam teks Arab asli saat antarmuka Indonesia dipilih; tidak disajikan sebagai terjemahan.'}
 };
 copy.ar.licenses[2][1] = 'التفسير المختصر العربي والإنجليزي من مركز تفسير للدراسات القرآنية مرخص CC BY 4.0 مع الإسناد والرابط وبيان التغييرات. بعد التنزيل تُخزّن البيانات في مساحة التطبيق الخاصة للعمل دون اتصال. الجامع الوجيز مصدر مستقل برخصة CC BY-ND 4.0، وله روابط إسناد ورخصة وإشعار تغييرات منفصلة أدناه.';
 copy.en.licenses[2][1] = 'The Arabic and English Al-Mukhtasar datasets from Tafsir Center are CC BY 4.0 with attribution, license link, and change notice; downloaded data is stored privately for offline use. Al-Jami Al-Wajiz is a separate CC BY-ND 4.0 source with its own attribution and change notice below.';

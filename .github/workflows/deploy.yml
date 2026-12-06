@@ -130,7 +130,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p www
-          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md www/
+          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
+          cp -R assets www/assets
           npx cap add android
           npx cap sync android
           python3 scripts/configure_capacitor_android.py

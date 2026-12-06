@@ -52,6 +52,10 @@ The interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts
 
 The generated Capacitor Android project uses AndroidX and Capacitor Android libraries. AndroidX is distributed under Apache License 2.0; review notices in the exact generated dependency graph when producing a release. This generated Gradle dependency graph is not represented by the npm lockfile inventory above.
 
+## Recitation audio
+
+Optional recitation downloads use the Al Quran Cloud / Islamic Network API and audio CDN (`api.alquran.cloud` and `cdn.islamic.network`). The app accepts only HTTPS audio URLs from the official CDN, stores user-selected files in private app storage, and does not commit or re-host MP3 files. Recitations remain copyrighted by the reciter or other rights holder; the source terms are not a Creative Commons or public-domain grant and do not establish blanket commercial redistribution rights. The app presents the feature for personal or educational use subject to the current official terms. See [`QURAN_AUDIO.md`](QURAN_AUDIO.md) and <https://alquran.cloud/terms-and-conditions> before release.
+
 ## Quran, translation, and tafsir content
 
 - Unified data repository: [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) provides Arabic Quran pages, Tafsir Center datasets, Tanzil English and Indonesian translations, and the Al-Jami Al-Wajiz commentary.

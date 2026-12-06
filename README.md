@@ -1,6 +1,6 @@
 # المصحف — تطبيق قرآن إلكتروني لنظام Android
 
-تطبيق مصحف يعمل بواجهة HTML/JavaScript داخل Android عبر Capacitor. المعرّف هو `com.qatan.quranoffline`، ويوفّر التفسير المختصر بالعربية والإنجليزية والجامع الوجيز بالعربية من مستودع البيانات عند الاتصال، ويمكن تنزيل مصادر التفسير من داخل التطبيق للعمل دون اتصال، مع توثيق بيانات المصدر والرخص.
+تطبيق مصحف يعمل بواجهة HTML/JavaScript داخل Android عبر Capacitor. المعرّف هو `com.qatan.quranoffline`، ويوفّر التفسير المختصر بالعربية والإنجليزية والجامع الوجيز بالعربية من مستودع البيانات عند الاتصال، ويمكن تنزيل مصادر التفسير والتلاوات المحددة من داخل التطبيق للعمل دون اتصال، مع توثيق بيانات المصدر والرخص.
 
 ## مستودع البيانات
 
@@ -20,7 +20,8 @@
 
 ```sh
 npm ci
-cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md www/
+cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md QURAN_AUDIO.md www/
+cp -R assets www/assets
 npx cap add android
 npx cap sync android
 python3 scripts/configure_capacitor_android.py
@@ -49,6 +50,10 @@ python3 scripts/configure_capacitor_android.py
 ### التخزين دون اتصال
 
 في تطبيق Android، تُحفظ صفحات القرآن والتفسير والأذكار والرقية والبيانات المنزّلة كملفات JSON عبر `@capacitor/filesystem` داخل `Directory.Data` الخاصة بالتطبيق، وتُحفظ الإعدادات والعلامات والملاحظات عبر `@capacitor/preferences`. لا يستخدم Android IndexedDB أو localStorage لحفظ المحتوى؛ هذه مسارات بديلة لنسخة الويب فقط.
+
+### التلاوات الصوتية
+
+يمكن تنزيل سورة محددة من إعدادات التطبيق من Al Quran Cloud / Islamic Network. تُخزّن الملفات في مساحة التطبيق الخاصة ولا تُرفع إلى مستودع البيانات أو تُضمّن تلقائيًا في APK. التسجيلات تبقى حقوقها للقراء أو أصحاب الحقوق، وليست Creative Commons أو ملكًا عامًا؛ راجع [`QURAN_AUDIO.md`](QURAN_AUDIO.md) قبل أي إعادة توزيع أو استخدام تجاري.
 
 ## إعداد أسرار التوقيع
 

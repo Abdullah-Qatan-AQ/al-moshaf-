@@ -90,7 +90,7 @@ import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCardHigh
 import com.qatan.quranoffline.studio.ui.theme.ObsidianNight
 import com.qatan.quranoffline.studio.ui.theme.SanctuaryEmerald
-import com.qatan.quranoffline.studio.ui.theme.MaterialTheme.colorScheme.onSurface
+import com.qatan.quranoffline.studio.ui.theme.WarmIvory
 import com.qatan.quranoffline.studio.video.ShortFrameRenderer
 import java.io.File
 

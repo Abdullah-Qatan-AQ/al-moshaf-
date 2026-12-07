@@ -55,6 +55,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.model.ExportedShort
 import com.qatan.quranoffline.studio.ui.StudioViewModel
 import com.qatan.quranoffline.studio.ui.components.ExportProgressDialog

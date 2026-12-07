@@ -37,7 +37,7 @@ class MontageBridgePlugin : Plugin() {
     @PluginMethod
     fun downloadSurah(call: PluginCall) {
         val edition = call.getString("edition")?.trim().orEmpty()
-        val surah = call.getInt("surah", 0)
+        val surah = call.getInt("surah", 0) ?: 0
         if (edition !in supportedEditions) {
             call.reject("معرّف القارئ غير متاح")
             return
@@ -111,7 +111,7 @@ class MontageBridgePlugin : Plugin() {
     @PluginMethod
     fun deleteSurah(call: PluginCall) {
         val edition = call.getString("edition")?.trim().orEmpty()
-        val surah = call.getInt("surah", 0)
+        val surah = call.getInt("surah", 0) ?: 0
         if (edition !in supportedEditions || surah !in 1..114) {
             call.reject("اختيار التنزيل غير صالح")
             return

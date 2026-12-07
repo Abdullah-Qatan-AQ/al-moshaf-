@@ -12,7 +12,9 @@
   };
   const reciters = [
     ['ar.alafasy', 'مشاري العفاسي'], ['ar.husary', 'محمود خليل الحصري'],
-    ['ar.minshawi', 'محمد صديق المنشاوي'], ['ar.abdulbasitmurattal', 'عبد الباسط (مرتل)']
+    ['ar.mahermuaiqly', 'ماهر المعيقلي'], ['ar.abdulsamad', 'عبدالباسط عبدالصمد'],
+    ['ar.saoodshuraym', 'سعود الشريم'], ['ar.abdurrahmaansudais', 'عبدالرحمن السديس'],
+    ['ar.muhammadjibreel', 'محمد جبريل']
   ];
   const esc = value => typeof escapeHtml === 'function' ? escapeHtml(value) : String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const selectedSurah = () => surahs.find(s => Number(s.n) === Number(state.surah)) || surahs[0];

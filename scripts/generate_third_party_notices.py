@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Generate or validate third-party notices from the npm lockfile."""
+"""Generate or validate the third-party notices from npm and Android declarations."""
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / "package-lock.json"
+APP_GRADLE = ROOT / "app/build.gradle"
+ROOT_GRADLE = ROOT / "build.gradle"
 OUTPUT = ROOT / "THIRD_PARTY_NOTICES.md"
 LICENSE_URLS = {
     "0BSD": "https://spdx.org/licenses/0BSD.html",
@@ -19,16 +22,16 @@ LICENSE_URLS = {
     "Unlicense": "https://spdx.org/licenses/Unlicense.html",
 }
 EXPLANATIONS = {
-    "0BSD": "Permits use, copying, modification, and distribution for any purpose, with an explicit warranty disclaimer.",
-    "Apache-2.0": "Permits use, modification, and redistribution; includes a patent grant. Preserve the license and notices, mark modified files, and note that it does not grant trademark rights.",
-    "BlueOak-1.0.0": "Permissive OSI-approved license with a patent grant. Include the license text or its link. Provided without warranty or liability.",
-    "ISC": "Permits use, copying, modification, and distribution (including commercial use) while retaining the copyright and permission notice. No warranty.",
-    "MIT": "Permissive license allowing commercial/non-commercial use, modification, redistribution, sublicensing, and sale. Include the copyright notice and license text. No warranty or liability.",
-    "Unlicense": "Dedicates work to the public domain to the extent allowed by law, with broad fallback permission where dedication is unavailable. No warranty.",
+    "0BSD": "تسمح بالاستخدام والنسخ والتعديل والتوزيع، مع استبعاد الضمان.",
+    "Apache-2.0": "تسمح بالاستخدام والتعديل وإعادة التوزيع، وتتضمن منحة براءة اختراع؛ يجب حفظ نص الرخصة والإشعارات وبيان التعديلات ذات الصلة. لا تمنح حقوق العلامات التجارية.",
+    "BlueOak-1.0.0": "رخصة متساهلة تتضمن أحكامًا للبراءات؛ راجع نصها وإشعارات الحزمة. تُقدّم دون ضمان.",
+    "ISC": "تسمح بالاستخدام والنسخ والتعديل والتوزيع مع حفظ إشعار الحقوق والإذن؛ دون ضمان.",
+    "MIT": "تسمح بالاستخدام والتعديل وإعادة التوزيع مع حفظ إشعار الحقوق ونص الرخصة؛ دون ضمان.",
+    "Unlicense": "تعبّر عن إتاحة العمل للملك العام بالقدر الذي يسمح به القانون، مع أحكام بديلة؛ دون ضمان.",
 }
 
 
-def render() -> str:
+def npm_groups() -> dict[str, list[str]]:
     lock = json.loads(LOCK.read_text(encoding="utf-8"))
     groups: dict[str, list[str]] = defaultdict(list)
     for package_path, package in lock.get("packages", {}).items():
@@ -39,54 +42,107 @@ def render() -> str:
             license_id = " OR ".join(license_id)
         name = package_path.rsplit("node_modules/", 1)[-1]
         groups[str(license_id)].append(f"`{name}@{package.get('version', 'unknown')}`")
+    return groups
 
+
+def android_dependencies() -> list[tuple[str, str]]:
+    source = APP_GRADLE.read_text(encoding="utf-8")
+    dependencies: list[tuple[str, str]] = []
+    pattern = re.compile(r"^\s*implementation\s+(?:platform\()?['\"]([^'\"]+)['\"]", re.MULTILINE)
+    for coordinate in pattern.findall(source):
+        parts = coordinate.split(":")
+        if len(parts) == 3:
+            group, artifact, version = parts
+            if artifact == "compose-bom":
+                display_version = version
+            elif group.startswith("androidx.compose"):
+                display_version = f"Compose BOM {next((p.split(':')[-1] for p in pattern.findall(source) if p.startswith('androidx.compose:compose-bom:')), 'غير محدد')}"
+            else:
+                display_version = version
+        else:
+            group, artifact = parts[:2]
+            display_version = "Compose BOM" if group.startswith("androidx.compose") else "غير محدد في التصريح"
+        dependencies.append((f"{group}:{artifact}", display_version))
+    return dependencies
+
+
+def build_plugin_versions() -> tuple[str, str]:
+    source = ROOT_GRADLE.read_text(encoding="utf-8")
+    agp = re.search(r"id ['\"]com\.android\.application['\"] version ['\"]([^'\"]+)", source)
+    kotlin = re.search(r"id ['\"]org\.jetbrains\.kotlin\.android['\"] version ['\"]([^'\"]+)", source)
+    return (agp.group(1) if agp else "غير محدد", kotlin.group(1) if kotlin else "غير محدد")
+
+
+def render() -> str:
+    groups = npm_groups()
     total = sum(map(len, groups.values()))
+    android = android_dependencies()
+    agp_version, kotlin_version = build_plugin_versions()
     lines = [
-        "# Third-party notices — Al-Moshaf",
+        "# إشعارات ومصادر الطرف الثالث — المصحف الإلكتروني",
         "",
-        "## Application code",
+        "## نطاق الإشعار وحقوق الكود",
         "",
-        "Original application source is licensed under the MIT License, copyright © 2026 Abdullah Qatan. See [`LICENSE`](LICENSE). The app-code license does not replace the separate license or terms applicable to external content, fonts, or other third-party material.",
+        "هذا جرد تقني للمكوّنات والمصادر المحددة أدناه، وليس استشارة قانونية أو ضمانًا بأن كل استعمال في كل سوق مستوفٍ للشروط.",
         "",
-        "## npm packages in `package-lock.json`",
+        "يحتوي جذر المستودع على [`LICENSE`](LICENSE) برخصة MIT. لكن أرشيف المصدر الذي أُخذ منه كود استوديو «مونتاج» لم يتضمن ملف `LICENSE` أو `COPYING` أو `NOTICE` مستقلًا للكود؛ ووجود الأرشيف وحده لا يثبت المؤلف أو نطاق الحقوق أو الإذن التجاري. لا يعني دمج المصدر أن صاحبه أو حقوقًا تجارية قد ثبتت. لا يُدرج المصدر تحت رخصة المستودع العامة إلا بعد موافقة صاحب المستودع وتأكيد نطاق الإذن والحقوق؛ ولا ينسب هذا الإشعار الكود المنقول إلى مؤلف بعينه.",
         "",
-        f"This inventory is generated from the committed npm lockfile and lists **{total} locked packages** (development/build dependencies may not be shipped in the installed app). The corresponding SPDX license identifiers and package versions are:",
+        "## حزم npm المقفلة",
+        "",
+        f"الجرد التالي مولّد من `package-lock.json` ويضم **{total} حزمة مقفلة**، بما فيها حزم التطوير والبناء التي قد لا تُشحن في التطبيق المثبّت. المعرّفات والإصدارات مدونة كما في ملف القفل:",
         "",
     ]
     for license_id in sorted(groups):
         items = sorted(groups[license_id], key=str.casefold)
         url = LICENSE_URLS.get(license_id)
         title = f"[{license_id}]({url})" if url else license_id
-        description = EXPLANATIONS.get(license_id, "See the package's own license and notice files.")
-        lines.extend([f"### {title} — {len(items)} package(s)", "", description, "", ", ".join(items), ""])
+        description = EXPLANATIONS.get(license_id, "يرجى الرجوع إلى ملفات الرخص والإشعارات الخاصة بالحزمة؛ لم يُحسم معرّفها في هذا الجرد.")
+        lines.extend([f"### {title} — {len(items)} حزمة", "", description, "", ", ".join(items), ""])
 
     lines.extend([
-        "## Fonts",
+        "## مكتبات Android وCompose المستخدمة مباشرة",
         "",
-        "The interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts. These font families are published under the SIL Open Font License 1.1. Font licensing is separate from the application's MIT license; see the [OFL terms](https://openfontlicense.org/).",
+        "فُحصت تصريحات `implementation` المباشرة في [`app/build.gradle`](app/build.gradle). جميع المكتبات المباشرة المدرجة هنا مصرّح بأنها مرخصة بـ Apache-2.0؛ لا يعني ذلك أن كل تبعية انتقالية أو أداة بناء في الرسم الكامل لها الرخصة نفسها. نص الرخصة الكامل محفوظ في [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).",
         "",
-        "## Android build libraries",
+    ])
+    for coordinate, version in android:
+        lines.append(f"- `{coordinate}` — {version}.")
+    lines.extend([
         "",
-        "The generated Capacitor Android project uses AndroidX and Capacitor Android libraries. AndroidX is distributed under Apache License 2.0; review notices in the exact generated dependency graph when producing a release. This generated Gradle dependency graph is not represented by the npm lockfile inventory above.",
+        f"إصدارات إضافات البناء المعلنة في `build.gradle`: Android Gradle Plugin {agp_version} وKotlin {kotlin_version}. هذه إضافات بناء وليست من قائمة مكتبات `implementation` أعلاه.",
         "",
-        "## Recitation audio",
+        "## الخطوط المضمنة في تطبيق Android",
         "",
-        "Optional recitation downloads use the AlQuran.cloud index only to discover audio URLs, then download from the Islamic Network audio CDN (`api.alquran.cloud` and `cdn.islamic.network`). The app accepts only HTTPS audio URLs from the official CDN, stores user-selected files in private app storage, and does not commit or re-host MP3 files. Recitations remain copyrighted by the reciter or other rights holder; the source terms are not a Creative Commons or public-domain grant and do not establish blanket commercial redistribution rights. The app presents the feature for personal or educational use subject to the current official terms. See [`QURAN_AUDIO.md`](QURAN_AUDIO.md) and <https://alquran.cloud/terms-and-conditions> before release.",
+        "الخطوط التالية مضمنة في موارد المشروع، وقد أُرفقت لها بيانات الإصدار وحقوق النشر المنشورة في مصادرها. أُضيف النص الرسمي الكامل لـ SIL Open Font License 1.1 في [`LICENSES/OFL-1.1.txt`](LICENSES/OFL-1.1.txt). يجب الاحتفاظ بإشعارات الحقوق وأسماء الخطوط المحجوزة حيث وردت؛ رخصة الخطوط منفصلة عن رخصة كود التطبيق.",
         "",
-        "## Quran, translation, and tafsir content",
+        "| الخط | الإصدار الموثق | إشعار الحقوق المنشور | المصدر |",
+        "|---|---:|---|---|",
+        "| Amiri | 1.002 | Copyright 2010-2022 The Amiri Project Authors | [المصدر](https://github.com/aliftype/amiri) |",
+        "| Cairo | 3.130 | Copyright 2009 The Cairo Project Authors | [المصدر](https://github.com/Gue3bara/Cairo) |",
+        "| Reem Kufi | 2.000 | Copyright 2015-2022 The Reem Kufi Project Authors؛ Reserved Font Name: Josefin Sans | [المصدر](https://github.com/aliftype/reem-kufi) |",
+        "| Scheherazade New | 4.500 | Copyright 1994-2026 SIL Global؛ Reserved Font Names: Scheherazade وSIL | [المصدر](https://github.com/silnrsi/font-scheherazade) |",
         "",
-        "- Unified data repository: [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) provides Arabic Quran pages, Tafsir Center datasets, Tanzil English and Indonesian translations, and the Al-Jami Al-Wajiz commentary.",
-        "- Arabic Quran text: Tanzil Project, CC BY 3.0 with verbatim/no-change terms; preserve attribution and the source link.",
-        "- Repository-hosted Arabic and English Mukhtasar tafsir: [`tafsir/ar-mukhtasar.json`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data/blob/main/tafsir/ar-mukhtasar.json) and [`tafsir/en-mukhtasar.json`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data/blob/main/tafsir/en-mukhtasar.json), extracted from the official [`tafsircenter/tafsir-mcp-data`](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) fields `Mukhtasarar` and `Mukhtasaren`. The source declares CC BY 4.0 and explicitly permits sharing, adaptation, and commercial use with attribution to Tafsir Center for Quranic Studies (https://tafsir.net), a license link, and a change notice.",
-        "- The application reads these datasets from the unified data repository. After the user downloads a tafsir, the app caches it in the app's private storage for offline use; no tafsir JSON is bundled in the application repository. It does not call any translation or tafsir API. The repository currently contains no Indonesian tafsir dataset.",
-        "- AlQuran.cloud is used only as an emergency fallback for Arabic Quran page text when the repository file is unavailable. Its published terms allow paid apps with respectful attribution and require faithful Uthmani text; no translation or tafsir data is requested.",
+        "واجهة الويب تطلب Amiri وNoto Naskh Arabic وHarmattan من Google Fonts عبر HTTPS؛ يشمل ذلك طلبًا خارجيًا عند تحميل الخطوط. بيانات رخصة الخطوط المعبأة أعلاه لا تحسم وحدها تفاصيل إصدار الخطوط البعيدة التي تقدمها الخدمة.",
         "",
-        "The in-app **About** screen summarizes these licenses and attributions. This notice is a developer inventory, not legal advice and not a substitute for source license review or counsel.",
-        "For commercial distribution, also review [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md), [`TERMS_OF_USE.md`](TERMS_OF_USE.md), and [`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). The app code license does not replace upstream attribution and source terms.",
+        "## المحتوى القرآني والترجمات في مونتاج",
         "",
-        "## Al-Jami Al-Wajiz",
+        "يقرأ الاستوديو صفحات القرآن من `quran/pages/ar/page-{page:03d}.json`، ويقرأ ترجمة Pickthall الإنجليزية من `quran/translations/en-pickthall.json` وترجمة Kemenag الإندونيسية من `quran/translations/id-kemenag.json`، وكلها من مستودع [`al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data). تُعرض الترجمات باعتبارها ترجمات، وليست تفسيرًا؛ لا يجوز وصف ترجمة Pickthall بأنها tafsir. تُحفظ الإسنادات وشروط المصدر المرتبطة بكل ملف. لم يُتحقق في هذا الجرد من مستند مستقل يثبت منشأ/حقوق كل نسخة بيانات على حدة؛ راجع ملفات المصدر قبل إعادة التوزيع.",
         "",
-        "The Arabic commentary is authored by Sheikh Dr. Ayman Fath Al-Amer and sourced from [quran-tafsir-jami-wajiz](https://github.com/yamanamr/quran-tafsir-jami-wajiz). It is licensed [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/); redistribution requires attribution, a license link, and a change notice, and may not distribute modified commentary wording. The canonical source and verbatim ayah strings are retained in the data repository; 114 delivery shards only partition records by surah. The app verifies the pinned manifest and each shard SHA-256 before parsing, strips active/unreviewed HTML and CSS, and turns only validated Quran references into in-app tafsir links. The in-app About screen links to the upstream source and license and discloses these technical display/delivery changes.",
+        "بحسب شروط AlQuran.cloud الرسمية التي روجعت في 2026-12-07 (آخر تحديث منشور 13 نوفمبر 2026)، يجب عند إعادة نشر النص القرآني إبقاء التشكيل والتهجئة والإسناد حرفيًا. حقوق الترجمات والتلاوات للمترجمين والقراء ويجب إسناد المترجم. تسمح الشروط ببث/تضمين/تنزيل التلاوات للاستخدام الشخصي والتعليمي، وقد يطلب أصحاب الحقوق إزالة المحتوى في منتج تجاري؛ كما توصي بتقييد المعدل والتخزين المؤقت، وتقدّم الخدمة بلا ضمان. لا تُنشئ هذه الشروط إقرارًا بأن التلاوات Creative Commons أو ملك عام أو ذات حقوق إعادة توزيع تجاري عامة. راجع [`QURAN_AUDIO.md`](QURAN_AUDIO.md) والشروط الرسمية: <https://alquran.cloud/terms-and-conditions>.",
+        "",
+        "## تلاوات الصوت",
+        "",
+        "يطلب التطبيق فهرس السورة من `https://api.alquran.cloud/v1/surah/{surah}/{edition}` ثم يجلب الملف عبر HTTPS من `cdn.islamic.network` بعد التحقق من المضيف. على Android تحفظ التنزيلات في `filesDir/recitations/{edition}/surah-{surah}/` إلى أن يحذفها المستخدم أو يمسح بيانات التطبيق/يزيله؛ وفي الويب يستخدم Cache Storage القابل للإزالة. شاشة التنزيلات تتيح استعراض الحفظ والحذف، والصوت في التنزيل الشامل اختياري وغير مفعّل افتراضيًا. لا تعني الآلية امتلاك التسجيلات أو الإذن بإعادة استضافتها أو توزيعها تجاريًا. المعرّفات السبعة المتاحة: `ar.alafasy`, `ar.husary`, `ar.mahermuaiqly`, `ar.abdulsamad`, `ar.saoodshuraym`, `ar.abdurrahmaansudais`, `ar.muhammadjibreel`؛ راجع `QURAN_AUDIO.md` للشروط والتفاصيل.",
+        "",
+        "## الصور والأيقونات",
+        "",
+        "توجد صور JPG قديمة في شجرة المصدر ولا تتوافر لها بيانات منشأ أو ترخيص موثقة؛ لا يدّعي هذا الإشعار ملكيتها أو حق استخدامها. مولّد Capacitor الحالي ينسخ موارد الخطوط وملف strings.xml المحدد فقط من مجلد الموارد الأصلي، ولا ينسخ مجلدات الصور. كما استُبدلت خلفية المعاينة في الاستوديو بتدرج. يجب فحص APK النهائي لتأكيد محتوياته؛ وجود الصور في شجرة المصدر لا يمنح حق إعادة استخدامها.",
+        "",
+        "## مصادر أخرى",
+        "",
+        "توجد بيانات التفسير والمواد الأخرى في المستودع العام وفق إشعاراتها وشروطها الخاصة؛ لا تمدد هذه الوثيقة أي رخصة إليها. يجب إبقاء نسب المؤلف وروابط المصدر ونصوص الرخص وبيانات التعديل المطلوبة في المواد التي يعاد توزيعها.",
+        "",
+        "هذا الإشعار جرد مطوّر محدود النطاق، لا يحل محل مراجعة ملفات الرخص الأصلية أو موافقات أصحاب الحقوق أو المشورة القانونية. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md) قبل أي إصدار.",
         "",
     ])
     return "\n".join(lines)
@@ -98,7 +154,7 @@ def main() -> int:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != expected:
             print("THIRD_PARTY_NOTICES.md is missing or out of date; run scripts/generate_third_party_notices.py")
             return 1
-        print("Third-party license inventory matches package-lock.json.")
+        print("Third-party notice inventory matches package-lock.json and direct Android declarations.")
         return 0
     OUTPUT.write_text(expected, encoding="utf-8")
     print(f"Wrote {OUTPUT}")

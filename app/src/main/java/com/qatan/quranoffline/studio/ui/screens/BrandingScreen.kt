@@ -5,7 +5,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -55,14 +54,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.model.BrandingConfig
 import com.qatan.quranoffline.studio.model.LogoAnimationStyle
 import com.qatan.quranoffline.studio.model.LogoShape
@@ -134,11 +133,10 @@ fun BrandingScreen(
                 .clip(RoundedCornerShape(20.dp))
                 .border(1.5.dp, BurnishedGold.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.img_bg_mosque_night),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(Color(0xFF0C3529), Color(0xFF173C36), Color(0xFF8A6518))))
             )
             Box(
                 modifier = Modifier
@@ -231,7 +229,7 @@ fun BrandingScreen(
                         Text(
                             text = if (brandingConfig.logoPath != null) "تم اختيار شعارك" else "لم يتم اختيار شعار بعد",
                             style = MaterialTheme.typography.titleMedium,
-                            color = WarmIvory
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "يفضّل صورة PNG بخلفية شفافة أو شعار مربع",
@@ -317,7 +315,7 @@ fun BrandingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("إظهار شارة اسم القناة", style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
+                    Text("إظهار شارة اسم القناة", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     Switch(checked = brandingConfig.showChannelBadge, onCheckedChange = onSetShowChannelBadge)
                 }
 
@@ -326,7 +324,7 @@ fun BrandingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("إطار ذهبي مضيء حول الشعار", style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
+                    Text("إطار ذهبي مضيء حول الشعار", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                     Switch(checked = brandingConfig.logoGlowBorder, onCheckedChange = onSetLogoGlowBorder)
                 }
 
@@ -375,7 +373,7 @@ fun BrandingScreen(
                     }
                 }
 
-                Text("حجم الشعار (${(brandingConfig.watermarkSizeRatio * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+                Text("حجم الشعار (${(brandingConfig.watermarkSizeRatio * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = brandingConfig.watermarkSizeRatio,
                     onValueChange = onUpdateSize,
@@ -383,7 +381,7 @@ fun BrandingScreen(
                     colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold)
                 )
 
-                Text("شفافية الشعار (${(brandingConfig.watermarkOpacity * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+                Text("شفافية الشعار (${(brandingConfig.watermarkOpacity * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
                 Slider(
                     value = brandingConfig.watermarkOpacity,
                     onValueChange = onUpdateOpacity,
@@ -428,7 +426,7 @@ fun BrandingScreen(
         ) {
             Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = SanctuaryEmerald)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("الانتقال إلى قسم التراخيص والحقوق (Google Play)", color = SanctuaryEmerald)
+            Text("الانتقال إلى قسم التراخيص والحقوق", color = SanctuaryEmerald)
         }
 
         Spacer(modifier = Modifier.height(24.dp))

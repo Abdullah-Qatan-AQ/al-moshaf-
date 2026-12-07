@@ -1,28 +1,28 @@
 package com.qatan.quranoffline.studio.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 
-private val StudioColorScheme = darkColorScheme(
-    primary = BurnishedGold,
-    onPrimary = ObsidianNight,
-    primaryContainer = GoldContainer,
-    onPrimaryContainer = BurnishedGold,
-    secondary = SanctuaryEmerald,
-    onSecondary = ObsidianNight,
-    secondaryContainer = EmeraldContainer,
-    onSecondaryContainer = SanctuaryEmerald,
+private val MushafColorScheme = lightColorScheme(
+    primary = SanctuaryEmerald,
+    onPrimary = WarmIvory,
+    primaryContainer = EmeraldContainer,
+    onPrimaryContainer = DeepEmerald,
+    secondary = BurnishedGold,
+    onSecondary = WarmIvory,
+    secondaryContainer = GoldContainer,
+    onSecondaryContainer = DeepGold,
     tertiary = DeepGold,
     onTertiary = WarmIvory,
-    background = ObsidianNight,
-    onBackground = WarmIvory,
+    background = MushafBackground,
+    onBackground = MushafText,
     surface = MidnightSlate,
-    onSurface = WarmIvory,
-    surfaceVariant = ElevatedCard,
+    onSurface = MushafText,
+    surfaceVariant = ElevatedCardHigh,
     onSurfaceVariant = MutedSand,
     surfaceContainerLow = MidnightSlate,
     surfaceContainer = ElevatedCard,
@@ -30,26 +30,24 @@ private val StudioColorScheme = darkColorScheme(
     outline = HairlineBorder,
     outlineVariant = HairlineBorder.copy(alpha = 0.6f),
     error = SoftError,
-    onError = ObsidianNight,
+    onError = WarmIvory,
     errorContainer = ErrorContainerDark,
     onErrorContainer = SoftError
 )
 
-private val StudioShapes = Shapes(
+private val MushafShapes = Shapes(
     small = RoundedCornerShape(10.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(26.dp)
 )
 
 @Composable
-fun TilawahShortsTheme(
-    content: @Composable () -> Unit
-) {
+fun TilawahShortsTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = StudioColorScheme,
+        colorScheme = MushafColorScheme,
         typography = AppTypography,
-        shapes = StudioShapes,
+        shapes = MushafShapes,
         content = content
     )
 }

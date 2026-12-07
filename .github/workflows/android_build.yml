@@ -92,6 +92,7 @@ jobs:
           set -euo pipefail
           mkdir -p www
           cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
+          cp -R LICENSES www/LICENSES
           cp -R assets www/assets
           npx cap add android
           npx cap sync android

@@ -90,7 +90,7 @@ import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCardHigh
 import com.qatan.quranoffline.studio.ui.theme.ObsidianNight
 import com.qatan.quranoffline.studio.ui.theme.SanctuaryEmerald
-import com.qatan.quranoffline.studio.ui.theme.WarmIvory
+import com.qatan.quranoffline.studio.ui.theme.MaterialTheme.colorScheme.onSurface
 import com.qatan.quranoffline.studio.video.ShortFrameRenderer
 import java.io.File
 
@@ -324,7 +324,7 @@ fun StudioAdvancedControls(
                         Text(
                             text = "خلفيات متعددة: فيديو + صور أو كلاهما (${ShortFrameRenderer.toArabicDigits(cfg.slideshowImages.size)})",
                             style = MaterialTheme.typography.titleSmall,
-                            color = WarmIvory
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     if (cfg.slideshowImages.isNotEmpty()) {
@@ -363,7 +363,7 @@ fun StudioAdvancedControls(
                     ) {
                         Icon(Icons.Default.Videocam, contentDescription = null, tint = SanctuaryEmerald, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("فيديو فقط", color = WarmIvory, maxLines = 1)
+                        Text("فيديو فقط", color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = onLaunchMultiPhotoPicker,
@@ -376,7 +376,7 @@ fun StudioAdvancedControls(
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = BurnishedGold, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("صور فقط", color = WarmIvory, maxLines = 1)
+                        Text("صور فقط", color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                     }
                 }
 
@@ -525,7 +525,7 @@ fun StudioAdvancedControls(
                     Text(
                         text = "مدة الانتقال (${cfg.transitionDurationMs} مللي ثانية)",
                         style = MaterialTheme.typography.labelMedium,
-                        color = WarmIvory
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Slider(
                         value = cfg.transitionDurationMs.toFloat(),
@@ -584,7 +584,7 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("تعتيم الخلفية (${(cfg.overlayDarkness * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text("تعتيم الخلفية (${(cfg.overlayDarkness * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         Slider(
             value = cfg.overlayDarkness,
             onValueChange = onUpdateDarkness,
@@ -692,7 +692,7 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("التفسير أو الترجمة أسفل الآية (بما فيها مزدوج عربي + إنجليزي)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("الترجمة أسفل الآية (اختيارية؛ Pickthall أو Kemenag أو كلتاهما)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             TranslationMode.entries.forEach { mode ->
@@ -709,19 +709,19 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("حجم خط الآيات (${(cfg.fontScale * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text("حجم خط الآيات (${(cfg.fontScale * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         Slider(value = cfg.fontScale, onValueChange = onUpdateFontScale, valueRange = 0.70f..1.45f, colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold))
 
-        Text("تباعد الأسطر (${String.format("%.2f", cfg.lineSpacingMultiplier)}x)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text("تباعد الأسطر (${String.format("%.2f", cfg.lineSpacingMultiplier)}x)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         Slider(value = cfg.lineSpacingMultiplier, onValueChange = onUpdateLineSpacing, valueRange = 1.05f..1.65f, colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold))
 
-        Text("الموضع العمودي للنص (${(cfg.textVerticalOffset * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text("الموضع العمودي للنص (${(cfg.textVerticalOffset * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         Slider(value = cfg.textVerticalOffset, onValueChange = onUpdateTextVerticalOffset, valueRange = -0.22f..0.22f, colors = SliderDefaults.colors(thumbColor = SanctuaryEmerald, activeTrackColor = SanctuaryEmerald))
 
-        Text("توهج النص الذهبي (${(cfg.textGlowIntensity * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text("توهج النص الذهبي (${(cfg.textGlowIntensity * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         Slider(value = cfg.textGlowIntensity, onValueChange = onUpdateTextGlowIntensity, valueRange = 0f..1f, colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold))
 
-        Text("خلفية صندوق مظلل خلف الآيات (${(cfg.textBoxBackdropAlpha * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text("خلفية صندوق مظلل خلف الآيات (${(cfg.textBoxBackdropAlpha * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         Slider(value = cfg.textBoxBackdropAlpha, onValueChange = onUpdateTextBoxBackdropAlpha, valueRange = 0f..0.72f, colors = SliderDefaults.colors(thumbColor = SanctuaryEmerald, activeTrackColor = SanctuaryEmerald))
     }
 
@@ -792,7 +792,7 @@ fun SectionCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = WarmIvory
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -844,7 +844,7 @@ fun AyahNumberStepper(
                 Text(
                     text = ShortFrameRenderer.toArabicDigits(value),
                     style = MaterialTheme.typography.titleLarge,
-                    color = WarmIvory
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 IconButton(
                     onClick = onIncrement,
@@ -876,7 +876,7 @@ fun ToggleSettingRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = WarmIvory,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f)
         )
         Switch(

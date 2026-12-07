@@ -4,10 +4,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
@@ -26,6 +29,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -38,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -63,7 +68,8 @@ import com.qatan.quranoffline.studio.ui.theme.BurnishedGold
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.MidnightSlate
 import com.qatan.quranoffline.studio.ui.theme.MutedSand
-import com.qatan.quranoffline.studio.ui.theme.ObsidianNight
+import com.qatan.quranoffline.studio.ui.theme.MushafBackground
+import com.qatan.quranoffline.studio.ui.theme.SanctuaryEmerald
 import com.qatan.quranoffline.studio.ui.theme.TilawahShortsTheme
 
 object Routes {
@@ -211,7 +217,7 @@ fun TilawahShortsApp(
             onRetryFetch = viewModel::loadSelectedAyahs,
             onGenerateVideo = viewModel::generateVideoShort,
             onExportCoverPng = viewModel::exportCoverThumbnail,
-            onCopiedAyahText = { viewModel.showStatus("تم نسخ نص الآيات والتفسير") },
+            onCopiedAyahText = { viewModel.showStatus("تم نسخ نص الآيات والترجمة") },
             onResetStudioDefaults = viewModel::resetStudioDefaults,
             onOpenBrandingTab = { navigateToTab(Routes.BRANDING) },
             onOpenLicensesTab = { navigateToTab(Routes.LICENSES) }
@@ -223,8 +229,24 @@ fun TilawahShortsApp(
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = ObsidianNight,
+            containerColor = MushafBackground,
             contentWindowInsets = WindowInsets.safeDrawing,
+            topBar = {
+                androidx.compose.material3.Surface(
+                    color = SanctuaryEmerald,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shadowElevation = 2.dp
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("المصحف الإلكتروني", style = MaterialTheme.typography.titleMedium)
+                        Text("مونتاج", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.secondaryContainer)
+                    }
+                }
+            },
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (!useNavRail) {

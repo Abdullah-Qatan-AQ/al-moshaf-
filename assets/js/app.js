@@ -2193,8 +2193,12 @@ btn.textContent = t('download_mega_btn');
 return;
 }
 const tafsirSourceCount = Object.values(tafsirSourcesByLang).reduce((sum, sources) => sum + sources.length, 0);
-const selectedMontageAudio = (() => { try { return JSON.parse(localStorage.getItem('mq_montage_selected_audio') || 'null'); } catch (_) { return null; } })();
-	const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length + (selectedMontageAudio ? 1 : 0);
+const includeMontageAudio = document.getElementById('includeMontageAudio')?.checked === true;
+const selectedMontageAudio = includeMontageAudio ? {
+  edition: document.getElementById('megaAudioEdition')?.value || 'ar.alafasy',
+  surah: Number(document.getElementById('megaAudioSurah')?.value || 1)
+} : null;
+const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length + (includeMontageAudio ? 1 : 0);
 let currentStep = 0;
 let failures = 0;
 const updateProgress = (label) => {
@@ -2259,8 +2263,17 @@ await dbPut('ruqyah', {key: 'all_' + lang, data: ruqyahData, timestamp: Date.now
 updateProgress('Ruqyah');
 }
 localStorage.setItem('mq_ruqyahDownloaded', 'true');
-if (selectedMontageAudio && typeof downloadAudioSurah === 'function') {
-  try { await downloadAudioSurah(selectedMontageAudio.edition, selectedMontageAudio.surah, (done,total) => { if (done === total) updateProgress('Montage audio'); }); } catch (e) { failures++; }
+if (includeMontageAudio && selectedMontageAudio) {
+  try {
+    await downloadAudioSurah(selectedMontageAudio.edition, selectedMontageAudio.surah, (done,total) => {
+      if (total) {
+        const pct = Math.min(100, Math.round(((currentStep + done / total) / totalSteps) * 100));
+        fill.style.width = pct + '%';
+        text.textContent = `${t('downloading')} ${pct}% - تلاوة مونتاج ${done}/${total}`;
+      }
+    });
+  } catch (e) { failures++; console.warn('Optional Montage audio download failed:', e); }
+  updateProgress('Montage audio');
 }
 if (failures) {
 localStorage.removeItem('mq_megaDownloaded');
@@ -2342,7 +2355,28 @@ const activeItem = nav.querySelector('.nav-item.active');
 if (activeItem) activeItem.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
 }
 
+function showMontageWebFallback() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('montagePage')?.classList.add('active');
+  renderBottomNav();
+  window.renderMontage?.();
+  window.scrollTo(0, 0);
+}
+
 function showPage(page) {
+if (page === 'montage') {
+  const bridge = window.Capacitor?.Plugins?.MontageBridge;
+  if (bridge?.openStudio) {
+    if (window.__nativeMontageOpening) return;
+    window.__nativeMontageOpening = true;
+    bridge.openStudio().then(() => { window.__nativeMontageOpening = false; }).catch(error => {
+      window.__nativeMontageOpening = false;
+      console.warn('Native Montage could not be opened; using the web fallback.', error);
+      showMontageWebFallback();
+    });
+    return;
+  }
+}
 activeRuqyahCategory = null;
 if (typeof pageLoadToken === 'number') pageLoadToken++;
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -2561,22 +2595,27 @@ content.innerHTML = `
 // Audio download UI lives in assets/js/audio.js.
 
 function showAbout() {
-const overlay = document.getElementById('modalOverlay');
-const title = document.getElementById('modalTitle');
-const content = document.getElementById('modalContent');
-if (!overlay || !title || !content) return;
-const copy = {
-ar: {title:'عن التطبيق والتراخيص', intro:'المصحف الإلكتروني', owner:'كود التطبيق MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.', licenses:[['MIT — كود التطبيق','يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.'],['CC BY 3.0 — نص القرآن العربي','المصدر Tanzil Project؛ يسمح بالتوزيع الحرفي مع الإسناد، ولا يسمح بتغيير النص.'],['CC BY 4.0 — بيانات Tafsir Center','التفسير العربي والإنجليزي يجلبهما التطبيق من مستودع البيانات الموحد، وهما مرخصان CC BY 4.0 مع الإسناد ورابط الرخصة وبيان التغيير؛ وبعد التنزيل تُخزّن البيانات محليًا للعمل دون اتصال. يتوفر التفسير العربي المختصر والجامع الوجيز؛ الجامع الوجيز مرخص CC BY-ND 4.0 ويُعرض حرفياً دون تعديل.'],['التلاوات الصوتية لقسم مونتاج','تُنزّل تلاوة السورة التي يختارها المستخدم عند الطلب إلى مساحة التطبيق الخاصة عبر Islamic Network باستخدام فهرس Al Quran Cloud؛ لا تُضمّن التسجيلات في المستودع أو APK. حقوق التسجيلات للقراء أو أصحاب الحقوق وليست رخصة مفتوحة.']], deps:'التبعيات المفتوحة موثقة في THIRD_PARTY_NOTICES.md.', data:'يستمد التطبيق القرآن والتفسير العربي والإنجليزي من مستودع البيانات. عند اختيار Bahasa Indonesia لا يعرض تفسيرًا إندونيسيًا غير موجود أو نصًا بلغة خاطئة.'},
-en: {title:'About the app & licenses', intro:'Al-Moshaf digital Quran', owner:'Application code is MIT © 2026 Abdullah Qatan. Commercial redistribution is permitted with the copyright notice and license text.', licenses:[['MIT — application code','Commercial use, modification, and redistribution are permitted with the copyright notice and license text.'],['CC BY 3.0 — Arabic Quran text','Tanzil Project source; preserve attribution and distribute the text verbatim without changing it.'],['CC BY 4.0 — Tafsir Center data','The Arabic and English tafsir datasets are fetched from the unified data repository and are CC BY 4.0 with attribution, license link, and change notice. After download, the selected tafsir is cached privately for offline use. Arabic Al-Mukhtasar and Al-Jami Al-Wajiz are available; Al-Jami Al-Wajiz is CC BY-ND 4.0 and is displayed verbatim without modification.'],['Montage recitation audio','The selected Montage surah is downloaded on demand to private app storage through Islamic Network using the Al Quran Cloud index; recordings are not bundled in the repository or APK. Rights remain with reciters or rightsholders and this is not an open license.']], deps:'Open dependencies are documented in THIRD_PARTY_NOTICES.md.', data:'The app reads Quran text and Arabic/English tafsir from the unified data repository. Al-Jami Al-Wajiz remains the original Arabic text when the English or Indonesian interface is selected; it is not presented as a translation.'},
-id: {title:'Tentang aplikasi & lisensi', intro:'Al-Moshaf Quran digital', owner:'Kode aplikasi berlisensi MIT © 2026 Abdullah Qatan. Distribusi komersial diizinkan dengan pemberitahuan hak cipta dan teks lisensi.', licenses:[['MIT — kode aplikasi','Penggunaan komersial, perubahan, dan distribusi diizinkan dengan pemberitahuan hak cipta dan teks lisensi.'],['CC BY 3.0 — teks Quran Arab','Sumber Tanzil Project; pertahankan atribusi dan distribusikan teks tanpa mengubahnya.'],['CC BY 4.0 — data tafsir Tafsir Center','Data tafsir Arab dan Inggris yang dibundel menggunakan CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan. Tafsir Arab Al-Mukhtasar dan Al-Jami Al-Wajiz tersedia; Al-Jami Al-Wajiz berlisensi CC BY-ND 4.0 dan ditampilkan tanpa perubahan.'],['Audio tilawah Montage','Surah Montage yang dipilih diunduh sesuai permintaan ke penyimpanan privat melalui Islamic Network dengan indeks Al Quran Cloud; rekaman tidak dibundel di repositori atau APK. Hak tetap pada pemiliknya dan bukan lisensi terbuka.']], deps:'Dependensi terbuka tercantum di THIRD_PARTY_NOTICES.md.', data:'Aplikasi membaca teks Quran dan tafsir Arab/Inggris dari repositori data terpadu. Al-Jami Al-Wajiz tetap ditampilkan dalam teks Arab asli saat antarmuka Indonesia dipilih; tidak disajikan sebagai terjemahan.'}
+const overlay=document.getElementById('modalOverlay'),title=document.getElementById('modalTitle'),content=document.getElementById('modalContent');
+if(!overlay||!title||!content)return;
+const base='https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/';
+const repoLink=(path,label)=>`<a href="${base}${path}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const en=currentLang==='en', id=currentLang==='id';
+const L=en?{
+ title:'About Al-Moshaf & Montage', intro:'Montage is an integrated Quran-clip section. Closing it returns to reading; verse text is not altered.', docs:'Documents and policies', terms:'Terms of use', privacy:'Privacy policy', notices:'Third-party notices and licenses', audioPolicy:'Quran audio terms', rights:'Licenses and content', code:'Code and libraries', codeText:'See the app LICENSE and third-party notices. The supplied archive did not establish a separate license for some imported Studio code; no relicensing or commercial permission is claimed. Verified fonts are SIL OFL 1.1; some AndroidX/Compose dependencies are Apache 2.0. Full texts are in LICENSES/.', quran:'Verses and translations', quranText:'Montage uses the same unified data paths as the reader. Arabic text is preserved; Pickthall and Kemenag are translations, not tafsir.', audio:'Recitation audio', audioText:'Downloads are optional and user-initiated. Android stores them in private app files and lists/deletes them from Downloads. Browsers use Cache Storage, which may be cleared. Recordings are not bundled in the APK or openly licensed; AlQuran.cloud terms describe personal or educational use and do not grant blanket commercial permission.', images:'Images and backgrounds', imagesText:'Unverified JPG backgrounds were excluded from the app build. Built-in previews use gradients; users are responsible for rights to selected media.', repo:'App repository'
+}:id?{
+ title:'Tentang Al-Moshaf & Montage', intro:'Montage adalah bagian terintegrasi untuk klip Quran. Menutupnya kembali ke pembacaan; teks ayat tidak diubah.', docs:'Dokumen dan kebijakan', terms:'Ketentuan penggunaan', privacy:'Kebijakan privasi', notices:'Pemberitahuan pihak ketiga dan lisensi', audioPolicy:'Ketentuan audio Quran', rights:'Lisensi dan konten', code:'Kode dan pustaka', codeText:'Lihat LICENSE aplikasi dan pemberitahuan pihak ketiga. Arsip tidak menetapkan lisensi terpisah untuk sebagian kode Studio; tidak ada klaim lisensi ulang atau izin komersial. Font terverifikasi SIL OFL 1.1; sebagian dependensi AndroidX/Compose Apache 2.0. Teks lengkap ada di LICENSES/.', quran:'Ayat dan terjemahan', quranText:'Montage memakai jalur data terpadu yang sama dengan pembaca. Teks Arab dipertahankan; Pickthall dan Kemenag adalah terjemahan, bukan tafsir.', audio:'Audio tilawah', audioText:'Unduhan opsional dimulai oleh pengguna. Android menyimpan di ruang privat aplikasi dan menyediakan daftar serta penghapusan. Browser memakai Cache Storage yang dapat dihapus. Rekaman tidak dibundel dalam APK atau berlisensi terbuka; ketentuan AlQuran.cloud menyebut penggunaan pribadi atau pendidikan dan tidak memberi izin komersial menyeluruh.', images:'Gambar dan latar', imagesText:'Latar JPG yang belum terverifikasi dikeluarkan dari build. Pratinjau bawaan memakai gradien; pengguna bertanggung jawab atas media pilihannya.', repo:'Repositori aplikasi'
+}:{
+ title:'عن المصحف الإلكتروني ومونتاج', intro:'مونتاج قسم متكامل لإنشاء مقاطع قرآنية؛ عند إغلاقه تعود إلى القراءة ولا يُعدّل نص الآيات.', docs:'الوثائق والسياسات', terms:'شروط الاستخدام', privacy:'سياسة الخصوصية', notices:'إشعارات الأطراف الثالثة والتراخيص', audioPolicy:'شروط التلاوات الصوتية', rights:'التراخيص والمحتوى', code:'الشفرة والمكتبات', codeText:'راجع LICENSE وإشعارات الأطراف الثالثة. لا يثبت في الأرشيف ترخيص مستقل لبعض الشفرة المنقولة إلى الاستوديو؛ لذلك لا ندّعي إعادة ترخيصها أو منح إذن تجاري لها. الخطوط المتحققة SIL OFL 1.1 وبعض تبعيات AndroidX/Compose Apache 2.0. النصوص الكاملة في LICENSES/.', quran:'الآيات والترجمات', quranText:'يستخدم مونتاج مسارات البيانات الموحدة نفسها المستخدمة في القارئ. يحفظ النص العربي كما ورد؛ Pickthall وKemenag ترجمتان وليستا تفسيرًا.', audio:'التلاوات الصوتية', audioText:'التنزيل اختياري وبطلب المستخدم. على Android تحفظ الملفات في مساحة التطبيق الخاصة وتُعرض للإدارة والحذف في شاشة التنزيلات. المتصفح يستخدم Cache Storage قد يمحوه المتصفح أو النظام. التسجيلات ليست ضمن APK ولا تحمل رخصة مفتوحة؛ شروط AlQuran.cloud تذكر الاستخدام الشخصي أو التعليمي ولا تمنح إذنًا تجاريًا شاملًا.', images:'الصور والخلفيات', imagesText:'استُبعدت صور JPG مجهولة المصدر من بناء التطبيق. المعاينات المضمنة تدرجات؛ المستخدم مسؤول عن حقوق الوسائط التي يختارها.', repo:'مستودع التطبيق'
 };
-copy.ar.licenses[2][1] = 'التفسير المختصر العربي والإنجليزي من مركز تفسير للدراسات القرآنية مرخص CC BY 4.0 مع الإسناد والرابط وبيان التغييرات. بعد التنزيل تُخزّن البيانات في مساحة التطبيق الخاصة للعمل دون اتصال. الجامع الوجيز مصدر مستقل برخصة CC BY-ND 4.0، وله روابط إسناد ورخصة وإشعار تغييرات منفصلة أدناه.';
-copy.en.licenses[2][1] = 'The Arabic and English Al-Mukhtasar datasets from Tafsir Center are CC BY 4.0 with attribution, license link, and change notice; downloaded data is stored privately for offline use. Al-Jami Al-Wajiz is a separate CC BY-ND 4.0 source with its own attribution and change notice below.';
-copy.id.licenses[2][1] = 'Data Al-Mukhtasar Arab dan Inggris dari Tafsir Center berlisensi CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan; data yang diunduh disimpan secara privat untuk penggunaan offline. Al-Jami Al-Wajiz adalah sumber terpisah berlisensi CC BY-ND 4.0 dengan atribusi dan keterangan perubahan di bawah.';
-const text = copy[currentLang] || copy.ar;
-const jamiAttribution = currentLang === 'en' ? {heading:'Al-Jami Al-Wajiz attribution', notice:'Author: Sheikh Dr. Ayman Fath Al-Amer. The source wording is preserved; HTML is safely filtered and files are split by surah for delivery.', source:'Upstream source', license:'CC BY-ND 4.0 license'} : currentLang === 'id' ? {heading:'Atribusi Al-Jami Al-Wajiz', notice:'Penulis: Syekh Dr. Ayman Fath Al-Amer. Redaksi sumber dipertahankan; HTML disaring dengan aman dan berkas dibagi per surah untuk pengiriman.', source:'Sumber asli', license:'Lisensi CC BY-ND 4.0'} : {heading:'إسناد الجامع الوجيز', notice:'المؤلف: الشيخ الدكتور أيمن فاتح آل عامر. ألفاظ المصدر محفوظة؛ تُنقّى علامات HTML لأمان العرض وتُقسّم الملفات حسب السورة للنقل.', source:'المصدر الأصلي', license:'رخصة CC BY-ND 4.0'};
-title.textContent = text.title;
-content.innerHTML = `<div class="about-intro"><h3>${text.intro}</h3><p>${text.owner}</p></div><div class="about-section"><h4>${currentLang==='ar'?'التراخيص':currentLang==='id'?'Lisensi':'Licenses'}</h4>${text.licenses.map(x=>`<div class="license-item"><strong>${x[0]}</strong><p>${x[1]}</p></div>`).join('')}<div class="license-item"><strong>${jamiAttribution.heading}</strong><p>${jamiAttribution.notice}</p><p class="license-source-links"><a href="https://github.com/yamanamr/quran-tafsir-jami-wajiz" target="_blank" rel="noopener noreferrer">${jamiAttribution.source}</a><a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">${jamiAttribution.license}</a></p></div></div><div class="about-section"><h4>${currentLang==='ar'?'البيانات':currentLang==='id'?'Data':'Data'}</h4><p>${text.data}</p><p>${text.deps}</p></div>`;
+title.textContent=L.title;
+content.innerHTML=`<div class="about-intro"><h3>${en?'Digital Quran':id?'Quran Digital':'المصحف الإلكتروني'}</h3><p>${L.intro}</p></div>
+<div class="about-section"><h4>${L.docs}</h4><div class="license-source-links">${repoLink('TERMS_OF_USE.md',L.terms)}${repoLink('PRIVACY_POLICY.md',L.privacy)}${repoLink('THIRD_PARTY_NOTICES.md',L.notices)}${repoLink('QURAN_AUDIO.md',L.audioPolicy)}</div></div>
+<div class="about-section"><h4>${L.rights}</h4>
+<details class="about-license"><summary>${L.code}</summary><p>${L.codeText}</p><div class="license-source-links">${repoLink('LICENSE','LICENSE')}${repoLink('LICENSES/OFL-1.1.txt','SIL OFL 1.1')}${repoLink('LICENSES/Apache-2.0.txt','Apache 2.0')}</div></details>
+<details class="about-license"><summary>${L.quran}</summary><p>${L.quranText}</p></details>
+<details class="about-license"><summary>${L.audio}</summary><p>${L.audioText}</p><div class="license-source-links"><a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">AlQuran.cloud</a></div></details>
+<details class="about-license"><summary>${L.images}</summary><p>${L.imagesText}</p></details></div>
+<div class="about-section"><a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-" target="_blank" rel="noopener noreferrer">${L.repo}</a></div>`;
 overlay.classList.add('active');
 }
 
@@ -2594,6 +2633,7 @@ async function clearAllData() {
 if (!window.confirm(t('clear_confirm'))) return;
 try {
 await Promise.all(['pages','athkar','surahs','tafsir','ruqyah'].map(store => dbClear(store)));
+await window.deleteAllAudioDownloads?.();
 localStorage.clear();
 await window.__nativeStorageFlush?.();
 bookmarks = [];

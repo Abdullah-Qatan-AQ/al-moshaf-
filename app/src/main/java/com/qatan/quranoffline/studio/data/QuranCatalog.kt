@@ -1,6 +1,5 @@
 package com.qatan.quranoffline.studio.data
 
-import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.model.AmbientSoundPreset
 import com.qatan.quranoffline.studio.model.BackgroundPreset
 import com.qatan.quranoffline.studio.model.FrameBorderStyle
@@ -135,17 +134,12 @@ object QuranCatalog {
 
     val reciters: List<Reciter> = listOf(
         Reciter("alafasy", "مشاري راشد العفاسي", "تلاوة خاشعة", "Alafasy_128kbps", "ar.alafasy"),
-        Reciter("dussary", "ياسر الدوسري", "أداء مؤثر", "Yasser_Ad-Dussary_128kbps", "ar.alafasy"),
-        Reciter("muaiqly", "ماهر المعيقلي", "صوت ندي", "MaherAlMuaiqly128kbps", "ar.mahermuaiqly"),
-        Reciter("qatami", "ناصر القطامي", "نبرة روحانية", "Nasser_Alqatami_128kbps", "ar.alafasy"),
-        Reciter("abdulbasit", "عبدالباسط عبدالصمد", "مرتل", "Abdul_Basit_Murattal_192kbps", "ar.abdulbasitmurattal"),
         Reciter("husary", "محمود خليل الحصري", "مرتل متقن", "Husary_128kbps", "ar.husary"),
-        Reciter("minshawi", "محمد صديق المنشاوي", "مرتل خاشع", "Minshawy_Murattal_128kbps", "ar.minshawi"),
+        Reciter("muaiqly", "ماهر المعيقلي", "صوت ندي", "MaherAlMuaiqly128kbps", "ar.mahermuaiqly"),
+        Reciter("abdulbasit", "عبدالباسط عبدالصمد", "مرتل", "Abdul_Basit_Murattal_192kbps", "ar.abdulsamad"),
         Reciter("shuraym", "سعود الشريم", "حرم مكي", "Saood_ash-Shuraym_128kbps", "ar.saoodshuraym"),
         Reciter("sudais", "عبدالرحمن السديس", "حرم مكي", "Abdurrahmaan_As-Sudais_192kbps", "ar.abdurrahmaansudais"),
-        Reciter("ghamadi", "سعد الغامدي", "ترتيل هادئ", "Ghamadi_40kbps", "ar.alafasy"),
-        Reciter("fares_abbad", "فارس عباد", "صوت شجي", "Fares_Abbad_64kbps", "ar.alafasy"),
-        Reciter("jibreel", "محمد جبريل", "تلاوة متميزة", "Muhammad_Jibreel_128kbps", "ar.alafasy")
+        Reciter("jibreel", "محمد جبريل", "تلاوة متميزة", "Muhammad_Jibreel_128kbps", "ar.muhammadjibreel")
     )
 
     val quickPresets: List<QuickClipPreset> = listOf(
@@ -164,10 +158,10 @@ object QuranCatalog {
     )
 
     val backgroundPresets: List<BackgroundPreset> = listOf(
-        BackgroundPreset("mosque_night", "ليلة مسجد هادئة", drawableResId = R.drawable.img_bg_mosque_night),
-        BackgroundPreset("desert_dawn", "فجر الصحراء", drawableResId = R.drawable.img_bg_desert_dawn),
-        BackgroundPreset("mountains_mist", "ضباب الجبال", drawableResId = R.drawable.img_bg_mountains_mist),
-        BackgroundPreset("islamic_geo", "زخرفة إسلامية داكنة", drawableResId = R.drawable.img_bg_islamic_geo),
+        BackgroundPreset("mosque_night", "زمردي ليلي", drawableResId = null, gradientTopColor = 0xFF071A15, gradientBottomColor = 0xFF0E3328),
+        BackgroundPreset("desert_dawn", "فجر رملي", drawableResId = null, gradientTopColor = 0xFF664B20, gradientBottomColor = 0xFF221A0C),
+        BackgroundPreset("mountains_mist", "ضباب أزرق", drawableResId = null, gradientTopColor = 0xFF10202D, gradientBottomColor = 0xFF263C46),
+        BackgroundPreset("islamic_geo", "ليل ذهبي", drawableResId = null, gradientTopColor = 0xFF0A0F18, gradientBottomColor = 0xFF241D0D),
         BackgroundPreset("emerald_gradient", "تدرج زمردي عميق", drawableResId = null, gradientTopColor = 0xFF071A15, gradientBottomColor = 0xFF0E3328),
         BackgroundPreset("midnight_gold", "ليل وبريق ذهبي", drawableResId = null, gradientTopColor = 0xFF0A0F18, gradientBottomColor = 0xFF241D0D),
         BackgroundPreset("obsidian_royal", "أسود ملكي", drawableResId = null, gradientTopColor = 0xFF050709, gradientBottomColor = 0xFF141B22)

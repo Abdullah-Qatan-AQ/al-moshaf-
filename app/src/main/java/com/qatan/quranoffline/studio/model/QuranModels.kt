@@ -34,9 +34,7 @@ data class AyahContent(
     val numberInSurah: Int,
     val globalNumber: Int,
     val arabicText: String,
-    val tafsirMuyassar: String? = null,
     val englishTranslation: String? = null,
-    val frenchTranslation: String? = null,
     val indonesianTranslation: String? = null,
     val audioFile: File? = null,
     val durationMs: Long = 0L
@@ -99,11 +97,11 @@ enum class LogoShape(val labelAr: String) {
 }
 
 enum class TranslationMode(val labelAr: String) {
-    NONE("بدون ترجمة"),
-    ARABIC_MUYASSAR("العربية + Pickthall"),
-    ENGLISH_SAHIH("Pickthall English"),
-    DUAL_ARABIC_ENGLISH("العربية + Pickthall"),
-    INDONESIAN("Bahasa Indonesia")
+    NONE("العربية فقط"),
+    ARABIC_MUYASSAR("العربية فقط"),
+    ENGLISH_SAHIH("العربية + ترجمة Pickthall"),
+    DUAL_ARABIC_ENGLISH("العربية + ترجمتا Pickthall وKemenag"),
+    INDONESIAN("العربية + الإندونيسية (Kemenag)")
 }
 
 enum class WordHighlightMode(val labelAr: String) {

@@ -106,9 +106,7 @@ import com.qatan.quranoffline.studio.ui.theme.AmiriFontFamily
 import com.qatan.quranoffline.studio.ui.theme.BurnishedGold
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCardHigh
-import com.qatan.quranoffline.studio.ui.theme.ObsidianNight
 import com.qatan.quranoffline.studio.ui.theme.SanctuaryEmerald
-import com.qatan.quranoffline.studio.ui.theme.WarmIvory
 import com.qatan.quranoffline.studio.video.AudioPreviewState
 import com.qatan.quranoffline.studio.video.ShortFrameRenderer
 
@@ -400,7 +398,7 @@ private fun StudioPrimaryAndAdvancedBody(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.error_network_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text(uiState.ayahLoadState.message, style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
+                    Text(uiState.ayahLoadState.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
                 IconButton(onClick = actions.onRetryFetch) {
                     Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.retry_button), tint = BurnishedGold)
@@ -428,7 +426,7 @@ private fun StudioPrimaryAndAdvancedBody(
                     ) {
                         Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(Color(tpl.colorTheme.accentArgb)))
                         Column {
-                            Text(tpl.titleAr, style = MaterialTheme.typography.labelLarge, color = WarmIvory)
+                            Text(tpl.titleAr, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
                             Text(tpl.subtitleAr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -452,7 +450,7 @@ private fun StudioPrimaryAndAdvancedBody(
                     modifier = Modifier.testTag("preset_${preset.id}")
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(preset.titleAr, style = MaterialTheme.typography.labelLarge, color = if (active) BurnishedGold else WarmIvory)
+                        Text(preset.titleAr, style = MaterialTheme.typography.labelLarge, color = if (active) BurnishedGold else MaterialTheme.colorScheme.onSurface)
                         Text(preset.subtitleAr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -483,7 +481,7 @@ private fun StudioPrimaryAndAdvancedBody(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("سورة ${cfg.surah.arabicName}", fontFamily = AmiriFontFamily, style = MaterialTheme.typography.titleLarge, color = WarmIvory)
+                        Text("سورة ${cfg.surah.arabicName}", fontFamily = AmiriFontFamily, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                         Text("${if (cfg.surah.isMeccan) "مكية" else "مدنية"} • ${ShortFrameRenderer.toArabicDigits(cfg.surah.ayahsCount)} آية", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -560,7 +558,7 @@ private fun StudioPrimaryAndAdvancedBody(
                             if (selected) Icon(Icons.Default.CheckCircle, contentDescription = "مختار", tint = SanctuaryEmerald, modifier = Modifier.size(16.dp))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(reciter.arabicName, style = MaterialTheme.typography.titleSmall, color = WarmIvory, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(reciter.arabicName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -618,7 +616,7 @@ private fun StudioPrimaryAndAdvancedBody(
         }
         if (cfg.ambientSound != AmbientSoundPreset.NONE) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text("مستوى الصوت الخلفي (${(cfg.ambientVolume * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+            Text("مستوى الصوت الخلفي (${(cfg.ambientVolume * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
             Slider(
                 value = cfg.ambientVolume,
                 onValueChange = actions.onUpdateAmbientVolume,
@@ -747,7 +745,15 @@ private fun QuickExportAndToolsRow(
                         appendLine("﴿ سورة ${uiState.videoConfig.surah.arabicName} ﴾")
                         loadedAyahs.forEach { a ->
                             appendLine("${a.arabicText} ﴿${ShortFrameRenderer.toArabicDigits(a.numberInSurah)}﴾")
-                            a.tafsirMuyassar?.takeIf { it.isNotBlank() }?.let { appendLine("التفسير: $it") }
+                            when (uiState.videoConfig.translationMode) {
+                                TranslationMode.NONE, TranslationMode.ARABIC_MUYASSAR -> Unit
+                                TranslationMode.ENGLISH_SAHIH -> a.englishTranslation?.let { appendLine("ترجمة Pickthall: $it") }
+                                TranslationMode.INDONESIAN -> a.indonesianTranslation?.let { appendLine("ترجمة Kemenag: $it") }
+                                TranslationMode.DUAL_ARABIC_ENGLISH -> {
+                                    a.englishTranslation?.let { appendLine("ترجمة Pickthall: $it") }
+                                    a.indonesianTranslation?.let { appendLine("ترجمة Kemenag: $it") }
+                                }
+                            }
                         }
                         appendLine("بصوت القارئ: ${uiState.videoConfig.reciter.arabicName}")
                     }
@@ -775,9 +781,9 @@ private fun QuickExportAndToolsRow(
                 .minimumInteractiveComponentSize()
                 .testTag("reset_defaults_button")
         ) {
-            Icon(Icons.Default.RestartAlt, contentDescription = null, tint = WarmIvory, modifier = Modifier.size(16.dp))
+            Icon(Icons.Default.RestartAlt, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("افتراضي", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+            Text("افتراضي", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -836,7 +842,7 @@ private fun GenerateVideoCtaButton(
     Button(
         onClick = onClick,
         enabled = enabled,
-        colors = ButtonDefaults.buttonColors(containerColor = BurnishedGold, contentColor = ObsidianNight),
+        colors = ButtonDefaults.buttonColors(containerColor = BurnishedGold, contentColor = SanctuaryEmerald),
         shape = RoundedCornerShape(16.dp),
         modifier = modifier.height(54.dp).testTag("generate_video_button")
     ) {
@@ -845,7 +851,7 @@ private fun GenerateVideoCtaButton(
         Text(
             text = "إنتاج الفيديو ($ratioLabel • ${if (qualityLabel.contains("1080")) "1080p" else "720p"} • ${fps}fps)",
             style = MaterialTheme.typography.titleMedium,
-            color = ObsidianNight
+            color = SanctuaryEmerald
         )
     }
 }

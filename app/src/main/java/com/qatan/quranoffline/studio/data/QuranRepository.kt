@@ -14,7 +14,7 @@ import java.io.FileOutputStream
 import java.net.URL
 import java.util.concurrent.TimeUnit
 
-/** Full studio data source using the same official al-moshaf-data repository as the app. */
+/** Uses the same al-moshaf-data page and translation files as the app's Quran reader. */
 class QuranRepository(private val context: Context) {
     private val dataBase = "https://raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data/main/"
     private val http = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS).readTimeout(45, TimeUnit.SECONDS).build()
@@ -43,8 +43,7 @@ class QuranRepository(private val context: Context) {
                         found += AyahContent(
                             numberInSurah = number,
                             globalNumber = row.getInt("number"),
-                            arabicText = cleanBismillah(row.getString("text"), surah, number),
-                            tafsirMuyassar = english[lookup],
+                            arabicText = row.getString("text"),
                             englishTranslation = english[lookup],
                             indonesianTranslation = indonesian[lookup]
                         )
@@ -61,8 +60,9 @@ class QuranRepository(private val context: Context) {
 
     suspend fun prepareAyahAudioClips(surahNumber: Int, reciter: Reciter, ayahs: List<AyahContent>, onProgress: (Int, Int) -> Unit = { _, _ -> }): Result<List<AyahContent>> = withContext(Dispatchers.IO) {
         try {
-            val index = JSONObject(readText("https://api.alquran.cloud/v1/surah/$surahNumber/${reciter.alQuranCloudSlug}")).getJSONObject("data").getJSONArray("ayahs")
-            val dir = File(context.cacheDir, "audio_cache/${reciter.id}").also { it.mkdirs() }
+            val surah = surahNumber.coerceIn(1, 114)
+            val index = JSONObject(readText("https://api.alquran.cloud/v1/surah/$surah/${reciter.alQuranCloudSlug}")).getJSONObject("data").getJSONArray("ayahs")
+            val dir = File(File(File(context.filesDir, "recitations"), reciter.alQuranCloudSlug), "surah-$surah").also { it.mkdirs() }
             val enriched = ayahs.mapIndexed { position, ayah ->
                 onProgress(position + 1, ayahs.size)
                 val apiAyah = (0 until index.length()).asSequence().map { index.getJSONObject(it) }.firstOrNull { it.optInt("numberInSurah") == ayah.numberInSurah } ?: error("تعذر العثور على صوت الآية ${ayah.numberInSurah}")
@@ -70,7 +70,7 @@ class QuranRepository(private val context: Context) {
                 val parsed = URL(raw)
                 require(parsed.protocol == "https" && parsed.host.equals("cdn.islamic.network", true)) { "رابط صوت خارج CDN الرسمي مرفوض" }
                 val target = File(dir, "%03d.mp3".format(ayah.numberInSurah))
-                if (!target.exists() || target.length() < 1024L) downloadToFile(raw, target)
+                if (!target.exists() || target.length() < 512L) downloadToFile(raw, target)
                 ayah.copy(audioFile = target, durationMs = measureAudioDurationMs(target).coerceAtLeast(1500L))
             }
             Result.success(enriched)
@@ -81,8 +81,47 @@ class QuranRepository(private val context: Context) {
         val items = JSONObject(readText(dataBase + "quran/translations/$file")).getJSONArray("items")
         buildMap { for (i in 0 until items.length()) { val x = items.getJSONObject(i); put("${x.getInt("surah")}:${x.getInt("ayah")}", x.getString("text")) } }
     }
-    private fun readText(url: String): String { http.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { r -> if (!r.isSuccessful) error("HTTP ${r.code}"); return r.body?.string() ?: error("استجابة فارغة") } }
-    private fun downloadToFile(url: String, target: File) { http.newCall(Request.Builder().url(url).build()).execute().use { r -> if (!r.isSuccessful) error("HTTP audio ${r.code}"); val tmp = File(target.parentFile, target.name + ".part"); r.body?.byteStream()?.use { input -> FileOutputStream(tmp).use { output -> input.copyTo(output) } } ?: error("ملف صوت فارغ"); if (tmp.length() < 512L) error("ملف صوت غير صالح"); if (target.exists()) target.delete(); check(tmp.renameTo(target)) { "تعذر حفظ الملف الصوتي" } } }
+
+    private fun dataCacheFile(url: String): File? {
+        if (!url.startsWith(dataBase)) return null
+        val relative = url.removePrefix(dataBase).substringBefore('?')
+        val isQuranPage = Regex("quran/pages/ar/page-[0-9]{3}\\.json").matches(relative)
+        val isTranslation = Regex("quran/translations/[a-z0-9-]+\\.json").matches(relative)
+        if (!isQuranPage && !isTranslation) return null
+        return File(File(context.filesDir, "studio-data"), relative)
+    }
+
+    private fun readText(url: String): String {
+        val cacheFile = dataCacheFile(url)
+        if (cacheFile?.isFile == true && cacheFile.length() > 0L) return cacheFile.readText(Charsets.UTF_8)
+        val body = http.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { response ->
+            if (!response.isSuccessful) error("HTTP ${response.code}")
+            response.body?.string() ?: error("استجابة فارغة")
+        }
+        if (cacheFile != null) {
+            cacheFile.parentFile?.mkdirs()
+            val temporary = File(cacheFile.parentFile, cacheFile.name + ".part")
+            runCatching { temporary.writeText(body, Charsets.UTF_8); if (cacheFile.exists()) cacheFile.delete(); temporary.renameTo(cacheFile) }
+            if (temporary.exists()) temporary.delete()
+        }
+        return body
+    }
+
+    private fun downloadToFile(url: String, target: File) {
+        val temporary = File(target.parentFile, target.name + ".part")
+        try {
+            http.newCall(Request.Builder().url(url).build()).execute().use { response ->
+                if (!response.isSuccessful) error("HTTP audio ${response.code}")
+                response.body?.byteStream()?.use { input -> FileOutputStream(temporary).use { output -> input.copyTo(output) } } ?: error("ملف صوت فارغ")
+            }
+            if (temporary.length() < 512L) error("ملف صوت غير صالح")
+            if (target.exists()) target.delete()
+            check(temporary.renameTo(target)) { "تعذر حفظ الملف الصوتي" }
+        } finally {
+            if (temporary.exists()) temporary.delete()
+        }
+    }
+
     private fun measureAudioDurationMs(file: File): Long = runCatching {
         MediaMetadataRetriever().let { retriever ->
             try {
@@ -93,5 +132,4 @@ class QuranRepository(private val context: Context) {
             }
         }
     }.getOrDefault(3000L)
-    private fun cleanBismillah(text: String, surah: Int, ayah: Int): String { val value = text.trim(); if (surah == 1 || surah == 9 || ayah != 1) return value; return value.removePrefix("بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ").trim() }
 }

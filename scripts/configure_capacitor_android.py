@@ -121,15 +121,34 @@ def configure_gradle() -> None:
             body = ensure_lines_in_block(body, r"\bbuildFeatures\s*\{", ["compose true"])
         else:
             body += "\n    buildFeatures { compose true }\n"
-        if not re.search(r"\bcompileOptions\s*\{", body):
+        def configure_compile_options(options: str) -> str:
+            for option in ("sourceCompatibility", "targetCompatibility"):
+                pattern = rf"(?m)^(\s*{option}\s+).+$"
+                if re.search(pattern, options):
+                    options = re.sub(pattern, rf"\g<1>JavaVersion.VERSION_21", options, count=1)
+                else:
+                    options += f"\n        {option} JavaVersion.VERSION_21"
+            return options
+
+        if re.search(r"\bcompileOptions\s*\{", body):
+            body = replace_block(body, r"\bcompileOptions\s*\{", configure_compile_options)
+        else:
             body += """
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_17
-        targetCompatibility JavaVersion.VERSION_17
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
     }
 """
-        if not re.search(r"\bkotlinOptions\s*\{", body):
-            body += "\n    kotlinOptions { jvmTarget = '17' }\n"
+        def configure_kotlin_options(options: str) -> str:
+            target = r"jvmTarget\s*=\s*['\"]\d+['\"]"
+            if re.search(target, options):
+                return re.sub(target, "jvmTarget = '21'", options, count=1)
+            return options + "\n        jvmTarget = '21'\n"
+
+        if re.search(r"\bkotlinOptions\s*\{", body):
+            body = replace_block(body, r"\bkotlinOptions\s*\{", configure_kotlin_options)
+        else:
+            body += "\n    kotlinOptions { jvmTarget = '21' }\n"
         return body
 
     text = replace_block(text, r"\bandroid\s*\{", configure_android)

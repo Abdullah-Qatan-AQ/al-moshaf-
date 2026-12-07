@@ -202,9 +202,11 @@ def copy_studio_sources() -> None:
 
 
 def configure_manifest() -> None:
+    namespace_uri = "http://schemas.android.com/apk/res/android"
+    ET.register_namespace("android", namespace_uri)
     tree = ET.parse(MANIFEST)
     root = tree.getroot()
-    android_ns = "{http://schemas.android.com/apk/res/android}"
+    android_ns = "{" + namespace_uri + "}"
     app = root.find("application")
     if app is None:
         raise ValueError("Android application tag missing")
@@ -220,6 +222,8 @@ def configure_manifest() -> None:
         root.insert(0, ET.Element("uses-permission", {android_ns + "name": "android.permission.INTERNET"}))
     ET.indent(root, space="    ")
     tree.write(MANIFEST, encoding="utf-8", xml_declaration=True)
+    # Catch unbound prefixes immediately instead of letting the Android build fail later.
+    ET.parse(MANIFEST)
 
 
 def configure_main_activity() -> None:

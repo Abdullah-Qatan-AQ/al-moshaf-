@@ -61,8 +61,17 @@ class QuranRepository(private val context: Context) {
     suspend fun prepareAyahAudioClips(surahNumber: Int, reciter: Reciter, ayahs: List<AyahContent>, onProgress: (Int, Int) -> Unit = { _, _ -> }): Result<List<AyahContent>> = withContext(Dispatchers.IO) {
         try {
             val surah = surahNumber.coerceIn(1, 114)
-            val index = JSONObject(readText("https://api.alquran.cloud/v1/surah/$surah/${reciter.alQuranCloudSlug}")).getJSONObject("data").getJSONArray("ayahs")
             val dir = File(File(File(context.filesDir, "recitations"), reciter.alQuranCloudSlug), "surah-$surah").also { it.mkdirs() }
+            val cachedFiles = ayahs.map { ayah -> File(dir, "%03d.mp3".format(ayah.numberInSurah)) }
+            if (cachedFiles.isNotEmpty() && cachedFiles.all { it.isFile && it.length() >= 512L }) {
+                val cachedClips = ayahs.mapIndexed { index, ayah ->
+                    onProgress(index + 1, ayahs.size)
+                    val audioFile = cachedFiles[index]
+                    ayah.copy(audioFile = audioFile, durationMs = measureAudioDurationMs(audioFile).coerceAtLeast(1500L))
+                }
+                return@withContext Result.success(cachedClips)
+            }
+            val index = JSONObject(readText("https://api.alquran.cloud/v1/surah/$surah/${reciter.alQuranCloudSlug}")).getJSONObject("data").getJSONArray("ayahs")
             val enriched = ayahs.mapIndexed { position, ayah ->
                 onProgress(position + 1, ayahs.size)
                 val apiAyah = (0 until index.length()).asSequence().map { index.getJSONObject(it) }.firstOrNull { it.optInt("numberInSurah") == ayah.numberInSurah } ?: error("تعذر العثور على صوت الآية ${ayah.numberInSurah}")

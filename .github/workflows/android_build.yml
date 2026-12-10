@@ -104,10 +104,8 @@ jobs:
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
             cp icon.png "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
           done
-          python3 scripts/integrate_studio_android.py
-          python3 scripts/configure_capacitor_android.py
-          python3 scripts/integrate_studio_android.py --verify
           npx cap copy android
+          python3 scripts/configure_capacitor_android.py
       - name: Build APK and AAB (unsigned release plus debug APK)
         env:
           APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}

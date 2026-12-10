@@ -40,12 +40,8 @@ def main() -> int:
     print("PASS application source: MIT (see LICENSE)")
     print("PASS open-source dependencies and fonts: see THIRD_PARTY_NOTICES.md")
     print("PASS Quran text: Tanzil, CC BY 3.0 with attribution and no-change notice")
-    print("PASS unified data repository is the sole tafsir and translation source; AlQuran.cloud is Quran text fallback only")
+    print("PASS unified data repository supplies Arabic Quran text and Pickthall/Kemenag; selected additional tafsir/translations and audio fallback use AlQuran.cloud")
     print("PASS athkar/ruqyah content attribution is documented")
-    print("PASS Montage studio reads text/translations/tafsir from the same data path as the reader (see LICENSES/DATA-AND-CONTENT.md)")
-    print("PASS Montage fonts are complete unmodified SIL OFL 1.1 files; Apache-2.0 libraries listed in LICENSES/ASSETS.md")
-    print("NOTE Montage background images lack embedded provenance; owner confirmation required (LICENSES/ASSETS.md)")
-    print("PASS recitations are not bundled; user-initiated downloads from cdn.islamic.network only (QURAN_AUDIO.md)")
     return 0
 
 

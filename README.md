@@ -20,12 +20,10 @@
 
 ```sh
 npm ci
-cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
+cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md QURAN_AUDIO.md www/
 cp -R assets www/assets
-cp -R LICENSES www/LICENSES
 npx cap add android
 npx cap sync android
-python3 scripts/integrate_studio_android.py   # استوديو مونتاج الأصلي (Compose) + إضافة Capacitor
 python3 scripts/configure_capacitor_android.py
 npx cap copy android
 (cd android && ./gradlew assembleDebug)
@@ -35,7 +33,6 @@ npx cap copy android
 
 ```sh
 export APP_VERSION_NAME=dev APP_VERSION_CODE=1
-python3 scripts/integrate_studio_android.py   # مرة واحدة بعد `cap add/sync` (آمن للتكرار)
 python3 scripts/configure_capacitor_android.py
 (cd android && ./gradlew assembleDebug assembleRelease bundleRelease \
   -PversionName="$APP_VERSION_NAME" -PversionCode="$APP_VERSION_CODE")
@@ -54,18 +51,11 @@ python3 scripts/configure_capacitor_android.py
 
 في تطبيق Android، تُحفظ صفحات القرآن والتفسير والأذكار والرقية والبيانات المنزّلة كملفات JSON عبر `@capacitor/filesystem` داخل `Directory.Data` الخاصة بالتطبيق، وتُحفظ الإعدادات والعلامات والملاحظات عبر `@capacitor/preferences`. لا يستخدم Android IndexedDB أو localStorage لحفظ المحتوى؛ هذه مسارات بديلة لنسخة الويب فقط.
 
-### قسم مونتاج (استوديو المقاطع القرآنية)
+### قسم مونتاج والتلاوات الصوتية
 
-«مونتاج» استوديو كامل لصناعة مقاطع قرآنية قصيرة وتصديرها فيديو MP4، مبني بـ Kotlin وJetpack Compose، ومدمج في التطبيق كقسم كامل بالبنية التالية:
+يتيح قسم «مونتاج» اختيار السورة ونطاق الآيات والقارئ، ومعاينة التلاوة، وإظهار العربية مع ترجمة Pickthall الإنجليزية أو Kemenag الإندونيسية من نفس مستودع التطبيق، وتغيير الخلفيات المحلية أو المخصصة، وإضافة شرائح متعددة وانتقالات وتوقيتات وحركة وألوان وجزيئات وإطار وموجة صوتية، وضبط الشعار والهوية والمقدمة والخاتمة ونداء الإجراء، واختيار 9:16 أو 1:1 أو 16:9 و720p أو1080p وFPS، ثم إنتاج MP4 وتصدير غلاف PNG وحفظ الناتج ومشاركته من المكتبة.
 
-- **الكود الأصلي**: في [`android-overlay/`](android-overlay/README.md) (حزمة `com.qatan.quranoffline.studio`، الخطوط والخلفيات والنصوص). لأن `android/` يُولَّد في كل بناء، يطبّق السكربت [`scripts/integrate_studio_android.py`](scripts/integrate_studio_android.py) الطبقة على المشروع المولَّد: ينسخ الشيفرة والموارد، ويضيف `MontageComposeActivity` وإضافة Capacitor باسم `Montage` ويُعدّل ملفات Gradle (Kotlin وCompose والاعتماديات). السكربت آمن للتكرار ويدعم `--verify`، وهو منفَّذ في أنظمة CI الثلاثة بعد `cap sync`.
-- **صفحة «مونتاج» في الواجهة** (`assets/js/montage.js`): تصميم التطبيق وثيماته ولغاته (عربي/إنجليزي/إندونيسي)، وتفتح الاستوديو الكامل (أو قسمًا منه، أو بآيات محددة) عبر `Montage.open`. في المتصفح تعرض معاينة خفيفة بديلة.
-- **مصدر الآيات هو مصدر القراءة**: النص العربي والترجمات (Pickthall/Kemenag) والتفسير المختصر يُقرأ من ملفات الجهاز المحفوظة ثم من `al-moshaf-data` ثم نسخة jsDelivr، لا من واجهات خارجية منفصلة.
-- **هوية بصرية موحّدة**: الاستوديو يتبع ثيم التطبيق (default/gold/blue/rose/midnight/dark/sepia) وتتبع الترجمة الافتراضية لغة التطبيق. معاينة الفيديو والتصدير تستخدمان ألوانًا ثابتة ليتطابق ما تراه مع الفيديو المصدَّر. نصوص واجهة الاستوديو نفسها عربية حاليًا (اتجاه RTL).
-- **التلاوات دون إنترنت**: ثمانية قرّاء من Islamic Network، تُنزَّل من **شاشة التنزيلات** أو بخيار **التنزيل الشامل**، وتُحفظ في مساحة التطبيق الخاصة ويقرؤها الاستوديو أولًا؛ التفاصيل والحدود في [`QURAN_AUDIO.md`](QURAN_AUDIO.md).
-- **الشروط والتراخيص**: تبويب «الشروط» (9 بنود لمونتاج) وتبويب «التراخيص» في **عن التطبيق** (`assets/js/about.js`)، وشاشة التراخيص داخل الاستوديو، ومجلد [`LICENSES/`](LICENSES/README.md).
-
-لا يمكن التحقق من بناء Gradle/Kotlin أو من سلوك الاستوديو على جهاز إلا عبر GitHub Actions أو جهاز حقيقي؛ راجع ملاحظات الإصدار.
+يمكن تنزيل تلاوة سورة أو آيات محددة من واجهة مونتاج أو قسم التنزيلات من `cdn.islamic.network` عبر فهرس AlQuran.cloud؛ ويُستخدم الفهرس لاكتشاف الصوت فقط. تُخزّن الملفات في مساحة التطبيق الخاصة وتدخل في مسار التنزيلات والتنزيل الشامل، ولا تُرفع إلى مستودع البيانات أو تُضمّن تلقائيًا في APK. التسجيلات تبقى حقوقها للقراء أو أصحاب الحقوق، وليست Creative Commons أو ملكًا عامًا؛ راجع [`QURAN_AUDIO.md`](QURAN_AUDIO.md) قبل أي إعادة توزيع أو استخدام تجاري.
 
 ## إعداد أسرار التوقيع
 
@@ -112,4 +102,4 @@ python3 scripts/check_repo_hygiene.py
 
 المستودع لا يتعقب artifacts أو ملفات Android المولّدة أو أسرار التوقيع. راجع [`SECURITY.md`](SECURITY.md) عند الاشتباه في تسريب، ودوّر أي مفتاح كان مكشوفًا قبل استخدامه مجددًا.
 
-> **حدود اللغات:** واجهة الاستوديو نفسها عربية حاليًا. خيارات الترجمة في الاستوديو مقتصرة على Pickthall الإنجليزية وKemenag الإندونيسية المتاحة في مستودع البيانات، إضافة إلى العرض الثنائي؛ لا تظهر خيارات فرنسية غير مدعومة.
+> **حدود اللغات:** خيارات الترجمة في الاستوديو مقتصرة على Pickthall الإنجليزية وKemenag الإندونيسية المتاحة في مستودع البيانات، إضافة إلى العرض الثنائي؛ لا تظهر خيارات فرنسية غير مدعومة.

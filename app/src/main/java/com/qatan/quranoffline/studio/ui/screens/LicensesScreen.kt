@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -31,6 +33,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -78,7 +81,7 @@ private val licenseEntries = listOf(
     ),
     LicenseEntry(
         "quran", "نص القرآن والترجمات", "إسناد وشروط المصدر",
-        "النص العربي يأتي من صفحات المصحف الموحدة نفسها التي يستخدمها القارئ. يحتفظ الاستوديو بترجمتي Pickthall وKemenag من مستودع البيانات، ويتيح أيضاً التفسير الميسر وSahih والفرنسية والإندونيسية من واجهة AlQuran.cloud عند الاتصال.",
+        "النص العربي يأتي من صفحات المصحف الموحدة نفسها التي يستخدمها القارئ. يحتفظ الاستوديو بترجمتي Pickthall وKemenag من مستودع البيانات، ويحمّل التفسير الميسر مع نطاق الآيات لنسخه، ويجلب طبعات Sahih والفرنسية والإندونيسية عند اختيارها.",
         "حافظ على النص القرآني كما ورد وانسب البيانات والترجمات إلى مصادرها. خيارات AlQuran.cloud الإضافية تحتاج اتصالاً؛ لا تستبدل مصدر النص العربي الموحد.",
         LicenseCategory.QURAN_AUDIO
     ),
@@ -113,6 +116,18 @@ private val licenseEntries = listOf(
         LicenseCategory.GOOGLE_PLAY
     )
 )
+
+private fun commercialStatusFor(id: String): String = when (id) {
+    "fonts" -> "يسمح OFL 1.1 بالاستخدام التجاري مع الالتزام بشروطه"
+    "android-libraries", "network-libraries" -> "تختلف الشروط بحسب رخصة كل تبعية"
+    "quran" -> "الإسناد لا يثبت وحده إذناً تجارياً"
+    "recitations" -> "حقوق التسجيل لأصحابها؛ تحقّق من الإذن"
+    "audio-processing" -> "المعالجة لا تمنح حق نشر التسجيل الأصلي"
+    "images" -> "على المستخدم التحقق من حقوق الملف المختار"
+    "imported-code" -> "غير مثبت؛ تحقّق قبل إعادة التوزيع"
+    "google-play" -> "معلومة فنية وليست ضماناً للموافقة"
+    else -> "راجع شروط المصدر"
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -182,6 +197,14 @@ fun LicensesScreen(
                     }
                     Text(entry.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Text(entry.details, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = SanctuaryEmerald)
+                        Text(
+                            "حالة الاستخدام التجاري: ${commercialStatusFor(entry.id)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SanctuaryEmerald
+                        )
+                    }
                     Surface(color = ElevatedCardHigh, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                         Text(entry.conditions, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(10.dp))
                     }

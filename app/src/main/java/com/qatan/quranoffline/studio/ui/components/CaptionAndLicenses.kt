@@ -33,9 +33,7 @@ import com.qatan.quranoffline.studio.model.ExportedShort
 import com.qatan.quranoffline.studio.ui.theme.BurnishedGold
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.MidnightSlate
-import com.qatan.quranoffline.studio.ui.theme.ObsidianNight
 import com.qatan.quranoffline.studio.ui.theme.SanctuaryEmerald
-import com.qatan.quranoffline.studio.ui.theme.WarmIvory
 
 object CaptionGenerator {
 
@@ -82,7 +80,7 @@ fun LicensesAndComplianceDialog(
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = WarmIvory)
+                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = MaterialTheme.colorScheme.onSurface)
                     }
                 }
 
@@ -108,7 +106,7 @@ fun LicensesAndComplianceDialog(
                     )
                     LicenseCard(
                         title = "٤. نصوص القرآن والتفسير والتلاوات (مهم للنشر)",
-                        body = "يقرأ الاستوديو النص العربي من صفحات المصحف الموحدة، ويستخدم Pickthall وKemenag من al-moshaf-data. يجلب التفسير الميسر وطبعات Sahih والفرنسية والإندونيسية الإضافية من AlQuran.cloud عند اختيارها. ينزّل الصوت من EveryAyah أولاً ثم يستخدم CDN احتياطياً للقراء المطابقين. تضم القائمة 12 قارئاً؛ راجع QURAN_AUDIO.md وTHIRD_PARTY_NOTICES.md."
+                        body = "يقرأ الاستوديو النص العربي من صفحات المصحف الموحدة، ويستخدم Pickthall وKemenag من al-moshaf-data. يحمّل التفسير الميسر مع نطاق الآيات لنسخه، ويجلب طبعات Sahih والفرنسية والإندونيسية عند اختيارها. ينزّل الصوت من EveryAyah أولاً ثم يستخدم CDN احتياطياً للقراء المطابقين. تضم القائمة 12 قارئاً؛ راجع QURAN_AUDIO.md وTHIRD_PARTY_NOTICES.md."
                     )
                     LicenseCard(
                         title = "٥. حقوق النشر والاستخدام",
@@ -120,8 +118,8 @@ fun LicensesAndComplianceDialog(
                 Button(
                     onClick = onDismiss,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = BurnishedGold,
-                        contentColor = ObsidianNight
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -155,7 +153,7 @@ private fun LicenseCard(
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyMedium,
-                color = WarmIvory
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }

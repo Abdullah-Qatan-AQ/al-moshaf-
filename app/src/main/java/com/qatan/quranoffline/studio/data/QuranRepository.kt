@@ -51,7 +51,7 @@ class QuranRepository(private val context: Context) {
                         found += AyahContent(
                             numberInSurah = number,
                             globalNumber = row.getInt("number"),
-                            arabicText = row.getString("text"),
+                            arabicText = cleanBismillahIfNeeded(row.getString("text"), surah, number),
                             tafsirMuyassar = editions["ar.muyassar"]?.get(number),
                             englishTranslation = editions["en.sahih"]?.get(number),
                             frenchTranslation = editions["fr.hamidullah"]?.get(number),
@@ -121,13 +121,11 @@ class QuranRepository(private val context: Context) {
         translationMode: TranslationMode
     ): Map<String, Map<Int, String>> {
         val identifiers = when (translationMode) {
-            TranslationMode.NONE -> emptyList()
-            TranslationMode.ARABIC_MUYASSAR -> listOf("ar.muyassar")
-            TranslationMode.ENGLISH_SAHIH -> listOf("en.sahih")
+            TranslationMode.NONE, TranslationMode.ARABIC_MUYASSAR, TranslationMode.PICKTHALL, TranslationMode.KEMENAG -> listOf("ar.muyassar")
+            TranslationMode.ENGLISH_SAHIH -> listOf("ar.muyassar", "en.sahih")
             TranslationMode.DUAL_ARABIC_ENGLISH -> listOf("ar.muyassar", "en.sahih")
-            TranslationMode.FRENCH_HAMIDULLAH -> listOf("fr.hamidullah")
-            TranslationMode.INDONESIAN -> listOf("id.indonesian")
-            TranslationMode.PICKTHALL, TranslationMode.KEMENAG -> emptyList()
+            TranslationMode.FRENCH_HAMIDULLAH -> listOf("ar.muyassar", "fr.hamidullah")
+            TranslationMode.INDONESIAN -> listOf("ar.muyassar", "id.indonesian")
         }
         if (identifiers.isEmpty()) return emptyMap()
         val editionPath = identifiers.joinToString(",")
@@ -184,6 +182,18 @@ class QuranRepository(private val context: Context) {
             if (temporary.exists()) temporary.delete()
         }
         return body
+    }
+
+    private fun cleanBismillahIfNeeded(rawText: String, surahNumber: Int, numberInSurah: Int): String {
+        val trimmed = rawText.trim()
+        if (surahNumber == 1 || surahNumber == 9 || numberInSurah != 1) return trimmed
+        val prefixes = listOf(
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+            "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+        )
+        val prefix = prefixes.firstOrNull { trimmed.startsWith(it) } ?: return trimmed
+        return trimmed.removePrefix(prefix).trim().ifEmpty { trimmed }
     }
 
     private fun downloadToFile(url: String, target: File): Boolean {

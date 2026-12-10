@@ -745,16 +745,15 @@ private fun QuickExportAndToolsRow(
                         appendLine("﴿ سورة ${uiState.videoConfig.surah.arabicName} ﴾")
                         loadedAyahs.forEach { a ->
                             appendLine("${a.arabicText} ﴿${ShortFrameRenderer.toArabicDigits(a.numberInSurah)}﴾")
+                            a.tafsirMuyassar?.takeIf { it.isNotBlank() }?.let { appendLine("التفسير الميسر: $it") }
                             when (uiState.videoConfig.translationMode) {
-                                TranslationMode.NONE -> Unit
-                                TranslationMode.ARABIC_MUYASSAR -> a.tafsirMuyassar?.takeIf { it.isNotBlank() }?.let { appendLine("التفسير الميسر: $it") }
+                                TranslationMode.NONE, TranslationMode.ARABIC_MUYASSAR -> Unit
                                 TranslationMode.ENGLISH_SAHIH -> a.englishTranslation?.let { appendLine("English — Sahih: $it") }
                                 TranslationMode.FRENCH_HAMIDULLAH -> a.frenchTranslation?.let { appendLine("Français — Hamidullah: $it") }
                                 TranslationMode.INDONESIAN -> a.indonesianTranslation?.let { appendLine("Bahasa Indonesia: $it") }
                                 TranslationMode.PICKTHALL -> a.pickthallTranslation?.let { appendLine("English — Pickthall: $it") }
                                 TranslationMode.KEMENAG -> a.kemenagTranslation?.let { appendLine("Bahasa Indonesia — Kemenag: $it") }
                                 TranslationMode.DUAL_ARABIC_ENGLISH -> {
-                                    a.tafsirMuyassar?.takeIf { it.isNotBlank() }?.let { appendLine("التفسير الميسر: $it") }
                                     a.englishTranslation?.let { appendLine("English — Sahih: $it") }
                                 }
                             }

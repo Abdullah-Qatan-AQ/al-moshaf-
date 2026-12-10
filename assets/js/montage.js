@@ -10,12 +10,7 @@
     sand: {label: 'رملي', css: 'linear-gradient(145deg,#7c5b24,#e8c985 55%,#34270e)'},
     rose: {label: 'وردي هادئ', css: 'linear-gradient(145deg,#3e1726,#9b4d68 55%,#f0d078)'}
   };
-  const reciters = [
-    ['ar.alafasy', 'مشاري العفاسي'], ['ar.husary', 'محمود خليل الحصري'],
-    ['ar.mahermuaiqly', 'ماهر المعيقلي'], ['ar.abdulsamad', 'عبدالباسط عبدالصمد'],
-    ['ar.saoodshuraym', 'سعود الشريم'], ['ar.abdurrahmaansudais', 'عبدالرحمن السديس'],
-    ['ar.muhammadjibreel', 'محمد جبريل']
-  ];
+  const reciters = (window.MONTAGE_RECITERS || []).map(reciter => [reciter.key, reciter.name]);
   const esc = value => typeof escapeHtml === 'function' ? escapeHtml(value) : String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const selectedSurah = () => surahs.find(s => Number(s.n) === Number(state.surah)) || surahs[0];
   const el = id => document.getElementById(id);
@@ -61,7 +56,19 @@
   window.copyMontageText = async function () { const text=previewText()+`\n\n#قرآن #تلاوة #مونتاج\nسورة ${getSurahName(selectedSurah())}`; try { await navigator.clipboard.writeText(text); setMontageStatus('تم نسخ الآيات والوصف.'); } catch { setMontageStatus('تعذر النسخ تلقائيًا؛ حدّد النص من المعاينة.'); } };
   window.saveMontageProject = function () { localStorage.setItem('mq_montage_project',JSON.stringify({...state,updatedAt:Date.now(),ayahs:[]})); setMontageStatus('تم حفظ إعدادات مشروع مونتاج على الجهاز.'); };
   window.exportMontageCover = function () { const source=el('montagePreview'); if(!source) return; const canvas=document.createElement('canvas'), rect=source.getBoundingClientRect(), scale=2; canvas.width=rect.width*scale; canvas.height=rect.height*scale; const ctx=canvas.getContext('2d'); ctx.fillStyle=getComputedStyle(source).backgroundColor||'#123'; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.scale(scale,scale); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font=`700 ${Math.max(18,state.fontSize)}px serif`; const lines=previewText().split('\n'); lines.slice(0,8).forEach((line,i)=>ctx.fillText(line.slice(0,80),rect.width/2,60+i*(state.fontSize+12))); const a=document.createElement('a'); a.download=`montage-${state.surah}-${state.start}-${state.end}.png`; a.href=canvas.toDataURL('image/png'); a.click(); setMontageStatus('تم تصدير صورة الغلاف.'); };
-  window.showMontageLicenses = function () { const title=el('modalTitle'), content=el('modalContent'), overlay=el('modalOverlay'); if(!title||!content||!overlay)return; title.textContent='تراخيص ومصادر مونتاج'; content.innerHTML=`<div class="about-section"><div class="license-item"><strong>الآيات والترجمات</strong><p>يستخدم مونتاج نفس مسارات قارئ القرآن: <code>al-moshaf-data/quran/pages/ar</code> وملفات <code>quran/translations/en-pickthall.json</code> و<code>id-kemenag.json</code>. مصدر النص العربي Tanzil Project، مع الحفاظ على النص دون تعديل.</p></div><div class="license-item"><strong>التلاوات عند الطلب</strong><p>تُنزّل ملفات التلاوة إلى مساحة الجهاز الخاصة من Islamic Network عبر فهرس Al Quran Cloud، ولا تُضمّن في المستودع أو APK. حقوق التسجيلات تبقى لأصحابها، وحالة الإذن التجاري ليست رخصة مفتوحة.</p><p><a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">الشروط الرسمية للتلاوات</a></p></div><div class="license-item"><strong>الخطوط والمكتبات</strong><p>الخطوط المضمنة في المصدر المرجعي Amiri وScheherazade New وReem Kufi وCairo تحت SIL OFL 1.1، ومكتبات AndroidX/Compose تحت Apache 2.0. التراخيص الكاملة محفوظة في مجلد LICENSES وفي THIRD_PARTY_NOTICES.md.</p></div><div class="license-item"><strong>الخلفيات</strong><p>الخلفيات الظاهرة هنا تدرجات مولدة محليًا، ولا نعيد توزيع صور مجهولة المصدر.</p></div></div>`; overlay.classList.add('active'); };
+  window.showMontageLicenses = function () {
+    const title = el('modalTitle'), content = el('modalContent'), overlay = el('modalOverlay');
+    if (!title || !content || !overlay) return;
+    title.textContent = 'تراخيص ومصادر مونتاج';
+    content.innerHTML = `<div class="about-section">
+      <div class="license-item"><strong>الآيات والترجمات</strong><p>النص العربي وصفحات المصحف والترجمتان Pickthall وKemenag من مستودع al-moshaf-data نفسه الذي يستخدمه قارئ الويب. عند اختيارها، يجلب الاستوديو التفسير الميسر وطبعات Sahih والفرنسية والإندونيسية من AlQuran.cloud.</p><p>يُحفظ النص العربي كما ورد في المصدر. راجع إشعارات THIRD_PARTY_NOTICES.md وملفات المصدر قبل إعادة التوزيع.</p></div>
+      <div class="license-item"><strong>التلاوات عند الطلب</strong><p>يحاول التطبيق تنزيل الصوت من EveryAyah أولاً، ثم يستخدم Islamic Network CDN احتياطياً للقراء ذوي معرّف AlQuran.cloud المطابق. تضم قائمة الاستوديو 12 قارئاً، ولا تُضمّن ملفات الصوت في APK أو المستودع.</p><p>فهرس EveryAyah لا يعرض نص ترخيص لإعادة التوزيع. شروط AlQuran.cloud تخص خدماتها وتصف التنزيل للاستخدام الشخصي أو التعليمي؛ وهي لا تمنح إذناً تجارياً شاملاً. راجع <a href="https://www.everyayah.com/recitations_pages.html" target="_blank" rel="noopener noreferrer">فهرس EveryAyah</a> و<a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">شروط AlQuran.cloud</a>.</p></div>
+      <div class="license-item"><strong>الخطوط والمكتبات</strong><p>تجد الإشعارات ونصوص التراخيص في LICENSES/ وTHIRD_PARTY_NOTICES.md. تختلف شروط المكتبات والخطوط بحسب كل عنصر.</p></div>
+      <div class="license-item"><strong>الخلفيات والوسائط</strong><p>تستخدم الخلفيات الافتراضية تدرجات مولدة محلياً. تأكد من حقوق الصور أو الفيديو الذي تختاره بنفسك.</p></div>
+      <div class="license-item"><strong>حدود نسخة الويب الاحتياطية</strong><p>تدعم هذه الواجهة المعاينة ونسخ النص وتصدير صورة غلاف وتنزيل ملفات EveryAyah التي يسمح بها المتصفح وإدارتها في Cache Storage. قد يمنع CORS تنزيل CDN الاحتياطي. لا تصدّر فيديو MP4 مع صوت مثل استوديو Android الأصلي.</p></div>
+    </div>`;
+    overlay.classList.add('active');
+  };
   window.downloadMontageSurahAudio = async function () { const edition=el('montageReciter')?.value||state.reciter; state.reciter=edition; const surah=state.surah; if(typeof downloadAudioSurah !== 'function'){setMontageStatus('وحدة تنزيل التلاوات غير متاحة.');return;} setMontageStatus('جاري تنزيل تلاوة السورة…'); try { await downloadAudioSurah(edition,surah,(done,total)=>setMontageStatus(`تلاوة السورة: ${done}/${total} آية`)); setMontageStatus('اكتمل تنزيل تلاوة السورة ويمكن لمونتاج استخدامها دون اتصال.'); } catch(e){setMontageStatus(`تعذر تنزيل التلاوة: ${e.message||'خطأ غير معروف'}`);} };
   window.renderMontage = function () { const saved=readStoredJSON('mq_montage_project',null); if(saved){Object.assign(state,saved);state.ayahs=[];} render(); };
 })();

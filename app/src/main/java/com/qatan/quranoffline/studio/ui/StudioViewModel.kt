@@ -446,8 +446,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setTranslationMode(mode: TranslationMode) {
+        val currentLoadState = _uiState.value.ayahLoadState
         _uiState.update { it.copy(videoConfig = it.videoConfig.copy(translationMode = mode)) }
         saveStudioDefaultsAsync()
+        if (currentLoadState is AyahLoadState.Loaded || currentLoadState is AyahLoadState.Loading) {
+            loadSelectedAyahs()
+        }
     }
 
     fun setAnimationStyle(style: TextAnimationStyle) {
@@ -659,7 +663,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             val result = quranRepository.fetchAyahRange(
                 surahNumber = cfg.surah.number,
                 startAyah = cfg.startAyah,
-                endAyah = cfg.endAyah
+                endAyah = cfg.endAyah,
+                translationMode = cfg.translationMode
             )
             result.fold(
                 onSuccess = { ayahs ->

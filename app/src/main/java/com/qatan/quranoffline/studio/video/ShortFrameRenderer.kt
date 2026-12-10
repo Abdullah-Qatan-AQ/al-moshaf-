@@ -78,15 +78,19 @@ object AyahSegmenter {
         for (ayah in ayahs) {
             val dur = ayah.durationMs.coerceAtLeast(800L)
             val secondary = when (translationMode) {
-                TranslationMode.NONE, TranslationMode.ARABIC_MUYASSAR -> null
+                TranslationMode.NONE -> null
+                TranslationMode.ARABIC_MUYASSAR -> ayah.tafsirMuyassar
                 TranslationMode.ENGLISH_SAHIH -> ayah.englishTranslation
+                TranslationMode.FRENCH_HAMIDULLAH -> ayah.frenchTranslation
                 TranslationMode.DUAL_ARABIC_ENGLISH -> {
                     listOfNotNull(
+                        ayah.tafsirMuyassar?.takeIf { it.isNotBlank() },
                         ayah.englishTranslation?.takeIf { it.isNotBlank() },
-                        ayah.indonesianTranslation?.takeIf { it.isNotBlank() }
                     ).joinToString("\n").takeIf { it.isNotBlank() }
                 }
                 TranslationMode.INDONESIAN -> ayah.indonesianTranslation
+                TranslationMode.PICKTHALL -> ayah.pickthallTranslation
+                TranslationMode.KEMENAG -> ayah.kemenagTranslation
             }
 
             val chunks = splitTextBalanced(ayah.arabicText, maxChars = 145)

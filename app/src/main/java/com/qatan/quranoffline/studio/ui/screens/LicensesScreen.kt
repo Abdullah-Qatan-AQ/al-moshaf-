@@ -3,6 +3,8 @@ package com.qatan.quranoffline.studio.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,12 +19,17 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
@@ -32,59 +39,95 @@ import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCardHigh
 import com.qatan.quranoffline.studio.ui.theme.SanctuaryEmerald
 
-data class LicenseEntry(
+private enum class LicenseCategory(val label: String) {
+    ALL("الكل"),
+    FONTS("الخطوط"),
+    LIBRARIES("المكتبات"),
+    QURAN_AUDIO("القرآن والصوت"),
+    MEDIA("الصور والوسائط"),
+    GOOGLE_PLAY("سياسات Google Play")
+}
+
+private data class LicenseEntry(
     val id: String,
     val title: String,
     val badge: String,
     val details: String,
-    val conditions: String
+    val conditions: String,
+    val category: LicenseCategory
 )
 
 private val licenseEntries = listOf(
     LicenseEntry(
         "fonts", "الخطوط العربية المضمنة", "SIL OFL 1.1",
         "Amiri وCairo وReem Kufi وScheherazade New. تراخيص الخطوط محفوظة في إشعارات الطرف الثالث، ونص OFL الكامل ضمن LICENSES/.",
-        "اتبع شروط OFL 1.1 عند إعادة توزيع ملفات الخطوط أو تضمينها؛ لا يعني ذلك انتقال ملكية الخطوط إلى التطبيق."
+        "اتبع شروط OFL 1.1 عند إعادة توزيع ملفات الخطوط أو تضمينها؛ لا يعني ذلك انتقال ملكية الخطوط إلى التطبيق.",
+        LicenseCategory.FONTS
     ),
     LicenseEntry(
-        "libraries", "مكتبات AndroidX وCompose", "Apache License 2.0",
-        "تشمل تبعيات AndroidX وJetpack Compose وOkHttp وCoil وغيرها مما يستخدمه البناء. راجع THIRD_PARTY_NOTICES.md لمعرفة قائمة التبعيات والإسنادات.",
-        "تتطلب إعادة التوزيع إبقاء الإشعارات ونصوص التراخيص ذات الصلة؛ ملف Apache 2.0 الكامل في LICENSES/."
+        "android-libraries", "مكتبات AndroidX وCompose", "Apache License 2.0",
+        "مكتبات AndroidX وJetpack Compose وما يورده THIRD_PARTY_NOTICES.md عن تبعيات التطبيق.",
+        "أبقِ الإشعارات ونصوص التراخيص ذات الصلة عند إعادة التوزيع. راجع THIRD_PARTY_NOTICES.md ولا تفترض أن ترخيصاً واحداً يغطي كل التبعيات.",
+        LicenseCategory.LIBRARIES
+    ),
+    LicenseEntry(
+        "network-libraries", "الشبكة وتحميل الوسائط", "إشعارات حسب المكتبة",
+        "يعرض THIRD_PARTY_NOTICES.md قائمة المكتبات وإصداراتها وتراخيصها؛ تحقق من الترخيص لكل تبعية بدلاً من تعميم رخصة واحدة.",
+        "تظل شروط كل مكتبة ومصدر بيانات مستقلة عن ترخيص شفرة التطبيق.",
+        LicenseCategory.LIBRARIES
     ),
     LicenseEntry(
         "quran", "نص القرآن والترجمات", "إسناد وشروط المصدر",
-        "يقرأ مونتاج الآيات من مسارات صفحات المصحف الموحدة نفسها المستخدمة في القارئ. Pickthall وKemenag ترجمتان، وليستا تفسيرًا؛ النص العربي محفوظ كما ورد.",
-        "اتبع إسناد Tanzil وشروط مصدر البيانات، وانسب كل ترجمة إلى مصدرها. لا تُعدّل نص القرآن."
+        "النص العربي يأتي من صفحات المصحف الموحدة نفسها التي يستخدمها القارئ. يحتفظ الاستوديو بترجمتي Pickthall وKemenag من مستودع البيانات، ويتيح أيضاً التفسير الميسر وSahih والفرنسية والإندونيسية من واجهة AlQuran.cloud عند الاتصال.",
+        "حافظ على النص القرآني كما ورد وانسب البيانات والترجمات إلى مصادرها. خيارات AlQuran.cloud الإضافية تحتاج اتصالاً؛ لا تستبدل مصدر النص العربي الموحد.",
+        LicenseCategory.QURAN_AUDIO
     ),
     LicenseEntry(
         "recitations", "تسجيلات التلاوة", "حقوق أصحاب التسجيلات",
-        "تُجلب فهارس التلاوة من AlQuran.cloud، وتُنزّل الملفات عند طلب المستخدم من Islamic Network CDN. الملفات ليست مضمّنة في APK ولا تُمنح لها رخصة مفتوحة من التطبيق.",
-        "شروط AlQuran.cloud تذكر الاستخدام الشخصي أو التعليمي، ولا تمنح إذنًا تجاريًا شاملًا. احتفظ بإسناد القارئ وراجع الشروط قبل أي إعادة نشر أو استخدام تجاري."
+        "ينزّل الاستوديو ملفات الآيات من EveryAyah أولاً، ثم يستخدم Islamic Network CDN احتياطياً للقراء الذين لديهم معرّف مصدر مطابق. لا تُضمّن التسجيلات في APK.",
+        "لا تعرض صفحة فهرس EveryAyah نص ترخيص لإعادة التوزيع. تبقى حقوق الأداء والتسجيل لأصحابها؛ وشروط AlQuran.cloud تخص خدماتها ولا تمنح إذناً تجارياً عاماً. راجع شروط كل مصدر قبل الاستخدام.",
+        LicenseCategory.QURAN_AUDIO
     ),
     LicenseEntry(
-        "imported-code", "شفرة الاستوديو المنقولة من الأرشيف", "ترخيص مستقل غير مثبت",
-        "لم يتضمن الأرشيف المرفق ترخيصًا مستقلًا واضحًا لبعض الشفرة المنقولة. إدراج الملفات في هذا المستودع لا يثبت ملكيتها ولا ينشئ إذنًا بإعادة الترخيص أو الاستخدام التجاري.",
-        "يلزم التحقق من حقوق صاحب الشفرة قبل إعادة توزيعها أو استخدامها خارج هذا الدمج."
+        "audio-processing", "معالجة الصوت والمؤثرات", "معالجة رقمية محلية",
+        "تولّد إعدادات المطر والنسيم والأمواج والنهر مؤثرات محيطية حسابياً داخل التطبيق. وتُعالج التلاوة وملفات المستخدم محلياً في مسار التصدير.",
+        "المؤثر المولّد لا يغيّر حقوق التسجيل الأساسي. لا تمنح أدوات المعالجة إذناً بإعادة نشر التلاوة أو أي وسائط مستخدم.",
+        LicenseCategory.QURAN_AUDIO
     ),
     LicenseEntry(
         "images", "الخلفيات والوسائط", "إسناد غير متاح لبعض الصور",
-        "أُزيلت صور JPG مجهولة المنشأ من مصادر موارد البناء المولّد؛ يستخدم هذا الدمج تدرجات محلية للمعاينات. الصور أو الفيديوهات التي يختارها المستخدم لا يضمّنها التطبيق مسبقًا.",
-        "على المستخدم التأكد من امتلاك حق استعمال الوسائط التي يختارها. لا ندّعي ملكية أصول غير موثقة."
+        "أُزيلت صور JPG مجهولة المنشأ من موارد البناء؛ تستخدم المعاينة خلفيات متدرجة. يستطيع المستخدم اختيار صور أو فيديو عبر منتقي النظام.",
+        "على المستخدم التأكد من امتلاك حق استعمال الوسائط التي يختارها. لا ندّعي ملكية أصول غير موثقة.",
+        LicenseCategory.MEDIA
     ),
     LicenseEntry(
-        "audio-processing", "معالجة الصوت والمؤثرات", "راجع مصدر كل تسجيل",
-        "تتضمن أدوات الاستوديو إعدادات لمزج الصوت والمؤثرات والمعالجة. لا تعني هذه الأدوات أن التسجيل الأساسي أو الصوت الناتج خالٍ من الحقوق.",
-        "حقوق التلاوة والوسائط التي يضيفها المستخدم تبقى لأصحابها، ولا يمنح التطبيق ترخيصًا تجاريًا لها."
+        "imported-code", "شفرة الاستوديو المنقولة من الأرشيف", "ترخيص مستقل غير مثبت",
+        "لم يتضمن الأرشيف المرفق ترخيصاً مستقلاً واضحاً لبعض الشفرة المنقولة. إدراج الملفات في هذا المستودع لا يثبت ملكيتها ولا ينشئ إذناً بإعادة الترخيص أو الاستخدام التجاري.",
+        "يلزم التحقق من حقوق صاحب الشفرة قبل إعادة توزيعها أو استخدامها خارج هذا الدمج.",
+        LicenseCategory.LIBRARIES
+    ),
+    LicenseEntry(
+        "google-play", "معلومات تقنية عن Google Play", "وصف فني غير ضمان امتثال",
+        "يطلب AndroidManifest.xml إذن INTERNET فقط. اختيار صور وفيديو المستخدم يتم عبر منتقي النظام، ويكتب التطبيق الفيديو والغلاف إلى MediaStore ويشارك الملفات عبر FileProvider.",
+        "هذه ملاحظات عن التنفيذ الحالي وليست ضماناً للامتثال أو الجاهزية للنشر. راجع متطلبات Google Play الحالية وسياسة الخصوصية قبل الإصدار.",
+        LicenseCategory.GOOGLE_PLAY
     )
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LicensesScreen(
     onCopiedSummary: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var selectedCategory by remember { mutableStateOf(LicenseCategory.ALL) }
     val clipboard = LocalClipboardManager.current
     val summary = remember { buildAttributionText() }
+    val visibleEntries = remember(selectedCategory) {
+        if (selectedCategory == LicenseCategory.ALL) licenseEntries
+        else licenseEntries.filter { it.category == selectedCategory }
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -93,10 +136,10 @@ fun LicensesScreen(
         item {
             Column {
                 Icon(Icons.Default.Gavel, contentDescription = null, tint = SanctuaryEmerald)
-                Text("التراخيص والحقوق", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text("التراخيص والحقوق وسياسات النشر", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "ملخص للمصادر والشروط التي جرى التحقق منها. لا تمثل هذه الصفحة ضمانًا للامتثال لمتجر أو إذنًا بإعادة توزيع المحتوى.",
+                    "مرجع لمصادر المحتوى والتبعيات وشروطها. هذه الصفحة لا تمنح حقوقاً إضافية ولا تضمن قبول المتجر.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -109,9 +152,24 @@ fun LicensesScreen(
                     Icon(Icons.Default.ContentCopy, contentDescription = null)
                     Text("نسخ ملخص المصادر والقيود", modifier = Modifier.padding(start = 8.dp))
                 }
+                Spacer(Modifier.height(10.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LicenseCategory.entries.forEach { category ->
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = { selectedCategory = category },
+                            label = { Text(category.label) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = SanctuaryEmerald
+                            ),
+                            modifier = Modifier.testTag("license_filter_${category.name.lowercase()}")
+                        )
+                    }
+                }
             }
         }
-        items(licenseEntries, key = { it.id }) { entry ->
+        items(visibleEntries, key = { it.id }) { entry ->
             Surface(
                 color = ElevatedCard,
                 shape = RoundedCornerShape(18.dp),
@@ -136,11 +194,9 @@ fun LicensesScreen(
 
 private fun buildAttributionText(): String = buildString {
     appendLine("مونتاج — ملخص المصادر والقيود:")
-    appendLine("• الخطوط: Amiri وCairo وReem Kufi وScheherazade New تحت SIL OFL 1.1، مع الشروط والإسنادات في THIRD_PARTY_NOTICES.md وLICENSES/.")
-    appendLine("• مكتبات AndroidX/Compose ومكتبات البناء الأخرى: راجع إشعارات الطرف الثالث ونص Apache 2.0.")
-    appendLine("• الآيات من مسارات المصحف الموحدة؛ Pickthall وKemenag ترجمتان لا تفسير. حافظ على النص والإسناد.")
-    appendLine("• التسجيلات الصوتية تبقى حقوقها لأصحابها وليست رخصة مفتوحة. شروط AlQuran.cloud تصف استخدامًا شخصيًا أو تعليميًا ولا تمنح إذنًا تجاريًا شاملًا.")
-    appendLine("• لم يثبت في الأرشيف المرفق ترخيص مستقل لبعض شفرة الاستوديو المنقولة؛ لا يُدّعى إعادة ترخيصها.")
-    appendLine("• صور JPG مجهولة المصدر مستبعدة من موارد البناء المولّد؛ الخلفيات الافتراضية تدرجات.")
-    appendLine("• لا تقدم هذه الشاشة ضمانًا لسياسات متجر أو تصريحًا تجاريًا للمحتوى.")
+    appendLine("• النص العربي من صفحات المصحف الموحدة في al-moshaf-data. الترجمتان Pickthall وKemenag من المستودع نفسه؛ والتفسير الميسر وSahih والفرنسية والإندونيسية الإضافية تجلب من AlQuran.cloud.")
+    appendLine("• التلاوات من EveryAyah أولاً، مع CDN احتياطي للقراء المطابقين. فهرس EveryAyah لا يعرض ترخيص إعادة توزيع؛ شروط AlQuran.cloud لا تمتد تلقائياً إليه، وحقوق التسجيل لأصحابها.")
+    appendLine("• الخطوط: Amiri وCairo وReem Kufi وScheherazade New؛ راجع إشعارات الطرف الثالث ونص OFL 1.1 في LICENSES/.")
+    appendLine("• راجع THIRD_PARTY_NOTICES.md لتراخيص المكتبات وحقوق الشفرة المنقولة. صور JPG مجهولة المنشأ مستبعدة.")
+    appendLine("• يطلب التطبيق إذن INTERNET فقط، ويستخدم منتقي النظام وMediaStore. هذه معلومات فنية وليست ضمان امتثال أو ترخيصاً تجارياً للمحتوى.")
 }

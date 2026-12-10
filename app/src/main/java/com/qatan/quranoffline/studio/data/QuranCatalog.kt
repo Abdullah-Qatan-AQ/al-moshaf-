@@ -134,11 +134,16 @@ object QuranCatalog {
 
     val reciters: List<Reciter> = listOf(
         Reciter("alafasy", "مشاري راشد العفاسي", "تلاوة خاشعة", "Alafasy_128kbps", "ar.alafasy"),
-        Reciter("husary", "محمود خليل الحصري", "مرتل متقن", "Husary_128kbps", "ar.husary"),
+        Reciter("dussary", "ياسر الدوسري", "أداء مؤثر", "Yasser_Ad-Dussary_128kbps", null),
         Reciter("muaiqly", "ماهر المعيقلي", "صوت ندي", "MaherAlMuaiqly128kbps", "ar.mahermuaiqly"),
+        Reciter("qatami", "ناصر القطامي", "نبرة روحانية", "Nasser_Alqatami_128kbps", null),
         Reciter("abdulbasit", "عبدالباسط عبدالصمد", "مرتل", "Abdul_Basit_Murattal_192kbps", "ar.abdulsamad"),
+        Reciter("husary", "محمود خليل الحصري", "مرتل متقن", "Husary_128kbps", "ar.husary"),
+        Reciter("minshawi", "محمد صديق المنشاوي", "مرتل خاشع", "Minshawy_Murattal_128kbps", null),
         Reciter("shuraym", "سعود الشريم", "حرم مكي", "Saood_ash-Shuraym_128kbps", "ar.saoodshuraym"),
         Reciter("sudais", "عبدالرحمن السديس", "حرم مكي", "Abdurrahmaan_As-Sudais_192kbps", "ar.abdurrahmaansudais"),
+        Reciter("ghamadi", "سعد الغامدي", "ترتيل هادئ", "Ghamadi_40kbps", null),
+        Reciter("fares_abbad", "فارس عباد", "صوت شجي", "Fares_Abbad_64kbps", null),
         Reciter("jibreel", "محمد جبريل", "تلاوة متميزة", "Muhammad_Jibreel_128kbps", "ar.muhammadjibreel")
     )
 

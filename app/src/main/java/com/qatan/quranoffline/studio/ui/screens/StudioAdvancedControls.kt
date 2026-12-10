@@ -692,7 +692,7 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("الترجمة أسفل الآية (اختيارية؛ Pickthall أو Kemenag أو كلتاهما)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("الترجمة أو التفسير أسفل الآية (مصادر الاستوديو ومصادر المصحف)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             TranslationMode.entries.forEach { mode ->

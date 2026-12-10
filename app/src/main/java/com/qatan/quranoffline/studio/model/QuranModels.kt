@@ -18,7 +18,8 @@ data class Reciter(
     val arabicName: String,
     val styleLabel: String,
     val everyAyahFolder: String,
-    val alQuranCloudSlug: String
+    val alQuranCloudSlug: String?,
+    val downloadKey: String = alQuranCloudSlug ?: "everyayah_$id"
 )
 
 data class QuickClipPreset(
@@ -34,8 +35,12 @@ data class AyahContent(
     val numberInSurah: Int,
     val globalNumber: Int,
     val arabicText: String,
+    val tafsirMuyassar: String? = null,
     val englishTranslation: String? = null,
+    val frenchTranslation: String? = null,
     val indonesianTranslation: String? = null,
+    val pickthallTranslation: String? = null,
+    val kemenagTranslation: String? = null,
     val audioFile: File? = null,
     val durationMs: Long = 0L
 )
@@ -98,10 +103,13 @@ enum class LogoShape(val labelAr: String) {
 
 enum class TranslationMode(val labelAr: String) {
     NONE("العربية فقط"),
-    ARABIC_MUYASSAR("العربية فقط"),
-    ENGLISH_SAHIH("العربية + ترجمة Pickthall"),
-    DUAL_ARABIC_ENGLISH("العربية + ترجمتا Pickthall وKemenag"),
-    INDONESIAN("العربية + الإندونيسية (Kemenag)")
+    ARABIC_MUYASSAR("التفسير الميسر"),
+    ENGLISH_SAHIH("English — Sahih"),
+    DUAL_ARABIC_ENGLISH("التفسير + English"),
+    FRENCH_HAMIDULLAH("Français — Hamidullah"),
+    INDONESIAN("Bahasa Indonesia"),
+    PICKTHALL("English — Pickthall"),
+    KEMENAG("Bahasa Indonesia — Kemenag")
 }
 
 enum class WordHighlightMode(val labelAr: String) {

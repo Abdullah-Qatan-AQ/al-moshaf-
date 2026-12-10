@@ -41,7 +41,6 @@ search_bookmarks: 'العلامات المرجعية',
 online: 'متصل',
 offline: 'بدون نت',
 home: 'الرئيسية',
-montage: 'مونتاج',
 athkar: 'الأذكار',
 bookmarks: 'المحفوظات',
 search: 'بحث',
@@ -93,7 +92,12 @@ download_quran_athkar: 'تحميل المصحف والأذكار',
 download_quran_athkar_desc: 'تحميل جميع صفحات المصحف (٦٠٤) + الأذكار والأدعية للعمل بدون إنترنت',
 download_all: '📥 تحميل الكل',
 download_mega: '🌟 التحميل الشامل',
-download_mega_desc: 'تنزيل كل شيء بكل اللغات (القرآن، الأذكار، التفاسير، الرقية)',
+download_mega_desc: 'تنزيل كل شيء بكل اللغات (القرآن، الأذكار، التفاسير، الرقية) + تلاوات مونتاج اختياريًا',
+montage: 'مونتاج',
+montage_audio_title: 'التلاوات دون إنترنت',
+montage_audio_label: 'تلاوات مونتاج',
+montage_audio_desc: 'نزّل سورة أو القرآن كاملًا لقارئ تختاره ليعمل الاستوديو دون اتصال',
+montage_search: 'مونتاج المقاطع القرآنية',
 download_mega_btn: '🌟 تحميل كل شيء بكل اللغات',
 downloading: '⏳ جاري التحميل...',
 download_complete: '✅ تم التحميل بالكامل',
@@ -207,7 +211,6 @@ search_bookmarks: 'Bookmarks',
 online: 'Online',
 offline: 'Offline',
 home: 'Home',
-montage: 'Montage',
 athkar: 'Athkar',
 bookmarks: 'Bookmarks',
 search: 'Search',
@@ -258,7 +261,12 @@ download_quran_athkar: 'Download Quran & Athkar',
 download_quran_athkar_desc: 'Download all Quran pages (604) + Athkar for offline use',
 download_all: '📥 Download All',
 download_mega: '🌟 Mega Download',
-download_mega_desc: 'Download everything in all languages (Quran, Athkar, Tafsirs, Ruqyah)',
+download_mega_desc: 'Download everything in all languages (Quran, Athkar, Tafsirs, Ruqyah) + optional Montage recitations',
+montage: 'Montage',
+montage_audio_title: 'Offline recitations',
+montage_audio_label: 'Montage recitations',
+montage_audio_desc: 'Download a surah or the whole Quran for a reciter so the studio works offline',
+montage_search: 'Quran video montage',
 download_mega_btn: '🌟 Download Everything (All Languages)',
 downloading: '⏳ Downloading...',
 download_complete: '✅ Download Complete',
@@ -374,7 +382,6 @@ search_bookmarks: 'Penanda',
 online: 'Tersambung',
 offline: 'Offline',
 home: 'Beranda',
-montage: 'Montase',
 athkar: 'Dzikir',
 bookmarks: 'Penanda',
 search: 'Cari',
@@ -425,7 +432,12 @@ download_quran_athkar: 'Unduh Quran & Dzikir',
 download_quran_athkar_desc: 'Unduh semua halaman Quran (604) + Dzikir untuk penggunaan offline',
 download_all: '📥 Unduh Semua',
 download_mega: '🌟 Unduhan Mega',
-download_mega_desc: 'Unduh semuanya dalam semua bahasa (Quran, Dzikir, Tafsir, Ruqyah)',
+download_mega_desc: 'Unduh semuanya dalam semua bahasa (Quran, Dzikir, Tafsir, Ruqyah) + tilawah Montage opsional',
+montage: 'Montage',
+montage_audio_title: 'Tilawah offline',
+montage_audio_label: 'Tilawah Montage',
+montage_audio_desc: 'Unduh satu surah atau seluruh Al-Qur’an untuk qari pilihan agar studio berjalan offline',
+montage_search: 'Montase video Al-Qur’an',
 download_mega_btn: '🌟 Unduh Semuanya (Semua Bahasa)',
 downloading: '⏳ Mengunduh...',
 download_complete: '✅ Unduhan Selesai',
@@ -1447,6 +1459,9 @@ updateDownloadStatus();
 updateTafsirDownloadStatus();
 updateRuqyahDownloadStatus();
 updateMegaDownloadStatus();
+window.renderMontageAudioDownloadCard?.();
+window.renderMegaAudioOption?.();
+if (languageChanged) window.renderMontageAfterLanguageChange?.();
 if (languageChanged && document.getElementById('readerPage')?.classList.contains('active')) openPage(currentPage);
 setText('statusBarTitle', t('app_title'));
 setText('mainHeaderTitle', t('main_title'));
@@ -1455,6 +1470,7 @@ setPlaceholder('bookmarksSearchInput', t('search_bookmarks'));
 setPlaceholder('athkarSearchInput', t('search_athkar'));
 setPlaceholder('counterSearchInput', t('search_counter'));
 setPlaceholder('downloadSearchInput', t('search_download'));
+setPlaceholder('montageSearchInput', t('montage_search'));
 setPlaceholder('settingsSearchInput', t('search_settings'));
 setPlaceholder('statsSearchInput', t('search_stats'));
 setPlaceholder('juzSearchInput', t('search_juz'));
@@ -1665,7 +1681,7 @@ c.innerHTML = `
 <div class="quick-action" onclick="showPage('names')">
 <div class="names-section-icon" aria-hidden="true">الله</div><span>${t('names_of_allah')}</span>
 </div>
-<div class="quick-action montage-quick-action" onclick="showPage('montage')"><div class="quick-action-icon">🎬</div><span>مونتاج</span></div>
+<div class="quick-action montage-quick-action" onclick="showPage('montage')"><div class="quick-action-icon">🎬</div><span>${t('montage')}</span></div>
 	<div class="quick-action" onclick="showPage('bookmarks')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></div>
 <span>${t('open_bookmarks')}</span>
@@ -2196,17 +2212,20 @@ btn.textContent = t('download_mega_btn');
 return;
 }
 const tafsirSourceCount = Object.values(tafsirSourcesByLang).reduce((sum, sources) => sum + sources.length, 0);
-const includeMontageAudio = document.getElementById('includeMontageAudio')?.checked === true;
-const selectedMontageAudio = includeMontageAudio ? {
-  edition: document.getElementById('megaAudioEdition')?.value || 'ar.alafasy',
-  surah: Number(document.getElementById('megaAudioSurah')?.value || 1)
-} : null;
-const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length + (includeMontageAudio ? 1 : 0);
+const withAudio = !!(window.MegaAudio && window.MegaAudio.included() && !window.MegaAudio.busy());
+if (withAudio && !(await window.MegaAudio.confirm())) {
+btn.disabled = false;
+btn.textContent = t('download_mega_btn');
+progress.classList.remove('active');
+return;
+}
+const textShare = withAudio ? 50 : 100;
+const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length;
 let currentStep = 0;
 let failures = 0;
 const updateProgress = (label) => {
 currentStep++;
-const pct = Math.min(100, Math.round((currentStep / totalSteps) * 100));
+const pct = Math.min(textShare, Math.round((currentStep / totalSteps) * textShare));
 fill.style.width = pct + '%';
 text.textContent = `${t('downloading')} ${pct}% - ${label}`;
 };
@@ -2266,23 +2285,19 @@ await dbPut('ruqyah', {key: 'all_' + lang, data: ruqyahData, timestamp: Date.now
 updateProgress('Ruqyah');
 }
 localStorage.setItem('mq_ruqyahDownloaded', 'true');
-if (includeMontageAudio && selectedMontageAudio) {
-  try {
-    await downloadAudioSurah(selectedMontageAudio.edition, selectedMontageAudio.surah, (done,total) => {
-      if (total) {
-        const pct = Math.min(100, Math.round(((currentStep + done / total) / totalSteps) * 100));
-        fill.style.width = pct + '%';
-        text.textContent = `${t('downloading')} ${pct}% - تلاوة مونتاج ${done}/${total}`;
-      }
-    });
-  } catch (e) { failures++; console.warn('Optional Montage audio download failed:', e); }
-  updateProgress('Montage audio');
+let audioResult = null;
+if (withAudio && failures === 0) {
+audioResult = await window.MegaAudio.run(pct => {
+const total = textShare + Math.round(pct * (100 - textShare) / 100);
+fill.style.width = total + '%';
+text.textContent = `${t('downloading')} ${total}% - ${window.MegaAudio.text().megaPhase(pct)}`;
+});
 }
 if (failures) {
 localStorage.removeItem('mq_megaDownloaded');
 localStorage.removeItem('mq_megaDownloadSchema');
 const summary = `${t('download_failed')} (${failures})`;
-fill.style.width = Math.min(100, Math.round((currentStep / totalSteps) * 100)) + '%';
+fill.style.width = Math.min(textShare, Math.round((currentStep / totalSteps) * textShare)) + '%';
 text.textContent = summary;
 status.textContent = summary;
 status.classList.add('active');
@@ -2295,7 +2310,7 @@ localStorage.setItem('mq_megaDownloadSchema', '2');
 localStorage.setItem('mq_megaDownloaded', 'true');
 fill.style.width = '100%';
 text.textContent = t('download_complete');
-status.textContent = t('mega_download_success');
+status.textContent = t('mega_download_success') + (audioResult ? ' — ' + (audioResult.ok ? window.MegaAudio.text().megaAudioDone : window.MegaAudio.text().megaAudioIncomplete) : '');
 status.classList.add('active');
 btn.textContent = t('download_complete');
 btn.style.background = 'var(--p)';
@@ -2338,7 +2353,6 @@ const nav = document.getElementById('bottomNav');
 if(!nav) return;
 const items = [
 {id:'home', icon:'<svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>', label:t('home')},
-{id:'montage', icon:'<svg viewBox="0 0 24 24"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H3v16h18V4h-3zM5 10h14v8H5v-8z"/></svg>', label:t('montage')},
 {id:'counter', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('counter_short')},
 {id:'athkar', icon:'<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>', label:t('athkar_short')},
 {id:'notes', icon:'<svg viewBox="0 0 24 24"><path d="M4 4h16v13H7l-3 3V4zm3 3v2h10V7H7zm0 4v2h7v-2H7z"/></svg>', label:t('notes')},
@@ -2359,28 +2373,7 @@ const activeItem = nav.querySelector('.nav-item.active');
 if (activeItem) activeItem.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
 }
 
-function showMontageWebFallback() {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.getElementById('montagePage')?.classList.add('active');
-  renderBottomNav();
-  window.renderMontage?.();
-  window.scrollTo(0, 0);
-}
-
 function showPage(page) {
-if (page === 'montage') {
-  const bridge = window.Capacitor?.Plugins?.MontageBridge;
-  if (bridge?.openStudio) {
-    if (window.__nativeMontageOpening) return;
-    window.__nativeMontageOpening = true;
-    bridge.openStudio().then(() => { window.__nativeMontageOpening = false; }).catch(error => {
-      window.__nativeMontageOpening = false;
-      console.warn('Native Montage could not be opened; using the web fallback.', error);
-      showMontageWebFallback();
-    });
-    return;
-  }
-}
 activeRuqyahCategory = null;
 if (typeof pageLoadToken === 'number') pageLoadToken++;
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -2398,7 +2391,7 @@ renderBottomNav();
 if (page === 'bookmarks') renderBookmarks();
 if (page === 'notes') renderNotes();
 if (page === 'stats') renderStats();
-if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); window.renderMontageAudioDownloadCard?.(); }
+if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); window.renderMontageAudioDownloadCard?.(); window.renderMegaAudioOption?.(); }
 if (page === 'montage') window.renderMontage?.();
 if (page === 'athkar') {
 renderAthkarCategories();
@@ -2512,8 +2505,8 @@ content.innerHTML = `
 <div class="font-labels"><span>${currentLang==='ar'?'صغير':currentLang==='id'?'Kecil':'Small'}</span><span id="fontSizeValue">${settings.fontSize}</span><span>${currentLang==='ar'?'كبير':currentLang==='id'?'Besar':'Large'}</span></div>
 </div>
 </div>
-<div class="settings-title">التلاوات دون إنترنت</div>
-<div class="settings-card"><div class="settings-item" onclick="showAudioDownload()"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">🎧</div><div><div class="settings-label">تنزيل التلاوات</div><div class="settings-desc">سورة محددة إلى ذاكرة التطبيق للاستخدام دون اتصال</div></div></div><span style="color:var(--txm)">←</span></div></div>
+<div class="settings-title">${t('montage_audio_title')}</div>
+<div class="settings-card"><div class="settings-item" onclick="showPage('download')"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">🎧</div><div><div class="settings-label">${t('montage_audio_label')}</div><div class="settings-desc">${t('montage_audio_desc')}</div></div></div><span style="color:var(--txm)">←</span></div></div>
 <div class="settings-title">${t('download_section')}</div>
 <div class="settings-card">
 <div class="settings-item" onclick="showPage('download')">
@@ -2598,30 +2591,7 @@ content.innerHTML = `
 
 // Audio download UI lives in assets/js/audio.js.
 
-function showAbout() {
-const overlay=document.getElementById('modalOverlay'),title=document.getElementById('modalTitle'),content=document.getElementById('modalContent');
-if(!overlay||!title||!content)return;
-const base='https://github.com/Abdullah-Qatan-AQ/al-moshaf-/blob/main/';
-const repoLink=(path,label)=>`<a href="${base}${path}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-const en=currentLang==='en', id=currentLang==='id';
-const L=en?{
- title:'About Al-Moshaf & Montage', intro:'Montage is an integrated Quran-clip section. Closing it returns to reading; verse text is not altered.', docs:'Documents and policies', terms:'Terms of use', privacy:'Privacy policy', notices:'Third-party notices and licenses', audioPolicy:'Quran audio terms', rights:'Licenses and content', code:'Code and libraries', codeText:'See the app LICENSE and third-party notices. The supplied archive did not establish a separate license for some imported Studio code; no relicensing or commercial permission is claimed. Verified fonts are SIL OFL 1.1; some AndroidX/Compose dependencies are Apache 2.0. Full texts are in LICENSES/.', quran:'Verses and translations', quranText:'Montage uses the same unified data paths as the reader. Arabic text is preserved; Pickthall and Kemenag are translations, not tafsir.', audio:'Recitation audio', audioText:'Downloads are optional and user-initiated. Android stores them in private app files and lists/deletes them from Downloads. Browsers use Cache Storage, which may be cleared. Recordings are not bundled in the APK or openly licensed; AlQuran.cloud terms describe personal or educational use and do not grant blanket commercial permission.', images:'Images and backgrounds', imagesText:'Unverified JPG backgrounds were excluded from the app build. Built-in previews use gradients; users are responsible for rights to selected media.', repo:'App repository'
-}:id?{
- title:'Tentang Al-Moshaf & Montage', intro:'Montage adalah bagian terintegrasi untuk klip Quran. Menutupnya kembali ke pembacaan; teks ayat tidak diubah.', docs:'Dokumen dan kebijakan', terms:'Ketentuan penggunaan', privacy:'Kebijakan privasi', notices:'Pemberitahuan pihak ketiga dan lisensi', audioPolicy:'Ketentuan audio Quran', rights:'Lisensi dan konten', code:'Kode dan pustaka', codeText:'Lihat LICENSE aplikasi dan pemberitahuan pihak ketiga. Arsip tidak menetapkan lisensi terpisah untuk sebagian kode Studio; tidak ada klaim lisensi ulang atau izin komersial. Font terverifikasi SIL OFL 1.1; sebagian dependensi AndroidX/Compose Apache 2.0. Teks lengkap ada di LICENSES/.', quran:'Ayat dan terjemahan', quranText:'Montage memakai jalur data terpadu yang sama dengan pembaca. Teks Arab dipertahankan; Pickthall dan Kemenag adalah terjemahan, bukan tafsir.', audio:'Audio tilawah', audioText:'Unduhan opsional dimulai oleh pengguna. Android menyimpan di ruang privat aplikasi dan menyediakan daftar serta penghapusan. Browser memakai Cache Storage yang dapat dihapus. Rekaman tidak dibundel dalam APK atau berlisensi terbuka; ketentuan AlQuran.cloud menyebut penggunaan pribadi atau pendidikan dan tidak memberi izin komersial menyeluruh.', images:'Gambar dan latar', imagesText:'Latar JPG yang belum terverifikasi dikeluarkan dari build. Pratinjau bawaan memakai gradien; pengguna bertanggung jawab atas media pilihannya.', repo:'Repositori aplikasi'
-}:{
- title:'عن المصحف الإلكتروني ومونتاج', intro:'مونتاج قسم متكامل لإنشاء مقاطع قرآنية؛ عند إغلاقه تعود إلى القراءة ولا يُعدّل نص الآيات.', docs:'الوثائق والسياسات', terms:'شروط الاستخدام', privacy:'سياسة الخصوصية', notices:'إشعارات الأطراف الثالثة والتراخيص', audioPolicy:'شروط التلاوات الصوتية', rights:'التراخيص والمحتوى', code:'الشفرة والمكتبات', codeText:'راجع LICENSE وإشعارات الأطراف الثالثة. لا يثبت في الأرشيف ترخيص مستقل لبعض الشفرة المنقولة إلى الاستوديو؛ لذلك لا ندّعي إعادة ترخيصها أو منح إذن تجاري لها. الخطوط المتحققة SIL OFL 1.1 وبعض تبعيات AndroidX/Compose Apache 2.0. النصوص الكاملة في LICENSES/.', quran:'الآيات والترجمات', quranText:'يستخدم مونتاج مسارات البيانات الموحدة نفسها المستخدمة في القارئ. يحفظ النص العربي كما ورد؛ Pickthall وKemenag ترجمتان وليستا تفسيرًا.', audio:'التلاوات الصوتية', audioText:'التنزيل اختياري وبطلب المستخدم. على Android تحفظ الملفات في مساحة التطبيق الخاصة وتُعرض للإدارة والحذف في شاشة التنزيلات. المتصفح يستخدم Cache Storage قد يمحوه المتصفح أو النظام. التسجيلات ليست ضمن APK ولا تحمل رخصة مفتوحة؛ شروط AlQuran.cloud تذكر الاستخدام الشخصي أو التعليمي ولا تمنح إذنًا تجاريًا شاملًا.', images:'الصور والخلفيات', imagesText:'استُبعدت صور JPG مجهولة المصدر من بناء التطبيق. المعاينات المضمنة تدرجات؛ المستخدم مسؤول عن حقوق الوسائط التي يختارها.', repo:'مستودع التطبيق'
-};
-title.textContent=L.title;
-content.innerHTML=`<div class="about-intro"><h3>${en?'Digital Quran':id?'Quran Digital':'المصحف الإلكتروني'}</h3><p>${L.intro}</p></div>
-<div class="about-section"><h4>${L.docs}</h4><div class="license-source-links">${repoLink('TERMS_OF_USE.md',L.terms)}${repoLink('PRIVACY_POLICY.md',L.privacy)}${repoLink('THIRD_PARTY_NOTICES.md',L.notices)}${repoLink('QURAN_AUDIO.md',L.audioPolicy)}</div></div>
-<div class="about-section"><h4>${L.rights}</h4>
-<details class="about-license"><summary>${L.code}</summary><p>${L.codeText}</p><div class="license-source-links">${repoLink('LICENSE','LICENSE')}${repoLink('LICENSES/OFL-1.1.txt','SIL OFL 1.1')}${repoLink('LICENSES/Apache-2.0.txt','Apache 2.0')}</div></details>
-<details class="about-license"><summary>${L.quran}</summary><p>${L.quranText}</p></details>
-<details class="about-license"><summary>${L.audio}</summary><p>${L.audioText}</p><div class="license-source-links"><a href="https://alquran.cloud/terms-and-conditions" target="_blank" rel="noopener noreferrer">AlQuran.cloud</a></div></details>
-<details class="about-license"><summary>${L.images}</summary><p>${L.imagesText}</p></details></div>
-<div class="about-section"><a href="https://github.com/Abdullah-Qatan-AQ/al-moshaf-" target="_blank" rel="noopener noreferrer">${L.repo}</a></div>`;
-overlay.classList.add('active');
-}
+// «عن التطبيق» (showAbout) معرّف في assets/js/about.js.
 
 function closeModal(event) {
 const overlay = document.getElementById('modalOverlay');
@@ -2637,7 +2607,6 @@ async function clearAllData() {
 if (!window.confirm(t('clear_confirm'))) return;
 try {
 await Promise.all(['pages','athkar','surahs','tafsir','ruqyah'].map(store => dbClear(store)));
-await window.deleteAllAudioDownloads?.();
 localStorage.clear();
 await window.__nativeStorageFlush?.();
 bookmarks = [];

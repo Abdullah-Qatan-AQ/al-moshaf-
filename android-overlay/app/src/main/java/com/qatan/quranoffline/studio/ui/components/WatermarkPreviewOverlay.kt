@@ -1,0 +1,232 @@
+package com.qatan.quranoffline.studio.ui.components
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.qatan.quranoffline.studio.model.BrandingConfig
+import com.qatan.quranoffline.studio.model.LogoAnimationStyle
+import com.qatan.quranoffline.studio.model.LogoShape
+import com.qatan.quranoffline.studio.model.WatermarkPosition
+import com.qatan.quranoffline.studio.ui.theme.VideoGold
+import com.qatan.quranoffline.studio.ui.theme.VideoObsidian
+import java.io.File
+
+@Composable
+fun WatermarkPreviewOverlay(
+    brandingConfig: BrandingConfig,
+    accentColor: Color = VideoGold,
+    isOutroActive: Boolean = false,
+    outroCallToAction: String = "",
+    modifier: Modifier = Modifier
+) {
+    val hasLogo = brandingConfig.logoPath != null
+    val channelText = brandingConfig.channelName.trim()
+        .takeIf { brandingConfig.showChannelBadge && it.isNotEmpty() }
+    if (!hasLogo && channelText == null && !isOutroActive) return
+
+    val infiniteTransition = rememberInfiniteTransition(label = "logo_motion")
+    val pulseScale by infiniteTransition.animateFloat(
+        initialValue = 1.0f,
+        targetValue = 1.07f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1300),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "logo_pulse_scale"
+    )
+    val floatOffsetDp by infiniteTransition.animateFloat(
+        initialValue = -4.5f,
+        targetValue = 4.5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1600),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "logo_float_y"
+    )
+    val glowAlpha by infiniteTransition.animateFloat(
+        initialValue = 0.40f,
+        targetValue = 0.92f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1200),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "logo_glow_alpha"
+    )
+
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val clipShape = when (brandingConfig.logoShape) {
+        LogoShape.ROUNDED -> RoundedCornerShape(12.dp)
+        LogoShape.CIRCLE -> CircleShape
+        LogoShape.ORIGINAL -> RectangleShape
+    }
+
+    val effectivePos = if (isOutroActive && brandingConfig.logoAnimationStyle == LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER) {
+        WatermarkPosition.CENTER
+    } else {
+        brandingConfig.watermarkPosition
+    }
+
+    val sizeScaleTarget = if (isOutroActive) 1.38f else 1.0f
+    val animatedOutroScale by animateFloatAsState(
+        targetValue = sizeScaleTarget,
+        animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessLow),
+        label = "outro_logo_scale"
+    )
+
+    BoxWithConstraints(modifier = modifier) {
+        val baseLogoDp = minOf(maxWidth, maxHeight) * brandingConfig.watermarkSizeRatio.coerceIn(0.10f, 0.30f)
+        val blockWidth = (baseLogoDp + 54.dp).coerceAtMost(maxWidth * 0.72f)
+        val blockHeight = baseLogoDp + (if (channelText != null) 28.dp else 4.dp)
+
+        // Resolve horizontal & vertical anchor fraction inside physical box
+        val startIsRight = isRtl
+        val rawXFraction = when (effectivePos) {
+            WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START -> if (startIsRight) 1f else 0f
+            WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER -> 0.5f
+            WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> if (startIsRight) 0f else 1f
+        }
+        val rawYFraction = when (effectivePos) {
+            WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 0f
+            WatermarkPosition.CENTER -> 0.5f
+            WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> 1f
+        }
+
+        val hMargin = 12.dp
+        val topMargin = 14.dp
+        val bottomMargin = if (isOutroActive) 24.dp else 46.dp
+
+        val availableW = (maxWidth - blockWidth - hMargin * 2).coerceAtLeast(0.dp)
+        val availableH = (maxHeight - blockHeight - topMargin - bottomMargin).coerceAtLeast(0.dp)
+
+        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.42f
+        val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY * 0.42f
+
+        val targetX = (hMargin + availableW * rawXFraction + extraX)
+            .coerceIn(4.dp, (maxWidth - blockWidth - 4.dp).coerceAtLeast(4.dp))
+        val targetY = (topMargin + availableH * rawYFraction + extraY)
+            .coerceIn(4.dp, (maxHeight - blockHeight - 4.dp).coerceAtLeast(4.dp))
+
+        val animatedX by animateDpAsState(
+            targetValue = targetX,
+            animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessLow),
+            label = "logo_pos_x"
+        )
+        val animatedY by animateDpAsState(
+            targetValue = targetY,
+            animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessLow),
+            label = "logo_pos_y"
+        )
+
+        val animScale = when (brandingConfig.logoAnimationStyle) {
+            LogoAnimationStyle.PULSE_GLOW -> pulseScale * animatedOutroScale
+            else -> animatedOutroScale
+        }
+        val animFloatY = when (brandingConfig.logoAnimationStyle) {
+            LogoAnimationStyle.FLOAT_SMOOTH, LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER -> floatOffsetDp.dp
+            else -> 0.dp
+        }
+
+        Box(
+            modifier = Modifier
+                .absoluteOffset(x = animatedX, y = animatedY + animFloatY)
+                .size(width = blockWidth, height = blockHeight + if (isOutroActive) 44.dp else 0.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .scale(animScale)
+                    .alpha(if (isOutroActive) 1f else brandingConfig.watermarkOpacity),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (brandingConfig.logoPath != null) {
+                    val borderMod = if (brandingConfig.logoGlowBorder) {
+                        Modifier.border(
+                            width = 1.6.dp,
+                            color = accentColor.copy(
+                                alpha = if (brandingConfig.logoAnimationStyle == LogoAnimationStyle.PULSE_GLOW) {
+                                    glowAlpha
+                                } else 0.78f
+                            ),
+                            shape = clipShape
+                        )
+                    } else Modifier
+
+                    AsyncImage(
+                        model = File(brandingConfig.logoPath),
+                        contentDescription = "شعار المستخدم",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(baseLogoDp)
+                            .clip(clipShape)
+                            .then(borderMod)
+                    )
+                }
+
+                if (channelText != null) {
+                    Surface(
+                        color = VideoObsidian.copy(alpha = 0.68f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(0.6.dp, accentColor.copy(alpha = 0.55f))
+                    ) {
+                        Text(
+                            text = channelText,
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = Color(0xFFF6F1E7),
+                                fontSize = 10.sp
+                            ),
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                if (isOutroActive && outroCallToAction.isNotBlank()) {
+                    Text(
+                        text = outroCallToAction,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = accentColor,
+                            fontSize = 9.5.sp
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+    }
+}

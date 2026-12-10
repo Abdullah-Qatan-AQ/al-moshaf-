@@ -131,9 +131,12 @@ jobs:
           set -euo pipefail
           mkdir -p www
           cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
+          cp -R LICENSES www/LICENSES
           cp -R assets www/assets
           npx cap add android
           npx cap sync android
+          # Native Montage studio (Jetpack Compose) + Capacitor plugin overlay.
+          python3 scripts/integrate_studio_android.py
           python3 scripts/configure_capacitor_android.py
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do

@@ -188,7 +188,7 @@ class QuranRepository(private val context: Context) {
 
     private fun downloadToFile(url: String, target: File): Boolean {
         val temporary = File(target.parentFile, target.name + ".part")
-        try {
+        return try {
             val parsed = URL(url)
             if (parsed.protocol != "https" || parsed.host !in setOf("everyayah.com", "cdn.islamic.network")) return false
             http.newCall(Request.Builder().url(url).build()).execute().use { response ->

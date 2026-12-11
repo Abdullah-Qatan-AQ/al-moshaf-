@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui.components
 
+import com.qatan.quranoffline.studio.studioText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,7 +83,7 @@ fun LicensesAndComplianceDialog(
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = WarmIvory)
+                        Icon(Icons.Default.Close, contentDescription = studioText("إغلاق"), tint = WarmIvory)
                     }
                 }
 
@@ -131,7 +132,7 @@ fun LicensesAndComplianceDialog(
                         .fillMaxWidth()
                         .height(48.dp)
                 ) {
-                    Text("إغلاق")
+                    Text(studioText("إغلاق"))
                 }
             }
         }

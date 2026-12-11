@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio
 
+import android.app.ActivityOptions
 import android.content.Intent
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
@@ -7,6 +8,7 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.data.AudioStore
 import com.qatan.quranoffline.studio.data.QuranCatalog
 import java.util.concurrent.Executors
@@ -44,7 +46,12 @@ class MontagePlugin : Plugin() {
         AppBridge.remember(context, intent)
         activity.runOnUiThread {
             try {
-                activity.startActivity(intent)
+                val transition = ActivityOptions.makeCustomAnimation(
+                    context,
+                    R.anim.montage_open_enter,
+                    R.anim.montage_open_exit
+                ).toBundle()
+                activity.startActivity(intent, transition)
                 call.resolve()
             } catch (e: Exception) {
                 call.reject(e.message ?: "cannot open studio")

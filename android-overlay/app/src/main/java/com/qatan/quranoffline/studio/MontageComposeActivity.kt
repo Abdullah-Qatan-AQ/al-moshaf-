@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.MovieCreation
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.MovieCreation
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -33,6 +37,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -109,15 +115,21 @@ class MontageComposeActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (AppBridge.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                 ) {
-                    TilawahShortsApp()
+                    TilawahShortsApp(onExit = { finish() })
                 }
             }
         }
+    }
+
+    override fun finish() {
+        super.finish()
+        overridePendingTransition(R.anim.montage_return_enter, R.anim.montage_return_exit)
     }
 }
 
 @Composable
 fun TilawahShortsApp(
+    onExit: () -> Unit,
     viewModel: StudioViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -166,7 +178,7 @@ fun TilawahShortsApp(
         },
         onSaveToGallery = viewModel::saveShortToGallery,
         onShareVideo = viewModel::shareShort,
-        onCopiedCaption = { viewModel.showStatus("تم نسخ الوصف والهاشتاقات بنجاح") }
+        onCopiedCaption = { viewModel.showStatus(studioText("تم نسخ الوصف والهاشتاقات بنجاح")) }
     )
 
     playingShort?.let { item ->
@@ -234,7 +246,7 @@ fun TilawahShortsApp(
             onRetryFetch = viewModel::loadSelectedAyahs,
             onGenerateVideo = viewModel::generateVideoShort,
             onExportCoverPng = viewModel::exportCoverThumbnail,
-            onCopiedAyahText = { viewModel.showStatus("تم نسخ نص الآيات والتفسير") },
+            onCopiedAyahText = { viewModel.showStatus(studioText("تم نسخ نص الآيات والتفسير")) },
             onResetStudioDefaults = viewModel::resetStudioDefaults,
             onOpenBrandingTab = { navigateToTab(Routes.BRANDING) },
             onOpenLicensesTab = { navigateToTab(Routes.LICENSES) }
@@ -249,6 +261,31 @@ fun TilawahShortsApp(
             containerColor = ObsidianNight,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                Surface(color = MidnightSlate) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .statusBarsPadding()
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onExit) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(R.string.studio_exit_label),
+                                tint = BurnishedGold
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.studio_appbar_title),
+                            color = BurnishedGold,
+                            style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                            maxLines = 1
+                        )
+                    }
+                }
+            },
             bottomBar = {
                 if (!useNavRail) {
                     NavigationBar(containerColor = MidnightSlate) {
@@ -348,13 +385,13 @@ fun TilawahShortsApp(
                             onSaveToGallery = viewModel::saveShortToGallery,
                             onShareShort = viewModel::shareShort,
                             onDeleteShort = viewModel::deleteShort,
-                            onCopiedCaption = { viewModel.showStatus("تم نسخ الوصف والهاشتاقات بنجاح") },
+                            onCopiedCaption = { viewModel.showStatus(studioText("تم نسخ الوصف والهاشتاقات بنجاح")) },
                             onGoToStudio = { navigateToTab(Routes.STUDIO) }
                         )
                     }
                     composable(Routes.LICENSES) {
                         LicensesScreen(
-                            onCopiedSummary = { viewModel.showStatus("تم نسخ ملخص التراخيص والإسناد") }
+                            onCopiedSummary = { viewModel.showStatus(studioText("تم نسخ ملخص التراخيص والإسناد")) }
                         )
                     }
                 }

@@ -1,5 +1,7 @@
 package com.qatan.quranoffline.studio.ui.screens
 
+import com.qatan.quranoffline.studio.studioText
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -216,7 +218,7 @@ fun LicensesScreen(
             ) {
                 Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("نسخ ملخص الإسناد والتراخيص")
+                Text(studioText("نسخ ملخص الإسناد والتراخيص"))
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -229,7 +231,7 @@ fun LicensesScreen(
                     FilterChip(
                         selected = selectedCategory == cat,
                         onClick = { selectedCategory = cat },
-                        label = { Text(cat.labelAr) },
+                        label = { Text(studioText(cat.labelAr)) },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             selectedLabelColor = BurnishedGold
@@ -262,7 +264,7 @@ fun LicensesScreen(
                             shape = RoundedCornerShape(8.dp)
                         ) {
                             Text(
-                                text = entry.licenseBadge,
+                                text = studioText(entry.licenseBadge),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = BurnishedGold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -283,7 +285,7 @@ fun LicensesScreen(
                                 modifier = Modifier.size(15.dp)
                             )
                             Text(
-                                text = entry.commercialStatus,
+                                text = studioText(entry.commercialStatus),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = SanctuaryEmerald
                             )
@@ -291,7 +293,7 @@ fun LicensesScreen(
                     }
 
                     Text(
-                        text = entry.titleAr,
+                        text = studioText(entry.titleAr),
                         style = MaterialTheme.typography.titleMedium,
                         color = WarmIvory
                     )

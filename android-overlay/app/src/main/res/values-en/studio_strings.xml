@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_studio">Studio</string>
+    <string name="tab_branding">Branding</string>
+    <string name="tab_library">My videos</string>
+    <string name="tab_licenses">Licences</string>
+    <string name="studio_appbar_title">Al-Moshaf · Montage</string>
+    <string name="studio_exit_label">Back to Al-Moshaf</string>
+    <string name="studio_header_title">Quran Video Studio</string>
+    <string name="studio_header_subtitle">Choose a surah, verses and reciter to create a complete short video</string>
+    <string name="quick_presets_title">Popular ready-made clips</string>
+    <string name="select_surah_label">Surah</string>
+    <string name="select_reciter_label">Reciter</string>
+    <string name="from_ayah_label">From ayah</string>
+    <string name="to_ayah_label">To ayah</string>
+    <string name="preview_clip_button">Preview recitation</string>
+    <string name="stop_preview_button">Stop preview</string>
+    <string name="generate_video_button">Create video (MP4)</string>
+    <string name="background_section_title">Video background (9:16)</string>
+    <string name="pick_custom_bg">Choose image from gallery</string>
+    <string name="text_and_motion_title">Verse and translation styling</string>
+    <string name="branding_section_title">Channel branding</string>
+    <string name="pick_logo_button">Choose logo (PNG / image)</string>
+    <string name="remove_logo_button">Remove logo</string>
+    <string name="channel_name_label">Channel name or handle (shown on video)</string>
+    <string name="channel_name_placeholder">Example: @tilawah_channel</string>
+    <string name="save_to_gallery">Save to gallery</string>
+    <string name="share_video">Share video</string>
+    <string name="watch_video">Play video</string>
+    <string name="empty_library_title">No videos created yet</string>
+    <string name="empty_library_desc">Create your first Quran short in the Studio tab; it will appear here ready to share or save.</string>
+    <string name="search_surah_hint">Search by surah name or number…</string>
+    <string name="error_network_title">Could not load verses</string>
+    <string name="retry_button">Try again</string>
+</resources>

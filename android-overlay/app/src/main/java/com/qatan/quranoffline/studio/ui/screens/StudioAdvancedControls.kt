@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui.screens
 
+import com.qatan.quranoffline.studio.studioText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -140,9 +141,9 @@ fun StudioAdvancedControls(
     onUpdateOutroCta: (String) -> Unit
 ) {
     // 4. Aspect Ratio, Quality & Frame Rate
-    SectionCard(title = "المقاس وجودة التصدير ومعدل الإطارات", icon = Icons.Default.AspectRatio) {
+    SectionCard(title = studioText("المقاس وجودة التصدير ومعدل الإطارات"), icon = Icons.Default.AspectRatio) {
         Text(
-            text = "نسبة الأبعاد (للمنصات المختلفة)",
+            text = studioText("نسبة الأبعاد (للمنصات المختلفة)"),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -152,7 +153,7 @@ fun StudioAdvancedControls(
                 FilterChip(
                     selected = cfg.aspectRatio == ratio,
                     onClick = { onSetAspectRatio(ratio) },
-                    label = { Text(ratio.labelAr) },
+                    label = { Text(studioText(ratio.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = BurnishedGold
@@ -162,14 +163,14 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("دقة الفيديو النهائية", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("دقة الفيديو النهائية"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ExportQuality.entries.forEach { quality ->
                 FilterChip(
                     selected = cfg.exportQuality == quality,
                     onClick = { onSetExportQuality(quality) },
-                    label = { Text(quality.labelAr) },
+                    label = { Text(studioText(quality.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                         selectedLabelColor = SanctuaryEmerald
@@ -179,21 +180,21 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Text("سلاسة الإطارات (FPS)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("سلاسة الإطارات (FPS)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(24 to "٢٤ إطار (سينمائي)", 30 to "٣٠ إطار (متوازن)", 60 to "٦٠ إطار (فائق)").forEach { (fps, label) ->
                 FilterChip(
                     selected = cfg.exportFps == fps,
                     onClick = { onSetExportFps(fps) },
-                    label = { Text(label) }
+                    label = { Text(studioText(label)) }
                 )
             }
         }
     }
 
     // 5. Backgrounds, Multi-Image Slideshow & Atmosphere
-    SectionCard(title = stringResource(R.string.background_section_title) + " وعرض الشرائح", icon = Icons.Default.Image) {
+    SectionCard(title = stringResource(R.string.background_section_title) + " " + studioText("وعرض الشرائح"), icon = Icons.Default.Image) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 val isCustom = cfg.customBackgroundPath != null && cfg.slideshowImages.isEmpty()
@@ -223,7 +224,7 @@ fun StudioAdvancedControls(
                         } else {
                             AsyncImage(
                                 model = File(cfg.customBackgroundPath),
-                                contentDescription = "خلفية مخصصة",
+                                contentDescription = studioText("خلفية مخصصة"),
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -243,7 +244,7 @@ fun StudioAdvancedControls(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = if (isCustom && cfg.customBackgroundIsVideo) "خلفية فيديو" else "صورة / فيديو",
+                                text = studioText(if (isCustom && cfg.customBackgroundIsVideo) "خلفية فيديو" else "صورة / فيديو"),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = WarmIvory,
                                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -293,7 +294,7 @@ fun StudioAdvancedControls(
                             .padding(horizontal = 6.dp, vertical = 5.dp)
                     ) {
                         Text(
-                            text = preset.titleAr,
+                            text = studioText(preset.titleAr),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (selected) BurnishedGold else WarmIvory,
                             maxLines = 1,
@@ -322,14 +323,14 @@ fun StudioAdvancedControls(
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(Icons.Default.Collections, contentDescription = null, tint = SanctuaryEmerald, modifier = Modifier.size(18.dp))
                         Text(
-                            text = "خلفيات متعددة: فيديو + صور أو كلاهما (${ShortFrameRenderer.toArabicDigits(cfg.slideshowImages.size)})",
+                            text = studioText("خلفيات متعددة: فيديو + صور أو كلاهما (${ShortFrameRenderer.toArabicDigits(cfg.slideshowImages.size)})"),
                             style = MaterialTheme.typography.titleSmall,
                             color = WarmIvory
                         )
                     }
                     if (cfg.slideshowImages.isNotEmpty()) {
                         TextButton(onClick = onClearSlideshow) {
-                            Text("مسح الكل", color = MaterialTheme.colorScheme.error)
+                            Text(studioText("مسح الكل"), color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -345,7 +346,7 @@ fun StudioAdvancedControls(
                 ) {
                     Icon(Icons.Default.Collections, contentDescription = null, tint = BurnishedGold, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("اختيار فيديو + صور معاً من المعرض (حتى ١٠)", color = BurnishedGold)
+                    Text(studioText("اختيار فيديو + صور معاً من المعرض (حتى ١٠)"), color = BurnishedGold)
                 }
 
                 Row(
@@ -363,7 +364,7 @@ fun StudioAdvancedControls(
                     ) {
                         Icon(Icons.Default.Videocam, contentDescription = null, tint = SanctuaryEmerald, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("فيديو فقط", color = WarmIvory, maxLines = 1)
+                        Text(studioText("فيديو فقط"), color = WarmIvory, maxLines = 1)
                     }
                     OutlinedButton(
                         onClick = onLaunchMultiPhotoPicker,
@@ -376,7 +377,7 @@ fun StudioAdvancedControls(
                     ) {
                         Icon(Icons.Default.PhotoLibrary, contentDescription = null, tint = BurnishedGold, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("صور فقط", color = WarmIvory, maxLines = 1)
+                        Text(studioText("صور فقط"), color = WarmIvory, maxLines = 1)
                     }
                 }
 
@@ -387,7 +388,7 @@ fun StudioAdvancedControls(
                             selected = false,
                             onClick = { onAddPresetSlide(preset) },
                             leadingIcon = { Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(15.dp)) },
-                            label = { Text("إضافة ${preset.titleAr}") }
+                            label = { Text(studioText("إضافة ") + studioText(preset.titleAr)) }
                         )
                     }
                 }
@@ -410,7 +411,7 @@ fun StudioAdvancedControls(
                                     imagePreviewPath != null -> {
                                         AsyncImage(
                                             model = File(imagePreviewPath),
-                                            contentDescription = slide.titleAr,
+                                            contentDescription = studioText(slide.titleAr),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -418,7 +419,7 @@ fun StudioAdvancedControls(
                                     slide.drawableResId != null -> {
                                         Image(
                                             painter = painterResource(id = slide.drawableResId),
-                                            contentDescription = slide.titleAr,
+                                            contentDescription = studioText(slide.titleAr),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier.fillMaxSize()
                                         )
@@ -450,7 +451,7 @@ fun StudioAdvancedControls(
                                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                                         ) {
                                             Icon(Icons.Default.Videocam, contentDescription = null, tint = SanctuaryEmerald, modifier = Modifier.size(10.dp))
-                                            Text("${sec}ث", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = WarmIvory)
+                                            Text(studioText("${sec}ث"), style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp), color = WarmIvory)
                                         }
                                     }
                                 }
@@ -462,7 +463,7 @@ fun StudioAdvancedControls(
                                         .size(28.dp)
                                         .background(ObsidianNight.copy(alpha = 0.72f), CircleShape)
                                 ) {
-                                    Icon(Icons.Default.Close, contentDescription = "حذف الوسيط", tint = WarmIvory, modifier = Modifier.size(14.dp))
+                                    Icon(Icons.Default.Close, contentDescription = studioText("حذف الوسيط"), tint = WarmIvory, modifier = Modifier.size(14.dp))
                                 }
                                 Row(
                                     modifier = Modifier
@@ -477,7 +478,7 @@ fun StudioAdvancedControls(
                                         enabled = index > 0,
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "تقديم", tint = BurnishedGold, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = studioText("تقديم"), tint = BurnishedGold, modifier = Modifier.size(16.dp))
                                     }
                                     Text(
                                         text = ShortFrameRenderer.toArabicDigits(index + 1),
@@ -489,20 +490,20 @@ fun StudioAdvancedControls(
                                         enabled = index < cfg.slideshowImages.lastIndex,
                                         modifier = Modifier.size(28.dp)
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "تأخير", tint = BurnishedGold, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = studioText("تأخير"), tint = BurnishedGold, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
                         }
                     }
 
-                    Text("أسلوب الانتقال بين الخلفيات", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+                    Text(studioText("أسلوب الانتقال بين الخلفيات"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         BackgroundTransitionStyle.entries.forEach { style ->
                             FilterChip(
                                 selected = cfg.transitionStyle == style,
                                 onClick = { onSetTransitionStyle(style) },
-                                label = { Text(style.labelAr) },
+                                label = { Text(studioText(style.labelAr)) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                                     selectedLabelColor = SanctuaryEmerald
@@ -511,19 +512,19 @@ fun StudioAdvancedControls(
                         }
                     }
 
-                    Text("توقيت تبديل الخلفيات", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+                    Text(studioText("توقيت تبديل الخلفيات"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         SlideTimingMode.entries.forEach { mode ->
                             FilterChip(
                                 selected = cfg.slideTimingMode == mode,
                                 onClick = { onSetSlideTimingMode(mode) },
-                                label = { Text(mode.labelAr) }
+                                label = { Text(studioText(mode.labelAr)) }
                             )
                         }
                     }
 
                     Text(
-                        text = "مدة الانتقال (${cfg.transitionDurationMs} مللي ثانية)",
+                        text = studioText("مدة الانتقال (${cfg.transitionDurationMs} مللي ثانية)"),
                         style = MaterialTheme.typography.labelMedium,
                         color = WarmIvory
                     )
@@ -539,7 +540,7 @@ fun StudioAdvancedControls(
                     (cfg.slideshowImages.isEmpty() && cfg.customBackgroundIsVideo && cfg.customBackgroundPath != null)
                 if (hasAnyVideoBg) {
                     Text(
-                        text = "سرعة عرض فيديو الخلفية (${String.format("%.2f", cfg.videoSlidePlaybackSpeed)}x)",
+                        text = studioText("سرعة عرض فيديو الخلفية (${String.format("%.2f", cfg.videoSlidePlaybackSpeed)}x)"),
                         style = MaterialTheme.typography.labelMedium,
                         color = SanctuaryEmerald
                     )
@@ -554,14 +555,14 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("فلتر الألوان السينمائي (LUT)", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+        Text(studioText("فلتر الألوان السينمائي (LUT)"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             VideoColorFilter.entries.forEach { filter ->
                 FilterChip(
                     selected = cfg.videoColorFilter == filter,
                     onClick = { onSetVideoColorFilter(filter) },
-                    label = { Text(filter.labelAr) },
+                    label = { Text(studioText(filter.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = BurnishedGold
@@ -571,20 +572,20 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("حركة خلفيات الصور (Ken Burns)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("حركة خلفيات الصور (Ken Burns)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             BackgroundMotionMode.entries.forEach { motion ->
                 FilterChip(
                     selected = cfg.backgroundMotion == motion,
                     onClick = { onSetBackgroundMotion(motion) },
-                    label = { Text(motion.labelAr) }
+                    label = { Text(studioText(motion.labelAr)) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("تعتيم الخلفية (${(cfg.overlayDarkness * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text(studioText("تعتيم الخلفية (${(cfg.overlayDarkness * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         Slider(
             value = cfg.overlayDarkness,
             onValueChange = onUpdateDarkness,
@@ -592,55 +593,55 @@ fun StudioAdvancedControls(
             colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold)
         )
 
-        Text("لون التظليل السينمائي", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("لون التظليل السينمائي"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ScrimTint.entries.forEach { tint ->
                 FilterChip(
                     selected = cfg.scrimTint == tint,
                     onClick = { onSetScrimTint(tint) },
-                    label = { Text(tint.labelAr) }
+                    label = { Text(studioText(tint.labelAr)) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Text("جزيئات وإضاءة الخلفية", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("جزيئات وإضاءة الخلفية"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ParticleStyle.entries.forEach { ps ->
                 FilterChip(
                     selected = cfg.particleStyle == ps,
                     onClick = { onSetParticleStyle(ps) },
-                    label = { Text(ps.labelAr) }
+                    label = { Text(studioText(ps.labelAr)) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        Text("إطار الزينة الخارجي", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("إطار الزينة الخارجي"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FrameBorderStyle.entries.forEach { border ->
                 FilterChip(
                     selected = cfg.frameStyle == border,
                     onClick = { onSetFrameStyle(border) },
-                    label = { Text(border.labelAr) }
+                    label = { Text(studioText(border.labelAr)) }
                 )
             }
         }
     }
 
     // 6. Full Typography, Layout & Translation Controls
-    SectionCard(title = "الخطوط والألوان والتحكم الكامل بالنص", icon = Icons.Default.Palette) {
-        Text("نوع الخط القرآني", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SectionCard(title = studioText("الخطوط والألوان والتحكم الكامل بالنص"), icon = Icons.Default.Palette) {
+        Text(studioText("نوع الخط القرآني"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             QuranFontChoice.entries.forEach { font ->
                 FilterChip(
                     selected = cfg.fontChoice == font,
                     onClick = { onSetFontChoice(font) },
-                    label = { Text(font.labelAr) },
+                    label = { Text(studioText(font.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = BurnishedGold
@@ -650,7 +651,7 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("سمة الألوان", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("سمة الألوان"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             TextColorTheme.entries.forEach { theme ->
@@ -660,29 +661,29 @@ fun StudioAdvancedControls(
                     leadingIcon = {
                         Box(modifier = Modifier.size(12.dp).clip(CircleShape).background(Color(theme.accentArgb)))
                     },
-                    label = { Text(theme.labelAr) }
+                    label = { Text(studioText(theme.labelAr)) }
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("ترقيم الآيات", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("ترقيم الآيات"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AyahBracketStyle.entries.forEach { br ->
-                FilterChip(selected = cfg.ayahBracketStyle == br, onClick = { onSetAyahBracketStyle(br) }, label = { Text(br.labelAr) })
+                FilterChip(selected = cfg.ayahBracketStyle == br, onClick = { onSetAyahBracketStyle(br) }, label = { Text(studioText(br.labelAr)) })
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("تمييز الكلمات المتلوة أثناء التلاوة (Karaoke)", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+        Text(studioText("تمييز الكلمات المتلوة أثناء التلاوة (Karaoke)"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             WordHighlightMode.entries.forEach { wh ->
                 FilterChip(
                     selected = cfg.wordHighlightMode == wh,
                     onClick = { onSetWordHighlightMode(wh) },
-                    label = { Text(wh.labelAr) },
+                    label = { Text(studioText(wh.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                         selectedLabelColor = SanctuaryEmerald
@@ -692,14 +693,14 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("التفسير أو الترجمة أسفل الآية (بما فيها مزدوج عربي + إنجليزي)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("التفسير أو الترجمة أسفل الآية (بما فيها مزدوج عربي + إنجليزي)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             TranslationMode.entries.forEach { mode ->
                 FilterChip(
                     selected = cfg.translationMode == mode,
                     onClick = { onSetTranslationMode(mode) },
-                    label = { Text(mode.labelAr) },
+                    label = { Text(studioText(mode.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = BurnishedGold
@@ -709,38 +710,38 @@ fun StudioAdvancedControls(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("حجم خط الآيات (${(cfg.fontScale * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text(studioText("حجم خط الآيات (${(cfg.fontScale * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         Slider(value = cfg.fontScale, onValueChange = onUpdateFontScale, valueRange = 0.70f..1.45f, colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold))
 
-        Text("تباعد الأسطر (${String.format("%.2f", cfg.lineSpacingMultiplier)}x)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text(studioText("تباعد الأسطر (${String.format("%.2f", cfg.lineSpacingMultiplier)}x)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         Slider(value = cfg.lineSpacingMultiplier, onValueChange = onUpdateLineSpacing, valueRange = 1.05f..1.65f, colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold))
 
-        Text("الموضع العمودي للنص (${(cfg.textVerticalOffset * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text(studioText("الموضع العمودي للنص (${(cfg.textVerticalOffset * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         Slider(value = cfg.textVerticalOffset, onValueChange = onUpdateTextVerticalOffset, valueRange = -0.22f..0.22f, colors = SliderDefaults.colors(thumbColor = SanctuaryEmerald, activeTrackColor = SanctuaryEmerald))
 
-        Text("توهج النص الذهبي (${(cfg.textGlowIntensity * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text(studioText("توهج النص الذهبي (${(cfg.textGlowIntensity * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         Slider(value = cfg.textGlowIntensity, onValueChange = onUpdateTextGlowIntensity, valueRange = 0f..1f, colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold))
 
-        Text("خلفية صندوق مظلل خلف الآيات (${(cfg.textBoxBackdropAlpha * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+        Text(studioText("خلفية صندوق مظلل خلف الآيات (${(cfg.textBoxBackdropAlpha * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         Slider(value = cfg.textBoxBackdropAlpha, onValueChange = onUpdateTextBoxBackdropAlpha, valueRange = 0f..0.72f, colors = SliderDefaults.colors(thumbColor = SanctuaryEmerald, activeTrackColor = SanctuaryEmerald))
     }
 
     // 7. Motion, Visualizer, Header Tags & Intro/Outro Cards
-    SectionCard(title = "الحركة والمؤشر الصوتي والمقدمة والخاتمة", icon = Icons.Default.GraphicEq) {
-        Text("أسلوب ظهور الآيات", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SectionCard(title = studioText("الحركة والمؤشر الصوتي والمقدمة والخاتمة"), icon = Icons.Default.GraphicEq) {
+        Text(studioText("أسلوب ظهور الآيات"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextAnimationStyle.entries.forEach { style ->
-                FilterChip(selected = cfg.animationStyle == style, onClick = { onSetAnimationStyle(style) }, label = { Text(style.labelAr) })
+                FilterChip(selected = cfg.animationStyle == style, onClick = { onSetAnimationStyle(style) }, label = { Text(studioText(style.labelAr)) })
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        Text("شكل المؤشر الصوتي", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("شكل المؤشر الصوتي"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             WaveformStyle.entries.forEach { style ->
-                FilterChip(selected = cfg.waveformStyle == style, onClick = { onSetWaveformStyle(style) }, label = { Text(style.labelAr) })
+                FilterChip(selected = cfg.waveformStyle == style, onClick = { onSetWaveformStyle(style) }, label = { Text(studioText(style.labelAr)) })
             }
         }
 
@@ -748,23 +749,23 @@ fun StudioAdvancedControls(
         OutlinedTextField(
             value = cfg.customTopTag,
             onValueChange = onUpdateCustomTopTag,
-            label = { Text("وسم علوي اختياري (مثال: تلاوة خاشعة • صلاة الفجر)") },
+            label = { Text(studioText("وسم علوي اختياري (مثال: تلاوة خاشعة • صلاة الفجر)")) },
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
-        ToggleSettingRow("إظهار شارة السورة والقارئ", cfg.showSurahHeader, onSetShowSurahHeader)
-        ToggleSettingRow("إظهار البسملة في بداية السورة", cfg.showBasmala, onSetShowBasmala)
-        ToggleSettingRow("إضافة مقدمة احترافية (١.٦ ثانية)", cfg.includeIntro, onSetIncludeIntro)
-        ToggleSettingRow("إضافة خاتمة «صدق الله العظيم» وانتقال الشعار (٢.٤ ثانية)", cfg.includeOutro, onSetIncludeOutro)
+        ToggleSettingRow(studioText("إظهار شارة السورة والقارئ"), cfg.showSurahHeader, onSetShowSurahHeader)
+        ToggleSettingRow(studioText("إظهار البسملة في بداية السورة"), cfg.showBasmala, onSetShowBasmala)
+        ToggleSettingRow(studioText("إضافة مقدمة احترافية (١.٦ ثانية)"), cfg.includeIntro, onSetIncludeIntro)
+        ToggleSettingRow(studioText("إضافة خاتمة «صدق الله العظيم» وانتقال الشعار (٢.٤ ثانية)"), cfg.includeOutro, onSetIncludeOutro)
 
         if (cfg.includeOutro) {
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = cfg.outroCallToAction,
                 onValueChange = onUpdateOutroCta,
-                label = { Text("نص الدعوة في الخاتمة") },
+                label = { Text(studioText("نص الدعوة في الخاتمة")) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -839,7 +840,7 @@ fun AyahNumberStepper(
                         .size(48.dp)
                         .testTag("${testTagPrefix}_dec")
                 ) {
-                    Icon(Icons.Default.Remove, contentDescription = "إنقاص", tint = BurnishedGold)
+                    Icon(Icons.Default.Remove, contentDescription = studioText("إنقاص"), tint = BurnishedGold)
                 }
                 Text(
                     text = ShortFrameRenderer.toArabicDigits(value),
@@ -853,7 +854,7 @@ fun AyahNumberStepper(
                         .size(48.dp)
                         .testTag("${testTagPrefix}_inc")
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "زيادة", tint = BurnishedGold)
+                    Icon(Icons.Default.Add, contentDescription = studioText("زيادة"), tint = BurnishedGold)
                 }
             }
         }

@@ -3,6 +3,8 @@
     <string name="tab_branding">الشعار والهوية</string>
     <string name="tab_library">مقاطعي</string>
     <string name="tab_licenses">التراخيص</string>
+    <string name="studio_appbar_title">المصحف · مونتاج</string>
+    <string name="studio_exit_label">العودة إلى المصحف</string>
     <string name="studio_header_title">استوديو تلاوة شورتس</string>
     <string name="studio_header_subtitle">اختر السورة والآيات والقارئ لإنتاج فيديو ريلز متكامل</string>
     <string name="quick_presets_title">مقاطع جاهزة شائعة</string>

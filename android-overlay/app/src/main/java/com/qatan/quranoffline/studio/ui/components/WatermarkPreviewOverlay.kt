@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui.components
 
+import com.qatan.quranoffline.studio.studioText
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -189,7 +190,7 @@ fun WatermarkPreviewOverlay(
 
                     AsyncImage(
                         model = File(brandingConfig.logoPath),
-                        contentDescription = "شعار المستخدم",
+                        contentDescription = studioText("شعار المستخدم"),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(baseLogoDp)

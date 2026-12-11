@@ -1,5 +1,7 @@
 package com.qatan.quranoffline.studio.ui.screens
 
+import com.qatan.quranoffline.studio.AppBridge
+import com.qatan.quranoffline.studio.studioText
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -400,7 +402,7 @@ private fun StudioPrimaryAndAdvancedBody(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.error_network_title), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
-                    Text(uiState.ayahLoadState.message, style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
+                    Text(studioText(uiState.ayahLoadState.message), style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
                 }
                 IconButton(onClick = actions.onRetryFetch) {
                     Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.retry_button), tint = BurnishedGold)
@@ -410,7 +412,7 @@ private fun StudioPrimaryAndAdvancedBody(
     }
 
     // 0. Style Templates
-    SectionCard(title = "قوالب تصميم جاهزة بضغطة واحدة", icon = Icons.Default.Style) {
+    SectionCard(title = studioText("قوالب تصميم جاهزة بضغطة واحدة"), icon = Icons.Default.Style) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(QuranCatalog.styleTemplates, key = { it.id }) { tpl ->
                 val active = cfg.colorTheme == tpl.colorTheme && cfg.fontChoice == tpl.fontChoice && cfg.frameStyle == tpl.frameStyle
@@ -428,8 +430,8 @@ private fun StudioPrimaryAndAdvancedBody(
                     ) {
                         Box(modifier = Modifier.size(14.dp).clip(CircleShape).background(Color(tpl.colorTheme.accentArgb)))
                         Column {
-                            Text(tpl.titleAr, style = MaterialTheme.typography.labelLarge, color = WarmIvory)
-                            Text(tpl.subtitleAr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(studioText(tpl.titleAr), style = MaterialTheme.typography.labelLarge, color = WarmIvory)
+                            Text(studioText(tpl.subtitleAr), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -452,8 +454,8 @@ private fun StudioPrimaryAndAdvancedBody(
                     modifier = Modifier.testTag("preset_${preset.id}")
                 ) {
                     Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(preset.titleAr, style = MaterialTheme.typography.labelLarge, color = if (active) BurnishedGold else WarmIvory)
-                        Text(preset.subtitleAr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(studioText(preset.titleAr), style = MaterialTheme.typography.labelLarge, color = if (active) BurnishedGold else WarmIvory)
+                        Text(studioText(preset.subtitleAr), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -461,7 +463,7 @@ private fun StudioPrimaryAndAdvancedBody(
     }
 
     // 2. Surah & Ayah Range + Quick Inspector
-    SectionCard(title = "السورة والآيات المطلوبة", icon = Icons.Default.MenuBook) {
+    SectionCard(title = studioText("السورة والآيات المطلوبة"), icon = Icons.Default.MenuBook) {
         Surface(
             onClick = onOpenSurahPicker,
             color = ElevatedCardHigh,
@@ -483,11 +485,11 @@ private fun StudioPrimaryAndAdvancedBody(
                     }
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
-                        Text("سورة ${cfg.surah.arabicName}", fontFamily = AmiriFontFamily, style = MaterialTheme.typography.titleLarge, color = WarmIvory)
-                        Text("${if (cfg.surah.isMeccan) "مكية" else "مدنية"} • ${ShortFrameRenderer.toArabicDigits(cfg.surah.ayahsCount)} آية", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(studioText("سورة ${if (AppBridge.lang == "ar") cfg.surah.arabicName else cfg.surah.englishName}"), fontFamily = AmiriFontFamily, style = MaterialTheme.typography.titleLarge, color = WarmIvory)
+                        Text(studioText("${if (cfg.surah.isMeccan) "مكية" else "مدنية"} • ${ShortFrameRenderer.toArabicDigits(cfg.surah.ayahsCount)} آية"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Icon(Icons.Default.UnfoldMore, contentDescription = "تغيير السورة", tint = BurnishedGold)
+                Icon(Icons.Default.UnfoldMore, contentDescription = studioText("تغيير السورة"), tint = BurnishedGold)
             }
         }
 
@@ -524,14 +526,14 @@ private fun StudioPrimaryAndAdvancedBody(
         val loadedAyahs = (uiState.ayahLoadState as? AyahLoadState.Loaded)?.ayahs.orEmpty()
         if (loadedAyahs.size > 1) {
             Spacer(modifier = Modifier.height(10.dp))
-            Text("انتقال سريع لمعاينة أي آية:", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(studioText("انتقال سريع لمعاينة أي آية:"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(modifier = Modifier.height(4.dp))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(loadedAyahs, key = { _, a -> a.numberInSurah }) { idx, ayah ->
                     FilterChip(
                         selected = uiState.activePreviewAyahIndex == idx,
                         onClick = { actions.onSelectPreviewAyahIndex(idx) },
-                        label = { Text("آية ${ShortFrameRenderer.toArabicDigits(ayah.numberInSurah)}") }
+                        label = { Text(studioText("آية ${ShortFrameRenderer.toArabicDigits(ayah.numberInSurah)}")) }
                     )
                 }
             }
@@ -539,7 +541,7 @@ private fun StudioPrimaryAndAdvancedBody(
     }
 
     // 3. Reciter, Seamless Ayah Gap & Ambient Mixer
-    SectionCard(title = "القارئ ووصل الآيات والمؤثرات الصوتية", icon = Icons.Default.Mic) {
+    SectionCard(title = studioText("القارئ ووصل الآيات والمؤثرات الصوتية"), icon = Icons.Default.Mic) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(QuranCatalog.reciters, key = { it.id }) { reciter ->
                 val selected = reciter.id == cfg.reciter.id
@@ -556,25 +558,25 @@ private fun StudioPrimaryAndAdvancedBody(
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(reciter.styleLabel, style = MaterialTheme.typography.labelSmall, color = if (selected) SanctuaryEmerald else BurnishedGold)
-                            if (selected) Icon(Icons.Default.CheckCircle, contentDescription = "مختار", tint = SanctuaryEmerald, modifier = Modifier.size(16.dp))
+                            Text(studioText(reciter.styleLabel), style = MaterialTheme.typography.labelSmall, color = if (selected) SanctuaryEmerald else BurnishedGold)
+                            if (selected) Icon(Icons.Default.CheckCircle, contentDescription = studioText("مختار"), tint = SanctuaryEmerald, modifier = Modifier.size(16.dp))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(reciter.arabicName, style = MaterialTheme.typography.titleSmall, color = WarmIvory, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(if (AppBridge.lang == "ar" || reciter.latinName.isBlank()) reciter.arabicName else reciter.latinName, style = MaterialTheme.typography.titleSmall, color = WarmIvory, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("وصل الصوت بين الآيات (لمنع التقطيع)", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+        Text(studioText("وصل الصوت بين الآيات (لمنع التقطيع)"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AyahGapMode.entries.forEach { mode ->
                 FilterChip(
                     selected = cfg.ayahGapMode == mode,
                     onClick = { actions.onSetAyahGapMode(mode) },
-                    label = { Text(mode.labelAr) },
+                    label = { Text(studioText(mode.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = BurnishedGold
@@ -584,14 +586,14 @@ private fun StudioPrimaryAndAdvancedBody(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("صدى الصوت الاحترافي (تأثير المسجد والحرم)", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+        Text(studioText("صدى الصوت الاحترافي (تأثير المسجد والحرم)"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AudioReverbPreset.entries.forEach { reverb ->
                 FilterChip(
                     selected = cfg.audioReverb == reverb,
                     onClick = { actions.onSetAudioReverb(reverb) },
-                    label = { Text(reverb.labelAr) },
+                    label = { Text(studioText(reverb.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                         selectedLabelColor = SanctuaryEmerald
@@ -601,14 +603,14 @@ private fun StudioPrimaryAndAdvancedBody(
         }
 
         Spacer(modifier = Modifier.height(12.dp))
-        Text("خلفية صوتية طبيعية هادئة (توليد رقمي خالٍ من الحقوق)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(studioText("خلفية صوتية طبيعية هادئة (توليد رقمي خالٍ من الحقوق)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(modifier = Modifier.height(6.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             AmbientSoundPreset.entries.forEach { preset ->
                 FilterChip(
                     selected = cfg.ambientSound == preset,
                     onClick = { actions.onSetAmbientSound(preset) },
-                    label = { Text(preset.labelAr) },
+                    label = { Text(studioText(preset.labelAr)) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                         selectedLabelColor = SanctuaryEmerald
@@ -618,7 +620,7 @@ private fun StudioPrimaryAndAdvancedBody(
         }
         if (cfg.ambientSound != AmbientSoundPreset.NONE) {
             Spacer(modifier = Modifier.height(8.dp))
-            Text("مستوى الصوت الخلفي (${(cfg.ambientVolume * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+            Text(studioText("مستوى الصوت الخلفي (${(cfg.ambientVolume * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
             Slider(
                 value = cfg.ambientVolume,
                 onValueChange = actions.onUpdateAmbientVolume,
@@ -690,7 +692,7 @@ private fun SafeZoneAndDurationRow(
             selected = showSafeZones,
             onClick = onToggleSafeZone,
             leadingIcon = { Icon(Icons.Default.Shield, contentDescription = null, modifier = Modifier.size(16.dp)) },
-            label = { Text("منطقة الأمان (Shorts)") },
+            label = { Text(studioText("منطقة الأمان (Shorts)")) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                 selectedLabelColor = SanctuaryEmerald
@@ -702,7 +704,7 @@ private fun SafeZoneAndDurationRow(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
         ) {
             Text(
-                text = "${ShortFrameRenderer.toArabicDigits(ayahCount)} آية • ~${ShortFrameRenderer.toArabicDigits(estimatedSeconds)} ث",
+                text = studioText("${ShortFrameRenderer.toArabicDigits(ayahCount)} آية • ~${ShortFrameRenderer.toArabicDigits(estimatedSeconds)} ث"),
                 style = MaterialTheme.typography.labelMedium,
                 color = BurnishedGold,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
@@ -737,7 +739,7 @@ private fun QuickExportAndToolsRow(
         ) {
             Icon(Icons.Default.Image, contentDescription = null, tint = SanctuaryEmerald, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("غلاف PNG", style = MaterialTheme.typography.labelMedium, color = SanctuaryEmerald)
+            Text(studioText("غلاف PNG"), style = MaterialTheme.typography.labelMedium, color = SanctuaryEmerald)
         }
 
         OutlinedButton(
@@ -764,7 +766,7 @@ private fun QuickExportAndToolsRow(
         ) {
             Icon(Icons.Default.ContentCopy, contentDescription = null, tint = BurnishedGold, modifier = Modifier.size(15.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("نسخ الآيات", style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
+            Text(studioText("نسخ الآيات"), style = MaterialTheme.typography.labelMedium, color = BurnishedGold)
         }
 
         OutlinedButton(
@@ -777,7 +779,7 @@ private fun QuickExportAndToolsRow(
         ) {
             Icon(Icons.Default.RestartAlt, contentDescription = null, tint = WarmIvory, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text("افتراضي", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+            Text(studioText("افتراضي"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
         }
     }
 }
@@ -805,7 +807,7 @@ private fun StudioHeaderBanner(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 IconButton(onClick = onOpenLicensesTab, modifier = Modifier.testTag("open_licenses_button")) {
-                    Icon(Icons.Default.VerifiedUser, contentDescription = "التراخيص والحقوق", tint = SanctuaryEmerald)
+                    Icon(Icons.Default.VerifiedUser, contentDescription = studioText("التراخيص والحقوق"), tint = SanctuaryEmerald)
                 }
                 OutlinedButton(
                     onClick = onOpenBrandingTab,
@@ -814,7 +816,7 @@ private fun StudioHeaderBanner(
                     modifier = Modifier.minimumInteractiveComponentSize().testTag("quick_branding_button")
                 ) {
                     Text(
-                        text = if (hasBranding) "تعديل الشعار" else "أضف شعارك",
+                        text = studioText(if (hasBranding) "تعديل الشعار" else "أضف شعارك"),
                         style = MaterialTheme.typography.labelMedium,
                         color = if (hasBranding) SanctuaryEmerald else BurnishedGold
                     )
@@ -843,7 +845,7 @@ private fun GenerateVideoCtaButton(
         Icon(Icons.Default.MovieCreation, contentDescription = null, modifier = Modifier.size(22.dp))
         Spacer(modifier = Modifier.width(10.dp))
         Text(
-            text = "إنتاج الفيديو ($ratioLabel • ${if (qualityLabel.contains("1080")) "1080p" else "720p"} • ${fps}fps)",
+            text = studioText("إنتاج الفيديو ($ratioLabel • ${if (qualityLabel.contains("1080")) "1080p" else "720p"} • ${fps}fps)"),
             style = MaterialTheme.typography.titleMedium,
             color = ObsidianNight
         )

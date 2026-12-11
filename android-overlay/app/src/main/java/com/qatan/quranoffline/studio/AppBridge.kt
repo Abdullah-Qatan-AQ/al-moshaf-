@@ -34,10 +34,8 @@ object AppBridge {
     @Volatile var startSection: String? = null
         private set
 
-    /** Arabic UI is right-to-left; English and Indonesian are left-to-right. */
-    /** The studio's own interface text is Arabic-only for now, so its layout is always right-to-left;
-     *  the app language still drives the default translation layer and number/locale formatting. */
-    val isRtl: Boolean get() = true
+    /** Keep Compose layout direction in step with the language selected in the web app. */
+    val isRtl: Boolean get() = lang == "ar"
 
     private fun cleanLang(value: String?): String = when (value?.trim()?.lowercase()) {
         "en" -> "en"

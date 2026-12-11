@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui
 
+import com.qatan.quranoffline.studio.studioText
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -286,7 +287,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 saveStudioDefaultsAsync()
                 showStatus(if (media.isVideo) "تم تعيين الفيديو كخلفية مخصصة" else "تم تعيين الصورة كخلفية مخصصة")
             } else {
-                showStatus("تعذر تحميل الوسيط المختار")
+                showStatus(studioText("تعذر تحميل الوسيط المختار"))
             }
         }
     }
@@ -338,7 +339,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 }
                 showStatus(msg)
             } else {
-                showStatus("تعذر قراءة الملفات المختارة")
+                showStatus(studioText("تعذر قراءة الملفات المختارة"))
             }
         }
     }
@@ -586,13 +587,13 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             )
         }
         saveStudioDefaultsAsync()
-        showStatus("تمت استعادة إعدادات الاستوديو الافتراضية")
+        showStatus(studioText("تمت استعادة إعدادات الاستوديو الافتراضية"))
     }
 
     fun exportCoverThumbnail() {
         val loaded = (_uiState.value.ayahLoadState as? AyahLoadState.Loaded)?.ayahs
         if (loaded.isNullOrEmpty()) {
-            showStatus("انتظر تحميل نص الآيات أولاً")
+            showStatus(studioText("انتظر تحميل نص الآيات أولاً"))
             return
         }
         val cfg = _uiState.value.videoConfig
@@ -706,7 +707,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         }
         val loaded = (_uiState.value.ayahLoadState as? AyahLoadState.Loaded)?.ayahs
         if (loaded.isNullOrEmpty()) {
-            showStatus("انتظر حتى يتم تحميل نص الآيات أولاً")
+            showStatus(studioText("انتظر حتى يتم تحميل نص الآيات أولاً"))
             return
         }
 
@@ -751,7 +752,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         stopPreview()
         val loaded = (_uiState.value.ayahLoadState as? AyahLoadState.Loaded)?.ayahs
         if (loaded.isNullOrEmpty()) {
-            showStatus("يرجى التأكد من تحميل الآيات أولاً")
+            showStatus(studioText("يرجى التأكد من تحميل الآيات أولاً"))
             return
         }
         val cfg = _uiState.value.videoConfig
@@ -872,9 +873,9 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             val path = prefsRepository.persistPickedAsset(uri, "user_logo_${System.currentTimeMillis()}.png")
             if (path != null) {
                 saveBranding(_uiState.value.brandingConfig.copy(logoPath = path))
-                showStatus("تم حفظ شعارك الشخصي")
+                showStatus(studioText("تم حفظ شعارك الشخصي"))
             } else {
-                showStatus("تعذر قراءة ملف الشعار")
+                showStatus(studioText("تعذر قراءة ملف الشعار"))
             }
         }
     }
@@ -999,7 +1000,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             prefsRepository.deleteExportedShort(short.id)
             refreshLibrary()
-            showStatus("تم حذف الفيديو")
+            showStatus(studioText("تم حذف الفيديو"))
         }
     }
 

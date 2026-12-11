@@ -1,5 +1,7 @@
 package com.qatan.quranoffline.studio.ui.components
 
+import com.qatan.quranoffline.studio.AppBridge
+import com.qatan.quranoffline.studio.studioText
 import android.net.Uri
 import android.widget.MediaController
 import android.widget.VideoView
@@ -109,7 +111,7 @@ fun SurahPickerBottomSheet(
                 .padding(horizontal = 16.dp)
         ) {
             Text(
-                text = "اختر السورة الكريمة (١١٤ سورة)",
+                text = studioText("اختر السورة الكريمة (١١٤ سورة)"),
                 style = MaterialTheme.typography.titleLarge,
                 color = BurnishedGold
             )
@@ -171,13 +173,13 @@ fun SurahPickerBottomSheet(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "سورة ${surah.arabicName}",
+                                    text = studioText("سورة ${if (AppBridge.lang == "ar") surah.arabicName else surah.englishName}"),
                                     fontFamily = AmiriFontFamily,
                                     style = MaterialTheme.typography.titleLarge,
                                     color = WarmIvory
                                 )
                                 Text(
-                                    text = "${if (surah.isMeccan) "مكية" else "مدنية"} • ${ShortFrameRenderer.toArabicDigits(surah.ayahsCount)} آية",
+                                    text = studioText("${if (surah.isMeccan) "مكية" else "مدنية"} • ${ShortFrameRenderer.toArabicDigits(surah.ayahsCount)} آية"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -185,7 +187,7 @@ fun SurahPickerBottomSheet(
                             if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = "محددة",
+                                    contentDescription = studioText("محددة"),
                                     tint = BurnishedGold
                                 )
                             }
@@ -237,27 +239,27 @@ fun ExportProgressDialog(
                         CircularProgressIndicator(color = BurnishedGold, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "تحضير التلاوة والصوت",
+                            text = studioText("تحضير التلاوة والصوت"),
                             style = MaterialTheme.typography.titleLarge,
                             color = WarmIvory
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = exportState.stepLabel,
+                            text = studioText(exportState.stepLabel),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         TextButton(onClick = onCancel) {
-                            Text("إلغاء", color = MaterialTheme.colorScheme.error)
+                            Text(studioText("إلغاء"), color = MaterialTheme.colorScheme.error)
                         }
                     }
 
                     is ExportProgressState.RenderingVideo -> {
                         val pct = (exportState.progress * 100).toInt().coerceIn(0, 100)
                         Text(
-                            text = "جاري مونتاج الفيديو",
+                            text = studioText("جاري مونتاج الفيديو"),
                             style = MaterialTheme.typography.titleLarge,
                             color = BurnishedGold
                         )
@@ -273,13 +275,13 @@ fun ExportProgressDialog(
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
-                            text = "$pct%  •  الإطار ${exportState.currentFrame} من ${exportState.totalFrames}",
+                            text = studioText("$pct%  •  الإطار ${exportState.currentFrame} من ${exportState.totalFrames}"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = WarmIvory
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         TextButton(onClick = onCancel) {
-                            Text("إلغاء التصدير", color = MaterialTheme.colorScheme.error)
+                            Text(studioText("إلغاء التصدير"), color = MaterialTheme.colorScheme.error)
                         }
                     }
 
@@ -287,7 +289,7 @@ fun ExportProgressDialog(
                         CircularProgressIndicator(color = SanctuaryEmerald, modifier = Modifier.size(48.dp))
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "دمج الصوت والصورة النهائي...",
+                            text = studioText("دمج الصوت والصورة النهائي..."),
                             style = MaterialTheme.typography.titleMedium,
                             color = WarmIvory
                         )
@@ -303,7 +305,7 @@ fun ExportProgressDialog(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "تم إنتاج الفيديو بنجاح!",
+                            text = studioText("تم إنتاج الفيديو بنجاح!"),
                             style = MaterialTheme.typography.titleLarge,
                             color = BurnishedGold
                         )
@@ -343,7 +345,7 @@ fun ExportProgressDialog(
                             ) {
                                 Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("للمعرض", maxLines = 1)
+                                Text(studioText("للمعرض"), maxLines = 1)
                             }
                             OutlinedButton(
                                 onClick = { onShareVideo(item) },
@@ -353,7 +355,7 @@ fun ExportProgressDialog(
                             ) {
                                 Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("مشاركة", maxLines = 1)
+                                Text(studioText("مشاركة"), maxLines = 1)
                             }
                         }
                         Spacer(modifier = Modifier.height(8.dp))
@@ -369,30 +371,30 @@ fun ExportProgressDialog(
                         ) {
                             Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("نسخ وصف النشر والهاشتاقات")
+                            Text(studioText("نسخ وصف النشر والهاشتاقات"))
                         }
                         Spacer(modifier = Modifier.height(6.dp))
                         TextButton(onClick = onDismiss) {
-                            Text("إغلاق", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(studioText("إغلاق"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
 
                     is ExportProgressState.Failed -> {
                         Text(
-                            text = "تعذر إكمال الإنتاج",
+                            text = studioText("تعذر إكمال الإنتاج"),
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.error
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = exportState.message,
+                            text = studioText(exportState.message),
                             style = MaterialTheme.typography.bodyMedium,
                             color = WarmIvory,
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(18.dp))
                         Button(onClick = onDismiss) {
-                            Text("حسناً")
+                            Text(studioText("حسناً"))
                         }
                     }
 
@@ -449,7 +451,7 @@ fun VideoPlayerDialog(
                         )
                     }
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "إغلاق", tint = WarmIvory)
+                        Icon(Icons.Default.Close, contentDescription = studioText("إغلاق"), tint = WarmIvory)
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))

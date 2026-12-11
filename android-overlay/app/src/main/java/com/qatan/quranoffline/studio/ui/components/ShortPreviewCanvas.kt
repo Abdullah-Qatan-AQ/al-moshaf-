@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui.components
 
+import com.qatan.quranoffline.studio.studioText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -872,7 +873,7 @@ fun ShortPreviewCard(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = "الآية السابقة",
+                            contentDescription = studioText("الآية السابقة"),
                             tint = primaryColor,
                             modifier = Modifier.size(18.dp)
                         )
@@ -930,7 +931,7 @@ fun ShortPreviewCard(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                            contentDescription = "الآية التالية",
+                            contentDescription = studioText("الآية التالية"),
                             tint = primaryColor,
                             modifier = Modifier.size(18.dp)
                         )

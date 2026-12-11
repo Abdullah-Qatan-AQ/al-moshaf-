@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui.screens
 
+import com.qatan.quranoffline.studio.studioText
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -119,7 +120,7 @@ fun BrandingScreen(
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            text = "تحكم كامل في شعار قناتك وشكله وحركته وموقعه الدقيق على الفيديو وفي الخاتمة.",
+            text = studioText("تحكم كامل في شعار قناتك وشكله وحركته وموقعه الدقيق على الفيديو وفي الخاتمة."),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth()
@@ -171,7 +172,7 @@ fun BrandingScreen(
             WatermarkPreviewOverlay(
                 brandingConfig = brandingConfig,
                 isOutroActive = previewOutroGlide,
-                outroCallToAction = brandingConfig.brandTagline.ifBlank { "اشترك في القناة" },
+                outroCallToAction = brandingConfig.brandTagline.ifBlank { studioText("اشترك في القناة") },
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -182,7 +183,7 @@ fun BrandingScreen(
             leadingIcon = { Icon(Icons.Default.Animation, contentDescription = null, modifier = Modifier.size(18.dp)) },
             label = {
                 Text(
-                    if (previewOutroGlide) "العودة لمشهد التلاوة" else "تجربة حركة انتقال الشعار لوسط الخاتمة"
+                    studioText(if (previewOutroGlide) "العودة لمشهد التلاوة" else "تجربة حركة انتقال الشعار لوسط الخاتمة")
                 )
             },
             colors = FilterChipDefaults.filterChipColors(
@@ -207,7 +208,7 @@ fun BrandingScreen(
                     if (brandingConfig.logoPath != null) {
                         AsyncImage(
                             model = File(brandingConfig.logoPath),
-                            contentDescription = "الشعار الحالي",
+                            contentDescription = studioText("الشعار الحالي"),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(60.dp)
@@ -229,12 +230,12 @@ fun BrandingScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (brandingConfig.logoPath != null) "تم اختيار شعارك" else "لم يتم اختيار شعار بعد",
+                            text = studioText(if (brandingConfig.logoPath != null) "تم اختيار شعارك" else "لم يتم اختيار شعار بعد"),
                             style = MaterialTheme.typography.titleMedium,
                             color = WarmIvory
                         )
                         Text(
-                            text = "يفضّل صورة PNG بخلفية شفافة أو شعار مربع",
+                            text = studioText("يفضّل صورة PNG بخلفية شفافة أو شعار مربع"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -305,8 +306,8 @@ fun BrandingScreen(
                 OutlinedTextField(
                     value = brandingConfig.brandTagline,
                     onValueChange = onUpdateBrandTagline,
-                    label = { Text("عبارة تعريفية تظهر في الخاتمة (اختياري)") },
-                    placeholder = { Text("مثال: تلاوات خاشعة تلامس القلوب") },
+                    label = { Text(studioText("عبارة تعريفية تظهر في الخاتمة (اختياري)")) },
+                    placeholder = { Text(studioText("مثال: تلاوات خاشعة تلامس القلوب")) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -317,7 +318,7 @@ fun BrandingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("إظهار شارة اسم القناة", style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
+                    Text(studioText("إظهار شارة اسم القناة"), style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
                     Switch(checked = brandingConfig.showChannelBadge, onCheckedChange = onSetShowChannelBadge)
                 }
 
@@ -326,28 +327,28 @@ fun BrandingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("إطار ذهبي مضيء حول الشعار", style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
+                    Text(studioText("إطار ذهبي مضيء حول الشعار"), style = MaterialTheme.typography.bodyMedium, color = WarmIvory)
                     Switch(checked = brandingConfig.logoGlowBorder, onCheckedChange = onSetLogoGlowBorder)
                 }
 
-                Text("شكل قص الشعار", style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
+                Text(studioText("شكل قص الشعار"), style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LogoShape.entries.forEach { shape ->
                         FilterChip(
                             selected = brandingConfig.logoShape == shape,
                             onClick = { onSetLogoShape(shape) },
-                            label = { Text(shape.labelAr) }
+                            label = { Text(studioText(shape.labelAr)) }
                         )
                     }
                 }
 
-                Text("حركة الشعار (الأنيميشن)", style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
+                Text(studioText("حركة الشعار (الأنيميشن)"), style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LogoAnimationStyle.entries.forEach { anim ->
                         FilterChip(
                             selected = brandingConfig.logoAnimationStyle == anim,
                             onClick = { onSetLogoAnimationStyle(anim) },
-                            label = { Text(anim.labelAr) },
+                            label = { Text(studioText(anim.labelAr)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
                                 selectedLabelColor = SanctuaryEmerald
@@ -356,7 +357,7 @@ fun BrandingScreen(
                     }
                 }
 
-                Text("موقع الشعار على الفيديو", style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
+                Text(studioText("موقع الشعار على الفيديو"), style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -366,7 +367,7 @@ fun BrandingScreen(
                         FilterChip(
                             selected = brandingConfig.watermarkPosition == pos,
                             onClick = { onUpdatePosition(pos) },
-                            label = { Text(pos.labelAr) },
+                            label = { Text(studioText(pos.labelAr)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = BurnishedGold
@@ -375,7 +376,7 @@ fun BrandingScreen(
                     }
                 }
 
-                Text("حجم الشعار (${(brandingConfig.watermarkSizeRatio * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+                Text(studioText("حجم الشعار (${(brandingConfig.watermarkSizeRatio * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
                 Slider(
                     value = brandingConfig.watermarkSizeRatio,
                     onValueChange = onUpdateSize,
@@ -383,7 +384,7 @@ fun BrandingScreen(
                     colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold)
                 )
 
-                Text("شفافية الشعار (${(brandingConfig.watermarkOpacity * 100).toInt()}%)", style = MaterialTheme.typography.labelMedium, color = WarmIvory)
+                Text(studioText("شفافية الشعار (${(brandingConfig.watermarkOpacity * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
                 Slider(
                     value = brandingConfig.watermarkOpacity,
                     onValueChange = onUpdateOpacity,
@@ -396,10 +397,10 @@ fun BrandingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("إزاحة دقيقة لموقع الشعار (أفقي / عمودي)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(studioText("إزاحة دقيقة لموقع الشعار (أفقي / عمودي)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (brandingConfig.watermarkOffsetX != 0f || brandingConfig.watermarkOffsetY != 0f) {
                         IconButton(onClick = { onUpdateOffsets(0f, 0f) }) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = "إعادة ضبط الموقع", tint = BurnishedGold)
+                            Icon(Icons.Default.RestartAlt, contentDescription = studioText("إعادة ضبط الموقع"), tint = BurnishedGold)
                         }
                     }
                 }
@@ -428,7 +429,7 @@ fun BrandingScreen(
         ) {
             Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = SanctuaryEmerald)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("الانتقال إلى قسم التراخيص والحقوق (Google Play)", color = SanctuaryEmerald)
+            Text(studioText("الانتقال إلى قسم التراخيص والحقوق (Google Play)"), color = SanctuaryEmerald)
         }
 
         Spacer(modifier = Modifier.height(24.dp))

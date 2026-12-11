@@ -1,5 +1,6 @@
 package com.qatan.quranoffline.studio.ui.screens
 
+import com.qatan.quranoffline.studio.studioText
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -134,7 +135,7 @@ fun LibraryScreen(
                 ) {
                     Icon(Icons.Default.MovieCreation, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("صمّم مقطعك الأول")
+                    Text(studioText("صمّم مقطعك الأول"))
                 }
             }
         }
@@ -154,7 +155,7 @@ fun LibraryScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("ابحث بالسورة أو القارئ...") },
+                    placeholder = { Text(studioText("ابحث بالسورة أو القارئ...")) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
@@ -250,14 +251,14 @@ private fun ExportedShortCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
-                            contentDescription = "نسخ الوصف والهاشتاقات",
+                            contentDescription = studioText("نسخ الوصف والهاشتاقات"),
                             tint = BurnishedGold
                         )
                     }
                     IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = Icons.Default.DeleteOutline,
-                            contentDescription = "حذف الفيديو",
+                            contentDescription = studioText("حذف الفيديو"),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -282,7 +283,7 @@ private fun ExportedShortCard(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("تشغيل", maxLines = 1)
+                    Text(studioText("تشغيل"), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onSave,
@@ -295,7 +296,7 @@ private fun ExportedShortCard(
                 ) {
                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("للمعرض", maxLines = 1)
+                    Text(studioText("للمعرض"), maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onShare,
@@ -306,7 +307,7 @@ private fun ExportedShortCard(
                 ) {
                     Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("مشاركة", maxLines = 1)
+                    Text(studioText("مشاركة"), maxLines = 1)
                 }
             }
         }

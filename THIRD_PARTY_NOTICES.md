@@ -1,112 +1,76 @@
-# إشعارات ومصادر الطرف الثالث — المصحف الإلكتروني
+# Third-party notices — Al-Moshaf
 
-## نطاق الإشعار وحقوق الكود
+## Application code
 
-هذا جرد تقني للمكوّنات والمصادر المحددة أدناه، وليس استشارة قانونية أو ضمانًا بأن كل استعمال في كل سوق مستوفٍ للشروط.
+Original application source is licensed under the MIT License, copyright © 2026 Abdullah Qatan. See [`LICENSE`](LICENSE). The app-code license does not replace the separate license or terms applicable to external content, fonts, or other third-party material.
 
-يحتوي جذر المستودع على [`LICENSE`](LICENSE) برخصة MIT. لكن أرشيف المصدر الذي أُخذ منه كود استوديو «مونتاج» لم يتضمن ملف `LICENSE` أو `COPYING` أو `NOTICE` مستقلًا للكود؛ ووجود الأرشيف وحده لا يثبت المؤلف أو نطاق الحقوق أو الإذن التجاري. لا يعني دمج المصدر أن صاحبه أو حقوقًا تجارية قد ثبتت. لا يُدرج المصدر تحت رخصة المستودع العامة إلا بعد موافقة صاحب المستودع وتأكيد نطاق الإذن والحقوق؛ ولا ينسب هذا الإشعار الكود المنقول إلى مؤلف بعينه.
+## npm packages in `package-lock.json`
 
-## حزم npm المقفلة
+This inventory is generated from the committed npm lockfile and lists **96 locked packages** (development/build dependencies may not be shipped in the installed app). The corresponding SPDX license identifiers and package versions are:
 
-الجرد التالي مولّد من `package-lock.json` ويضم **96 حزمة مقفلة**، بما فيها حزم التطوير والبناء التي قد لا تُشحن في التطبيق المثبّت. المعرّفات والإصدارات مدونة كما في ملف القفل:
+### [0BSD](https://spdx.org/licenses/0BSD.html) — 1 package(s)
 
-### [0BSD](https://spdx.org/licenses/0BSD.html) — 1 حزمة
-
-تسمح بالاستخدام والنسخ والتعديل والتوزيع، مع استبعاد الضمان.
+Permits use, copying, modification, and distribution for any purpose, with an explicit warranty disclaimer.
 
 `tslib@2.8.1`
 
-### [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) — 1 حزمة
+### [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) — 1 package(s)
 
-تسمح بالاستخدام والتعديل وإعادة التوزيع، وتتضمن منحة براءة اختراع؛ يجب حفظ نص الرخصة والإشعارات وبيان التعديلات ذات الصلة. لا تمنح حقوق العلامات التجارية.
+Permits use, modification, and redistribution; includes a patent grant. Preserve the license and notices, mark modified files, and note that it does not grant trademark rights.
 
 `elementtree@0.1.7`
 
-### [BlueOak-1.0.0](https://opensource.org/license/blueoak-1-0-0) — 10 حزمة
+### [BlueOak-1.0.0](https://opensource.org/license/blueoak-1-0-0) — 10 package(s)
 
-رخصة متساهلة تتضمن أحكامًا للبراءات؛ راجع نصها وإشعارات الحزمة. تُقدّم دون ضمان.
+Permissive OSI-approved license with a patent grant. Include the license text or its link. Provided without warranty or liability.
 
 `chownr@3.0.0`, `glob@13.0.6`, `lru-cache@11.5.3`, `minimatch@10.2.6`, `minipass@7.1.3`, `package-json-from-dist@1.0.1`, `path-scurry@2.0.2`, `rimraf@6.1.3`, `tar@7.5.22`, `yallist@5.0.0`
 
-### [ISC](https://spdx.org/licenses/ISC.html) — 12 حزمة
+### [ISC](https://spdx.org/licenses/ISC.html) — 12 package(s)
 
-تسمح بالاستخدام والنسخ والتعديل والتوزيع مع حفظ إشعار الحقوق والإذن؛ دون ضمان.
+Permits use, copying, modification, and distribution (including commercial use) while retaining the copyright and permission notice. No warranty.
 
 `@capacitor/synapse@1.0.4`, `@isaacs/fs-minipass@4.0.1`, `at-least-node@1.0.0`, `graceful-fs@4.2.11`, `inherits@2.0.4`, `ini@4.1.3`, `isexe@2.0.0`, `sax@1.1.4`, `semver@7.8.5`, `signal-exit@3.0.7`, `split2@4.2.0`, `which@2.0.2`
 
-### [MIT](https://spdx.org/licenses/MIT.html) — 71 حزمة
+### [MIT](https://spdx.org/licenses/MIT.html) — 71 package(s)
 
-تسمح بالاستخدام والتعديل وإعادة التوزيع مع حفظ إشعار الحقوق ونص الرخصة؛ دون ضمان.
+Permissive license allowing commercial/non-commercial use, modification, redistribution, sublicensing, and sale. Include the copyright notice and license text. No warranty or liability.
 
 `@capacitor/android@7.6.9`, `@capacitor/cli@7.6.9`, `@capacitor/core@7.6.9`, `@capacitor/filesystem@7.1.8`, `@capacitor/local-notifications@7.0.4`, `@capacitor/preferences@7.0.4`, `@ionic/cli-framework-output@2.2.8`, `@ionic/utils-array@2.1.6`, `@ionic/utils-fs@3.1.7`, `@ionic/utils-object@2.1.6`, `@ionic/utils-process@2.1.12`, `@ionic/utils-stream@3.1.7`, `@ionic/utils-subprocess@3.0.1`, `@ionic/utils-terminal@2.3.5`, `@types/fs-extra@8.1.5`, `@types/node@26.6.3`, `@types/slice-ansi@4.0.0`, `@xmldom/xmldom@0.9.12`, `ansi-regex@5.0.1`, `ansi-styles@4.3.0`, `astral-regex@2.0.0`, `balanced-match@4.0.4`, `base64-js@1.5.1`, `bplist-parser@0.3.2`, `brace-expansion@5.0.12`, `buffer-crc32@0.2.13`, `color-convert@2.0.1`, `color-name@1.1.4`, `commander@12.1.0`, `cross-spawn@7.0.6`, `debug@4.4.3`, `define-lazy-prop@2.0.0`, `emoji-regex@8.0.0`, `env-paths@2.2.1`, `fd-slicer@1.1.0`, `fs-extra@11.4.1`, `fs-extra@9.1.0`, `is-docker@2.2.1`, `is-fullwidth-code-point@3.0.0`, `is-wsl@2.2.0`, `jsonfile@6.2.1`, `kleur@3.0.3`, `kleur@4.1.5`, `minizlib@3.1.0`, `ms@2.1.3`, `native-run@2.0.3`, `open@8.4.2`, `path-key@3.1.1`, `pend@1.2.0`, `plist@3.1.1`, `prompts@2.4.2`, `readable-stream@3.6.2`, `safe-buffer@5.2.1`, `shebang-command@2.0.0`, `shebang-regex@3.0.0`, `sisteransi@1.0.5`, `slice-ansi@4.0.0`, `string-width@4.2.3`, `string_decoder@1.3.0`, `strip-ansi@6.0.1`, `through2@4.0.2`, `tree-kill@1.2.2`, `undici-types@8.9.0`, `universalify@2.0.1`, `untildify@4.0.0`, `util-deprecate@1.0.2`, `wrap-ansi@7.0.0`, `xml2js@0.6.2`, `xmlbuilder@11.0.1`, `xmlbuilder@15.1.1`, `yauzl@2.10.0`
 
-### [Unlicense](https://spdx.org/licenses/Unlicense.html) — 1 حزمة
+### [Unlicense](https://spdx.org/licenses/Unlicense.html) — 1 package(s)
 
-تعبّر عن إتاحة العمل للملك العام بالقدر الذي يسمح به القانون، مع أحكام بديلة؛ دون ضمان.
+Dedicates work to the public domain to the extent allowed by law, with broad fallback permission where dedication is unavailable. No warranty.
 
 `big-integer@1.6.52`
 
-## مكتبات Android وCompose المستخدمة مباشرة
+## Fonts
 
-فُحصت تصريحات `implementation` المباشرة في [`app/build.gradle`](app/build.gradle). جميع المكتبات المباشرة المدرجة هنا مصرّح بأنها مرخصة بـ Apache-2.0؛ لا يعني ذلك أن كل تبعية انتقالية أو أداة بناء في الرسم الكامل لها الرخصة نفسها. نص الرخصة الكامل محفوظ في [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+The web interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts. The Montage studio bundles complete, unmodified copies of Amiri, Scheherazade New, Reem Kufi, and Cairo (`android-overlay/app/src/main/res/font/`). All are published under the SIL Open Font License 1.1. Font licensing is separate from the application's MIT license; the OFL texts and each font's copyright notice are kept in [`LICENSES/fonts/`](LICENSES/fonts/) and summarised in [`LICENSES/ASSETS.md`](LICENSES/ASSETS.md). Reserved Font Names (Scheherazade, SIL, Josefin Sans) must not be used for modified versions, and the fonts must not be sold on their own. See the [OFL terms](https://openfontlicense.org/).
 
-- `androidx.compose:compose-bom` — 2024.09.03.
-- `androidx.activity:activity-compose` — 1.9.2.
-- `androidx.activity:activity-ktx` — 1.9.2.
-- `androidx.compose.material3:material3` — Compose BOM.
-- `androidx.compose.material:material-icons-extended` — Compose BOM.
-- `androidx.compose.ui:ui` — Compose BOM.
-- `androidx.compose.ui:ui-graphics` — Compose BOM.
-- `androidx.compose.ui:ui-tooling-preview` — Compose BOM.
-- `androidx.compose.foundation:foundation` — Compose BOM.
-- `androidx.core:core-ktx` — 1.13.1.
-- `androidx.lifecycle:lifecycle-runtime-ktx` — 2.8.6.
-- `androidx.lifecycle:lifecycle-runtime-compose` — 2.8.6.
-- `androidx.lifecycle:lifecycle-viewmodel-compose` — 2.8.6.
-- `androidx.navigation:navigation-compose` — 2.8.2.
-- `androidx.datastore:datastore-preferences` — 1.1.1.
-- `org.jetbrains.kotlinx:kotlinx-coroutines-android` — 1.9.0.
-- `org.jetbrains.kotlinx:kotlinx-coroutines-core` — 1.9.0.
-- `com.squareup.okhttp3:okhttp` — 4.12.0.
-- `com.squareup.moshi:moshi` — 1.15.1.
-- `com.squareup.moshi:moshi-kotlin` — 1.15.1.
-- `com.squareup.retrofit2:retrofit` — 2.11.0.
-- `com.squareup.retrofit2:converter-moshi` — 2.11.0.
-- `io.coil-kt:coil-compose` — 2.7.0.
+## Android build libraries
 
-إصدارات إضافات البناء المعلنة في `build.gradle`: Android Gradle Plugin 8.6.1 وKotlin 2.0.21. هذه إضافات بناء وليست من قائمة مكتبات `implementation` أعلاه.
+The generated Capacitor Android project uses AndroidX and Capacitor Android libraries. AndroidX is distributed under Apache License 2.0; review notices in the exact generated dependency graph when producing a release. This generated Gradle dependency graph is not represented by the npm lockfile inventory above.
 
-## الخطوط المضمنة في تطبيق Android
+## Montage studio (native overlay)
 
-الخطوط التالية مضمنة في موارد المشروع، وقد أُرفقت لها بيانات الإصدار وحقوق النشر المنشورة في مصادرها. أُضيف النص الرسمي الكامل لـ SIL Open Font License 1.1 في [`LICENSES/OFL-1.1.txt`](LICENSES/OFL-1.1.txt). يجب الاحتفاظ بإشعارات الحقوق وأسماء الخطوط المحجوزة حيث وردت؛ رخصة الخطوط منفصلة عن رخصة كود التطبيق.
+The Montage studio is a Jetpack Compose Activity overlaid onto the generated Android project by `scripts/integrate_studio_android.py` (sources in [`android-overlay/`](android-overlay/)). It adds these Maven dependencies, all under the Apache License 2.0 ([`LICENSES/texts/Apache-2.0.txt`](LICENSES/texts/Apache-2.0.txt)): Jetpack Compose (BOM 2024.09.03: ui, foundation, material3, material-icons-extended), AndroidX Activity-Compose 1.9.2, Navigation-Compose 2.8.2, Lifecycle 2.8.6, DataStore Preferences 1.1.1, Kotlin Coroutines 1.9.0, OkHttp 4.12.0, and Coil 2.7.0; the Kotlin Gradle and Compose compiler plugins 2.0.21 are build tools. Retrofit and Moshi are not used. The versions and licenses are pinned by the integration script; confirm them against the resolved dependency graph of a release build. Bundled studio assets (fonts, four background images, generated audio) are listed in [`LICENSES/ASSETS.md`](LICENSES/ASSETS.md).
 
-| الخط | الإصدار الموثق | إشعار الحقوق المنشور | المصدر |
-|---|---:|---|---|
-| Amiri | 1.002 | Copyright 2010-2022 The Amiri Project Authors | [المصدر](https://github.com/aliftype/amiri) |
-| Cairo | 3.130 | Copyright 2009 The Cairo Project Authors | [المصدر](https://github.com/Gue3bara/Cairo) |
-| Reem Kufi | 2.000 | Copyright 2015-2022 The Reem Kufi Project Authors؛ Reserved Font Name: Josefin Sans | [المصدر](https://github.com/aliftype/reem-kufi) |
-| Scheherazade New | 4.500 | Copyright 1994-2026 SIL Global؛ Reserved Font Names: Scheherazade وSIL | [المصدر](https://github.com/silnrsi/font-scheherazade) |
+## Recitation audio
 
-واجهة الويب تطلب Amiri وNoto Naskh Arabic وHarmattan من Google Fonts عبر HTTPS؛ يشمل ذلك طلبًا خارجيًا عند تحميل الخطوط. بيانات رخصة الخطوط المعبأة أعلاه لا تحسم وحدها تفاصيل إصدار الخطوط البعيدة التي تقدمها الخدمة.
+Montage recitations are downloaded only after the user asks (Downloads screen, optional item in the comprehensive download, or an ayah missing in the studio). The AlQuran.cloud index is used only to discover audio URLs; files come from the Islamic Network audio CDN (`api.alquran.cloud` and `cdn.islamic.network`) for eight reciter editions (Alafasy, Al-Muaiqly, Abdul Basit Murattal, Al-Husary, Al-Minshawi, Al-Shuraim, As-Sudais, Muhammad Jibreel). The app accepts only HTTPS audio URLs from the official CDN, stores the files in private app storage (deletable from the Downloads screen), and does not commit or re-host MP3 files. Recitations remain copyrighted by the reciter or other rights holder; the source terms are not a Creative Commons or public-domain grant and do not establish blanket commercial redistribution rights. The feature is presented for personal or educational use subject to the current official terms. See [`QURAN_AUDIO.md`](QURAN_AUDIO.md) and <https://alquran.cloud/terms-and-conditions> before release.
 
-## المحتوى القرآني والترجمات في مونتاج
+## Quran, translation, and tafsir content
 
-يقرأ الاستوديو النص العربي من `quran/pages/ar/page-{page:03d}.json` في مستودع [`al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data)، وهو مسار صفحات المصحف الموحد الذي يستخدمه قارئ التطبيق. وتُحمّل ترجمتا Pickthall وKemenag من ملفات المستودع نفسها: `quran/translations/en-pickthall.json` و`quran/translations/id-kemenag.json`. عند اختيارها، يجلب الاستوديو التفسير الميسر وطبعات Sahih والفرنسية والإندونيسية من AlQuran.cloud؛ لا تُعرض هذه الطلبات الإضافية عند اختيار «العربية فقط». التفسير الميسر تفسير، وPickthall وKemenag ترجمتان؛ لا توصف الترجمة بأنها تفسير. تُحفظ إسنادات وشروط المصدر المرتبطة بكل ملف، ولا يثبت هذا الإشعار حقوقاً مستقلة غير مذكورة في ملفات المصدر.
+- Unified data repository: [`Abdullah-Qatan-AQ/al-moshaf-data`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data) provides Arabic Quran pages, Tafsir Center datasets, Tanzil English and Indonesian translations, and the Al-Jami Al-Wajiz commentary.
+- Arabic Quran text: Tanzil Project, CC BY 3.0 with verbatim/no-change terms; preserve attribution and the source link.
+- Repository-hosted Arabic and English Mukhtasar tafsir: [`tafsir/ar-mukhtasar.json`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data/blob/main/tafsir/ar-mukhtasar.json) and [`tafsir/en-mukhtasar.json`](https://github.com/Abdullah-Qatan-AQ/al-moshaf-data/blob/main/tafsir/en-mukhtasar.json), extracted from the official [`tafsircenter/tafsir-mcp-data`](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) fields `Mukhtasarar` and `Mukhtasaren`. The source declares CC BY 4.0 and explicitly permits sharing, adaptation, and commercial use with attribution to Tafsir Center for Quranic Studies (https://tafsir.net), a license link, and a change notice.
+- The application reads these datasets from the unified data repository. After the user downloads a tafsir, the app caches it in the app's private storage for offline use; no tafsir JSON is bundled in the application repository. It does not call any translation or tafsir API. The repository currently contains no Indonesian tafsir dataset.
+- AlQuran.cloud is used only as an emergency fallback for Arabic Quran page text when the repository file is unavailable. Its published terms allow paid apps with respectful attribution and require faithful Uthmani text; no translation or tafsir data is requested.
 
-تسمح [شروط AlQuran.cloud](https://alquran.cloud/terms-and-conditions) باستخدام نص القرآن وتخزينه وعرضه، مع إبقائه كما هو بتشكيله وتهجئته، وتوصي بذكر المصدر عند إعادة نشره. تبقى حقوق الترجمات للمترجمين، وتطلب الشروط ذكر اسم المترجم عند إعادة نشرها. تنطبق شروط الخدمة أيضاً على طبعات النص التي يجلبها الاستوديو؛ راجع الشروط قبل النشر أو التوزيع.
+Full license texts are in [`LICENSES/`](LICENSES/README.md). The in-app **About** screen (tabs: About, Sources, Terms, Licenses, Privacy) summarizes these licenses and attributions. This notice is a developer inventory, not legal advice and not a substitute for source license review or counsel.
+For commercial distribution, also review [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md), [`TERMS_OF_USE.md`](TERMS_OF_USE.md), and [`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). The app code license does not replace upstream attribution and source terms.
 
-## تلاوات الصوت
+## Al-Jami Al-Wajiz
 
-يحاول Android وواجهة JavaScript تنزيل ملف الآية من `https://everyayah.com/data/{folder}/{surah}{ayah}.mp3` أولاً. للقراء الذين لديهم معرّف AlQuran.cloud مطابق، قد يستخدم Android واجهة AlQuran.cloud لجلب فهرس السورة ثم ملف CDN الاحتياطي من `cdn.islamic.network`. يقتصر التحقق في التطبيق على HTTPS ومضيفي `everyayah.com` و`cdn.islamic.network`. لم تتضمن استجابة CDN الاحتياطي التي فُحصت ترويسة `Access-Control-Allow-Origin`، وقد يمنع ذلك تنزيله عبر CORS في المتصفح.
-صفحة [فهرس تسجيلات EveryAyah](https://www.everyayah.com/recitations_pages.html) تسرد مجلدات التسجيلات ولا تعرض نص ترخيص لإعادة توزيعها أو استخدامها تجارياً. لا تُنسب إليها رخصة مفتوحة في هذا المستودع. تبقى حقوق الأداء والتسجيل لأصحابها. شروط AlQuran.cloud التي تسمح بالبث والتضمين والتنزيل للاستخدام الشخصي أو التعليمي تخص خدمات AlQuran.cloud، ولا تنشئ بذاتها إذناً لملفات EveryAyah. وفي المنتج التجاري قد يطلب أصحاب التسجيلات إزالة ملفاتهم. لا تمثل هذه الشروط إذناً تجارياً عاماً أو رخصة Creative Commons.
-يدعم كتالوج الاستوديو 12 قارئاً. سبعة منهم لديهم معرّف طبعة AlQuran.cloud لاستخدام CDN كخيار احتياطي، وخمسة يعتمدون على مسارات EveryAyah فقط. Android يحفظها في `filesDir/recitations/{downloadKey}/surah-{surah}/`؛ وواجهة المتصفح تستخدم Cache Storage القابل للإزالة. التنزيل اختياري ولا يعمل التنزيل الشامل للصوت إلا بعد تفعيل المستخدم له. راجع [`QURAN_AUDIO.md`](QURAN_AUDIO.md) للتفاصيل وأسماء القراء.
-
-## الصور والأيقونات
-
-توجد صور JPG قديمة في شجرة المصدر ولا تتوافر لها بيانات منشأ أو ترخيص موثقة؛ لا يدّعي هذا الإشعار ملكيتها أو حق استخدامها. مولّد Capacitor الحالي ينسخ موارد الخطوط وملف strings.xml المحدد فقط من مجلد الموارد الأصلي، ولا ينسخ مجلدات الصور. كما استُبدلت خلفية المعاينة في الاستوديو بتدرج. يجب فحص APK النهائي لتأكيد محتوياته؛ وجود الصور في شجرة المصدر لا يمنح حق إعادة استخدامها.
-
-## مصادر أخرى
-
-توجد بيانات التفسير والمواد الأخرى في المستودع العام وفق إشعاراتها وشروطها الخاصة؛ لا تمدد هذه الوثيقة أي رخصة إليها. يجب إبقاء نسب المؤلف وروابط المصدر ونصوص الرخص وبيانات التعديل المطلوبة في المواد التي يعاد توزيعها.
-
-هذا الإشعار جرد مطوّر محدود النطاق، لا يحل محل مراجعة ملفات الرخص الأصلية أو موافقات أصحاب الحقوق أو المشورة القانونية. راجع [`CONTENT_LICENSE_AUDIT.md`](CONTENT_LICENSE_AUDIT.md) و[`PRIVACY_POLICY.md`](PRIVACY_POLICY.md) و[`TERMS_OF_USE.md`](TERMS_OF_USE.md) و[`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md) قبل أي إصدار.
+The Arabic commentary is authored by Sheikh Dr. Ayman Fath Al-Amer and sourced from [quran-tafsir-jami-wajiz](https://github.com/yamanamr/quran-tafsir-jami-wajiz). It is licensed [CC BY-ND 4.0](https://creativecommons.org/licenses/by-nd/4.0/); redistribution requires attribution, a license link, and a change notice, and may not distribute modified commentary wording. The canonical source and verbatim ayah strings are retained in the data repository; 114 delivery shards only partition records by surah. The app verifies the pinned manifest and each shard SHA-256 before parsing, strips active/unreviewed HTML and CSS, and turns only validated Quran references into in-app tafsir links. The in-app About screen links to the upstream source and license and discloses these technical display/delivery changes.

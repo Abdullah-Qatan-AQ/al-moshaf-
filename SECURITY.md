@@ -10,6 +10,13 @@
 
 تُخزّن أسرار التوقيع وGoogle Play في **Repository/Environment Secrets** فقط. تستخدم workflows متغيرات البيئة داخل runner المؤقت، ولا تطبع القيم. لا تجعل الأسرار ضمن ملفات workflow أو Gradle أو السكربتات.
 
+## قسم مونتاج
+
+- لا تُضمَّن أسرار أو مفاتيح في `android-overlay/`؛ الاستوديو لا يستخدم حسابات ولا يرفع الفيديو.
+- الشبكة: HTTPS فقط، وملفات الصوت من `cdn.islamic.network` حصرًا بعد التحقق من المخطط واسم المضيف؛ والنصوص من `al-moshaf-data` (raw.githubusercontent.com وjsDelivr).
+- تحمل إضافة Capacitor `Montage` عمليات تنزيل/حذف داخل مساحة التطبيق الخاصة فقط (`filesDir/montage_audio`) ولا تقبل مسارات من الواجهة؛ معرّف القارئ يُقارن بقائمة ثابتة.
+- `scripts/integrate_studio_android.py` يعدّل ملفات Gradle والـManifest للمشروع المولَّد فقط ولا يضيف أذونات جديدة؛ راجع نتيجة `--verify` في CI عند أي تغيير.
+
 ## عند الاشتباه بتسريب
 
 1. أوقف استخدام المفتاح أو الرمز المكشوف فورًا.

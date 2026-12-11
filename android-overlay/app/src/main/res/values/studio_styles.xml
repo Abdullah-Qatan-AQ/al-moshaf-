@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme of the native Montage studio; the real colours come from the app theme at runtime (AppBridge). -->
+    <style name="Theme.MontageStudio" parent="android:Theme.DeviceDefault.NoActionBar" />
+</resources>

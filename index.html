@@ -159,6 +159,7 @@
 <div class="download-card download-all-card" style="background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;border:2px solid #8b0000">
 <div class="download-icon">🌟</div><div class="download-title" id="downloadAllTitle">التحميل الشامل لكل شيء</div>
 <div class="download-desc" id="downloadAllDesc" style="color:rgba(255,255,255,0.9)">تنزيل القرآن + الأذكار + كل التفاسير + الرقية الشرعية بجميع اللغات (عربي، إنجليزي، إندونيسي) - يعمل بدون إنترنت تماماً</div>
+<div class="mega-audio-option" id="megaAudioOption" hidden></div>
 <button class="download-btn mega" id="downloadAllBtn" onclick="startMegaDownload()">🌟 تحميل كل شيء بكل اللغات</button>
 <div class="download-progress" id="downloadAllProgress">
 <div class="progress-bar"><div class="progress-fill" id="progressAllFill"></div></div>
@@ -208,7 +209,7 @@
 <div id="ruqyahContent"></div>
 </div>
 <div class="page" id="montagePage">
-<div class="search-ct"><div class="search-box"><span>🎬</span><input type="text" placeholder="مونتاج المقاطع القرآنية" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span>🎬</span><input type="text" id="montageSearchInput" placeholder="مونتاج المقاطع القرآنية" readonly></div></div>
 <div id="montageContent"></div>
 </div>
 </div>
@@ -221,6 +222,7 @@
 </div>
 </div>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/about.js"></script>
 <script src="assets/js/montage.js"></script>
 <script src="assets/js/audio.js"></script></body>
 </html>

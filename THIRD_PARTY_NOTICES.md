@@ -46,15 +46,19 @@ Dedicates work to the public domain to the extent allowed by law, with broad fal
 
 ## Fonts
 
-The interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts. These font families are published under the SIL Open Font License 1.1. Font licensing is separate from the application's MIT license; see the [OFL terms](https://openfontlicense.org/).
+The web interface requests Amiri, Noto Naskh Arabic, and Harmattan from Google Fonts. The Montage studio bundles complete, unmodified copies of Amiri, Scheherazade New, Reem Kufi, and Cairo (`android-overlay/app/src/main/res/font/`). All are published under the SIL Open Font License 1.1. Font licensing is separate from the application's MIT license; the OFL texts and each font's copyright notice are kept in [`LICENSES/fonts/`](LICENSES/fonts/) and summarised in [`LICENSES/ASSETS.md`](LICENSES/ASSETS.md). Reserved Font Names (Scheherazade, SIL, Josefin Sans) must not be used for modified versions, and the fonts must not be sold on their own. See the [OFL terms](https://openfontlicense.org/).
 
 ## Android build libraries
 
 The generated Capacitor Android project uses AndroidX and Capacitor Android libraries. AndroidX is distributed under Apache License 2.0; review notices in the exact generated dependency graph when producing a release. This generated Gradle dependency graph is not represented by the npm lockfile inventory above.
 
+## Montage studio (native overlay)
+
+The Montage studio is a Jetpack Compose Activity overlaid onto the generated Android project by `scripts/integrate_studio_android.py` (sources in [`android-overlay/`](android-overlay/)). It adds these Maven dependencies, all under the Apache License 2.0 ([`LICENSES/texts/Apache-2.0.txt`](LICENSES/texts/Apache-2.0.txt)): Jetpack Compose (BOM 2024.09.03: ui, foundation, material3, material-icons-extended), AndroidX Activity-Compose 1.9.2, Navigation-Compose 2.8.2, Lifecycle 2.8.6, DataStore Preferences 1.1.1, Kotlin Coroutines 1.9.0, OkHttp 4.12.0, and Coil 2.7.0; the Kotlin Gradle and Compose compiler plugins 2.0.21 are build tools. Retrofit and Moshi are not used. The versions and licenses are pinned by the integration script; confirm them against the resolved dependency graph of a release build. Bundled studio assets (fonts, four background images, generated audio) are listed in [`LICENSES/ASSETS.md`](LICENSES/ASSETS.md).
+
 ## Recitation audio
 
-Optional recitation downloads use the AlQuran.cloud index only to discover audio URLs, then download from the Islamic Network audio CDN (`api.alquran.cloud` and `cdn.islamic.network`). The app accepts only HTTPS audio URLs from the official CDN, stores user-selected files in private app storage, and does not commit or re-host MP3 files. Recitations remain copyrighted by the reciter or other rights holder; the source terms are not a Creative Commons or public-domain grant and do not establish blanket commercial redistribution rights. The app presents the feature for personal or educational use subject to the current official terms. See [`QURAN_AUDIO.md`](QURAN_AUDIO.md) and <https://alquran.cloud/terms-and-conditions> before release.
+Montage recitations are downloaded only after the user asks (Downloads screen, optional item in the comprehensive download, or an ayah missing in the studio). The AlQuran.cloud index is used only to discover audio URLs; files come from the Islamic Network audio CDN (`api.alquran.cloud` and `cdn.islamic.network`) for eight reciter editions (Alafasy, Al-Muaiqly, Abdul Basit Murattal, Al-Husary, Al-Minshawi, Al-Shuraim, As-Sudais, Muhammad Jibreel). The app accepts only HTTPS audio URLs from the official CDN, stores the files in private app storage (deletable from the Downloads screen), and does not commit or re-host MP3 files. Recitations remain copyrighted by the reciter or other rights holder; the source terms are not a Creative Commons or public-domain grant and do not establish blanket commercial redistribution rights. The feature is presented for personal or educational use subject to the current official terms. See [`QURAN_AUDIO.md`](QURAN_AUDIO.md) and <https://alquran.cloud/terms-and-conditions> before release.
 
 ## Quran, translation, and tafsir content
 
@@ -64,7 +68,7 @@ Optional recitation downloads use the AlQuran.cloud index only to discover audio
 - The application reads these datasets from the unified data repository. After the user downloads a tafsir, the app caches it in the app's private storage for offline use; no tafsir JSON is bundled in the application repository. It does not call any translation or tafsir API. The repository currently contains no Indonesian tafsir dataset.
 - AlQuran.cloud is used only as an emergency fallback for Arabic Quran page text when the repository file is unavailable. Its published terms allow paid apps with respectful attribution and require faithful Uthmani text; no translation or tafsir data is requested.
 
-The in-app **About** screen summarizes these licenses and attributions. This notice is a developer inventory, not legal advice and not a substitute for source license review or counsel.
+Full license texts are in [`LICENSES/`](LICENSES/README.md). The in-app **About** screen (tabs: About, Sources, Terms, Licenses, Privacy) summarizes these licenses and attributions. This notice is a developer inventory, not legal advice and not a substitute for source license review or counsel.
 For commercial distribution, also review [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md), [`TERMS_OF_USE.md`](TERMS_OF_USE.md), and [`COMMERCIAL_READINESS.md`](COMMERCIAL_READINESS.md). The app code license does not replace upstream attribution and source terms.
 
 ## Al-Jami Al-Wajiz

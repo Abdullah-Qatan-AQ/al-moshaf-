@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_studio">Studio</string>
+    <string name="tab_branding">Identitas</string>
+    <string name="tab_library">Video saya</string>
+    <string name="tab_licenses">Lisensi</string>
+    <string name="studio_appbar_title">Al-Moshaf · Montage</string>
+    <string name="studio_exit_label">Kembali ke Al-Moshaf</string>
+    <string name="studio_header_title">Studio Video Al-Qur’an</string>
+    <string name="studio_header_subtitle">Pilih surah, ayat, dan qari untuk membuat video pendek lengkap</string>
+    <string name="quick_presets_title">Klip siap pakai populer</string>
+    <string name="select_surah_label">Surah</string>
+    <string name="select_reciter_label">Qari</string>
+    <string name="from_ayah_label">Dari ayat</string>
+    <string name="to_ayah_label">Sampai ayat</string>
+    <string name="preview_clip_button">Pratinjau tilawah</string>
+    <string name="stop_preview_button">Hentikan pratinjau</string>
+    <string name="generate_video_button">Buat video (MP4)</string>
+    <string name="background_section_title">Latar video (9:16)</string>
+    <string name="pick_custom_bg">Pilih gambar dari galeri</string>
+    <string name="text_and_motion_title">Gaya ayat dan terjemahan</string>
+    <string name="branding_section_title">Identitas kanal</string>
+    <string name="pick_logo_button">Pilih logo (PNG / gambar)</string>
+    <string name="remove_logo_button">Hapus logo</string>
+    <string name="channel_name_label">Nama atau akun kanal (muncul di video)</string>
+    <string name="channel_name_placeholder">Contoh: @tilawah_channel</string>
+    <string name="save_to_gallery">Simpan ke galeri</string>
+    <string name="share_video">Bagikan video</string>
+    <string name="watch_video">Putar video</string>
+    <string name="empty_library_title">Belum ada video yang dibuat</string>
+    <string name="empty_library_desc">Buat video pendek Al-Qur’an pertama Anda di tab Studio; video akan muncul di sini untuk dibagikan atau disimpan.</string>
+    <string name="search_surah_hint">Cari berdasarkan nama atau nomor surah…</string>
+    <string name="error_network_title">Ayat tidak dapat dimuat</string>
+    <string name="retry_button">Coba lagi</string>
+</resources>

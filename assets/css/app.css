@@ -292,3 +292,21 @@ img,video,canvas,iframe{max-width:100%}
 .license-source-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}.license-source-links a{color:var(--p);text-decoration:underline;overflow-wrap:anywhere}
 .about-version{display:inline-block;background:var(--bgs);color:var(--p);padding:4px 10px;border-radius:999px;font-weight:700;margin:4px 0 10px}
 @media(max-width:380px){.nav-item{min-width:60px;padding-inline:5px;font-size:9px}.theme-sel{gap:7px;padding:10px}.theme-opt{width:40px;height:40px;flex-basis:40px}.page-nav-btn{padding:8px 10px;font-size:12px}}
+
+/* ===== About (tabbed) ===== */
+.about-tabs{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;margin:-14px -14px 12px;padding:10px 14px;background:var(--bgc);border-bottom:1px solid var(--bd);scrollbar-width:none}
+.about-tabs::-webkit-scrollbar{display:none}
+.about-tab{flex:0 0 auto;padding:7px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--tx2);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.about-tab.active{background:var(--p);border-color:var(--p);color:#fff}
+.about-intro h3{color:var(--p);font-size:18px;margin-bottom:6px}.about-intro p{font-size:13px;line-height:1.9;color:var(--tx2);margin-bottom:6px}
+.about-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.about-links a{padding:8px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--p);font-size:13px;text-decoration:none}
+.about-h{color:var(--p);font-size:14px;margin:14px 0 8px}
+.about-lead{font-size:12px;color:var(--txm);margin-bottom:8px}
+.license-item{padding:12px;margin:8px 0;border:1px solid var(--bd);border-radius:12px;background:var(--bgc)}
+.license-item strong{color:var(--p);font-size:14px}.license-item p{font-size:13px;line-height:1.8;color:var(--tx2);margin-top:4px}
+.about-acc{margin:8px 0;border:1px solid var(--bd);border-radius:12px;background:var(--bgc);overflow:hidden}
+.about-acc summary{padding:12px;cursor:pointer;font-size:14px;font-weight:600;color:var(--p);list-style-position:inside}
+.about-acc p{padding:0 12px 12px;font-size:13px;line-height:1.8;color:var(--tx2)}
+.about-terms{padding-inline-start:22px;margin:6px 0}.about-terms li{font-size:13px;line-height:1.9;color:var(--tx2);margin-bottom:8px}
+.about-doc-links{margin-top:12px;font-size:12px;line-height:2}.about-doc-links a,.about-links a,.license-item a{color:var(--p);overflow-wrap:anywhere}
+#aboutMontageTerms{scroll-margin-top:64px}

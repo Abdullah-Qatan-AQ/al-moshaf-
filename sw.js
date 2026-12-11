@@ -1,5 +1,5 @@
-const CACHE_NAME = 'quran-v5';
-const assets = ['/', '/index.html', '/assets/css/app.css', '/assets/css/montage.css', '/assets/js/app.js', '/assets/js/audio.js', '/assets/js/montage.js'];
+const CACHE_NAME = 'quran-v6';
+const assets = ['/', '/index.html', '/assets/css/app.css', '/assets/css/montage.css', '/assets/js/app.js', '/assets/js/about.js', '/assets/js/audio.js', '/assets/js/montage.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(assets)).then(() => self.skipWaiting()));
 });

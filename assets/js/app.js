@@ -92,7 +92,12 @@ download_quran_athkar: 'تحميل المصحف والأذكار',
 download_quran_athkar_desc: 'تحميل جميع صفحات المصحف (٦٠٤) + الأذكار والأدعية للعمل بدون إنترنت',
 download_all: '📥 تحميل الكل',
 download_mega: '🌟 التحميل الشامل',
-download_mega_desc: 'تنزيل كل شيء بكل اللغات (القرآن، الأذكار، التفاسير، الرقية)',
+download_mega_desc: 'تنزيل كل شيء بكل اللغات (القرآن، الأذكار، التفاسير، الرقية) + تلاوات مونتاج اختياريًا',
+montage: 'مونتاج',
+montage_audio_title: 'التلاوات دون إنترنت',
+montage_audio_label: 'تلاوات مونتاج',
+montage_audio_desc: 'نزّل سورة أو القرآن كاملًا لقارئ تختاره ليعمل الاستوديو دون اتصال',
+montage_search: 'مونتاج المقاطع القرآنية',
 download_mega_btn: '🌟 تحميل كل شيء بكل اللغات',
 downloading: '⏳ جاري التحميل...',
 download_complete: '✅ تم التحميل بالكامل',
@@ -256,7 +261,12 @@ download_quran_athkar: 'Download Quran & Athkar',
 download_quran_athkar_desc: 'Download all Quran pages (604) + Athkar for offline use',
 download_all: '📥 Download All',
 download_mega: '🌟 Mega Download',
-download_mega_desc: 'Download everything in all languages (Quran, Athkar, Tafsirs, Ruqyah)',
+download_mega_desc: 'Download everything in all languages (Quran, Athkar, Tafsirs, Ruqyah) + optional Montage recitations',
+montage: 'Montage',
+montage_audio_title: 'Offline recitations',
+montage_audio_label: 'Montage recitations',
+montage_audio_desc: 'Download a surah or the whole Quran for a reciter so the studio works offline',
+montage_search: 'Quran video montage',
 download_mega_btn: '🌟 Download Everything (All Languages)',
 downloading: '⏳ Downloading...',
 download_complete: '✅ Download Complete',
@@ -422,7 +432,12 @@ download_quran_athkar: 'Unduh Quran & Dzikir',
 download_quran_athkar_desc: 'Unduh semua halaman Quran (604) + Dzikir untuk penggunaan offline',
 download_all: '📥 Unduh Semua',
 download_mega: '🌟 Unduhan Mega',
-download_mega_desc: 'Unduh semuanya dalam semua bahasa (Quran, Dzikir, Tafsir, Ruqyah)',
+download_mega_desc: 'Unduh semuanya dalam semua bahasa (Quran, Dzikir, Tafsir, Ruqyah) + tilawah Montage opsional',
+montage: 'Montage',
+montage_audio_title: 'Tilawah offline',
+montage_audio_label: 'Tilawah Montage',
+montage_audio_desc: 'Unduh satu surah atau seluruh Al-Qur’an untuk qari pilihan agar studio berjalan offline',
+montage_search: 'Montase video Al-Qur’an',
 download_mega_btn: '🌟 Unduh Semuanya (Semua Bahasa)',
 downloading: '⏳ Mengunduh...',
 download_complete: '✅ Unduhan Selesai',
@@ -1444,6 +1459,9 @@ updateDownloadStatus();
 updateTafsirDownloadStatus();
 updateRuqyahDownloadStatus();
 updateMegaDownloadStatus();
+window.renderMontageAudioDownloadCard?.();
+window.renderMegaAudioOption?.();
+if (languageChanged) window.renderMontageAfterLanguageChange?.();
 if (languageChanged && document.getElementById('readerPage')?.classList.contains('active')) openPage(currentPage);
 setText('statusBarTitle', t('app_title'));
 setText('mainHeaderTitle', t('main_title'));
@@ -1452,6 +1470,7 @@ setPlaceholder('bookmarksSearchInput', t('search_bookmarks'));
 setPlaceholder('athkarSearchInput', t('search_athkar'));
 setPlaceholder('counterSearchInput', t('search_counter'));
 setPlaceholder('downloadSearchInput', t('search_download'));
+setPlaceholder('montageSearchInput', t('montage_search'));
 setPlaceholder('settingsSearchInput', t('search_settings'));
 setPlaceholder('statsSearchInput', t('search_stats'));
 setPlaceholder('juzSearchInput', t('search_juz'));
@@ -1662,7 +1681,7 @@ c.innerHTML = `
 <div class="quick-action" onclick="showPage('names')">
 <div class="names-section-icon" aria-hidden="true">الله</div><span>${t('names_of_allah')}</span>
 </div>
-<div class="quick-action montage-quick-action" onclick="showPage('montage')"><div class="quick-action-icon">🎬</div><span>مونتاج</span></div>
+<div class="quick-action montage-quick-action" onclick="showPage('montage')"><div class="quick-action-icon">🎬</div><span>${t('montage')}</span></div>
 	<div class="quick-action" onclick="showPage('bookmarks')">
 <div class="quick-action-icon"><svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg></div>
 <span>${t('open_bookmarks')}</span>
@@ -2193,13 +2212,20 @@ btn.textContent = t('download_mega_btn');
 return;
 }
 const tafsirSourceCount = Object.values(tafsirSourcesByLang).reduce((sum, sources) => sum + sources.length, 0);
-const selectedMontageAudio = (() => { try { return JSON.parse(localStorage.getItem('mq_montage_selected_audio') || 'null'); } catch (_) { return null; } })();
-	const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length + (selectedMontageAudio ? 1 : 0);
+const withAudio = !!(window.MegaAudio && window.MegaAudio.included() && !window.MegaAudio.busy());
+if (withAudio && !(await window.MegaAudio.confirm())) {
+btn.disabled = false;
+btn.textContent = t('download_mega_btn');
+progress.classList.remove('active');
+return;
+}
+const textShare = withAudio ? 50 : 100;
+const totalSteps = 604 * langs.length + 114 * tafsirSourceCount + langs.length;
 let currentStep = 0;
 let failures = 0;
 const updateProgress = (label) => {
 currentStep++;
-const pct = Math.min(100, Math.round((currentStep / totalSteps) * 100));
+const pct = Math.min(textShare, Math.round((currentStep / totalSteps) * textShare));
 fill.style.width = pct + '%';
 text.textContent = `${t('downloading')} ${pct}% - ${label}`;
 };
@@ -2259,14 +2285,19 @@ await dbPut('ruqyah', {key: 'all_' + lang, data: ruqyahData, timestamp: Date.now
 updateProgress('Ruqyah');
 }
 localStorage.setItem('mq_ruqyahDownloaded', 'true');
-if (selectedMontageAudio && typeof downloadAudioSurah === 'function') {
-  try { await downloadAudioSurah(selectedMontageAudio.edition, selectedMontageAudio.surah, (done,total) => { if (done === total) updateProgress('Montage audio'); }); } catch (e) { failures++; }
+let audioResult = null;
+if (withAudio && failures === 0) {
+audioResult = await window.MegaAudio.run(pct => {
+const total = textShare + Math.round(pct * (100 - textShare) / 100);
+fill.style.width = total + '%';
+text.textContent = `${t('downloading')} ${total}% - ${window.MegaAudio.text().megaPhase(pct)}`;
+});
 }
 if (failures) {
 localStorage.removeItem('mq_megaDownloaded');
 localStorage.removeItem('mq_megaDownloadSchema');
 const summary = `${t('download_failed')} (${failures})`;
-fill.style.width = Math.min(100, Math.round((currentStep / totalSteps) * 100)) + '%';
+fill.style.width = Math.min(textShare, Math.round((currentStep / totalSteps) * textShare)) + '%';
 text.textContent = summary;
 status.textContent = summary;
 status.classList.add('active');
@@ -2279,7 +2310,7 @@ localStorage.setItem('mq_megaDownloadSchema', '2');
 localStorage.setItem('mq_megaDownloaded', 'true');
 fill.style.width = '100%';
 text.textContent = t('download_complete');
-status.textContent = t('mega_download_success');
+status.textContent = t('mega_download_success') + (audioResult ? ' — ' + (audioResult.ok ? window.MegaAudio.text().megaAudioDone : window.MegaAudio.text().megaAudioIncomplete) : '');
 status.classList.add('active');
 btn.textContent = t('download_complete');
 btn.style.background = 'var(--p)';
@@ -2360,7 +2391,7 @@ renderBottomNav();
 if (page === 'bookmarks') renderBookmarks();
 if (page === 'notes') renderNotes();
 if (page === 'stats') renderStats();
-if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); window.renderMontageAudioDownloadCard?.(); }
+if (page === 'download') { updateDownloadStatus(); updateTafsirDownloadStatus(); updateRuqyahDownloadStatus(); updateMegaDownloadStatus(); window.renderMontageAudioDownloadCard?.(); window.renderMegaAudioOption?.(); }
 if (page === 'montage') window.renderMontage?.();
 if (page === 'athkar') {
 renderAthkarCategories();
@@ -2474,8 +2505,8 @@ content.innerHTML = `
 <div class="font-labels"><span>${currentLang==='ar'?'صغير':currentLang==='id'?'Kecil':'Small'}</span><span id="fontSizeValue">${settings.fontSize}</span><span>${currentLang==='ar'?'كبير':currentLang==='id'?'Besar':'Large'}</span></div>
 </div>
 </div>
-<div class="settings-title">التلاوات دون إنترنت</div>
-<div class="settings-card"><div class="settings-item" onclick="showAudioDownload()"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">🎧</div><div><div class="settings-label">تنزيل التلاوات</div><div class="settings-desc">سورة محددة إلى ذاكرة التطبيق للاستخدام دون اتصال</div></div></div><span style="color:var(--txm)">←</span></div></div>
+<div class="settings-title">${t('montage_audio_title')}</div>
+<div class="settings-card"><div class="settings-item" onclick="showPage('download')"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">🎧</div><div><div class="settings-label">${t('montage_audio_label')}</div><div class="settings-desc">${t('montage_audio_desc')}</div></div></div><span style="color:var(--txm)">←</span></div></div>
 <div class="settings-title">${t('download_section')}</div>
 <div class="settings-card">
 <div class="settings-item" onclick="showPage('download')">
@@ -2560,25 +2591,7 @@ content.innerHTML = `
 
 // Audio download UI lives in assets/js/audio.js.
 
-function showAbout() {
-const overlay = document.getElementById('modalOverlay');
-const title = document.getElementById('modalTitle');
-const content = document.getElementById('modalContent');
-if (!overlay || !title || !content) return;
-const copy = {
-ar: {title:'عن التطبيق والتراخيص', intro:'المصحف الإلكتروني', owner:'كود التطبيق MIT © 2026 Abdullah Qatan. يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.', licenses:[['MIT — كود التطبيق','يسمح بالاستخدام والتعديل والتوزيع التجاري مع إبقاء إشعار حقوق النشر ونص الرخصة.'],['CC BY 3.0 — نص القرآن العربي','المصدر Tanzil Project؛ يسمح بالتوزيع الحرفي مع الإسناد، ولا يسمح بتغيير النص.'],['CC BY 4.0 — بيانات Tafsir Center','التفسير العربي والإنجليزي يجلبهما التطبيق من مستودع البيانات الموحد، وهما مرخصان CC BY 4.0 مع الإسناد ورابط الرخصة وبيان التغيير؛ وبعد التنزيل تُخزّن البيانات محليًا للعمل دون اتصال. يتوفر التفسير العربي المختصر والجامع الوجيز؛ الجامع الوجيز مرخص CC BY-ND 4.0 ويُعرض حرفياً دون تعديل.'],['التلاوات الصوتية لقسم مونتاج','تُنزّل تلاوة السورة التي يختارها المستخدم عند الطلب إلى مساحة التطبيق الخاصة عبر Islamic Network باستخدام فهرس Al Quran Cloud؛ لا تُضمّن التسجيلات في المستودع أو APK. حقوق التسجيلات للقراء أو أصحاب الحقوق وليست رخصة مفتوحة.']], deps:'التبعيات المفتوحة موثقة في THIRD_PARTY_NOTICES.md.', data:'يستمد التطبيق القرآن والتفسير العربي والإنجليزي من مستودع البيانات. عند اختيار Bahasa Indonesia لا يعرض تفسيرًا إندونيسيًا غير موجود أو نصًا بلغة خاطئة.'},
-en: {title:'About the app & licenses', intro:'Al-Moshaf digital Quran', owner:'Application code is MIT © 2026 Abdullah Qatan. Commercial redistribution is permitted with the copyright notice and license text.', licenses:[['MIT — application code','Commercial use, modification, and redistribution are permitted with the copyright notice and license text.'],['CC BY 3.0 — Arabic Quran text','Tanzil Project source; preserve attribution and distribute the text verbatim without changing it.'],['CC BY 4.0 — Tafsir Center data','The Arabic and English tafsir datasets are fetched from the unified data repository and are CC BY 4.0 with attribution, license link, and change notice. After download, the selected tafsir is cached privately for offline use. Arabic Al-Mukhtasar and Al-Jami Al-Wajiz are available; Al-Jami Al-Wajiz is CC BY-ND 4.0 and is displayed verbatim without modification.'],['Montage recitation audio','The selected Montage surah is downloaded on demand to private app storage through Islamic Network using the Al Quran Cloud index; recordings are not bundled in the repository or APK. Rights remain with reciters or rightsholders and this is not an open license.']], deps:'Open dependencies are documented in THIRD_PARTY_NOTICES.md.', data:'The app reads Quran text and Arabic/English tafsir from the unified data repository. Al-Jami Al-Wajiz remains the original Arabic text when the English or Indonesian interface is selected; it is not presented as a translation.'},
-id: {title:'Tentang aplikasi & lisensi', intro:'Al-Moshaf Quran digital', owner:'Kode aplikasi berlisensi MIT © 2026 Abdullah Qatan. Distribusi komersial diizinkan dengan pemberitahuan hak cipta dan teks lisensi.', licenses:[['MIT — kode aplikasi','Penggunaan komersial, perubahan, dan distribusi diizinkan dengan pemberitahuan hak cipta dan teks lisensi.'],['CC BY 3.0 — teks Quran Arab','Sumber Tanzil Project; pertahankan atribusi dan distribusikan teks tanpa mengubahnya.'],['CC BY 4.0 — data tafsir Tafsir Center','Data tafsir Arab dan Inggris yang dibundel menggunakan CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan. Tafsir Arab Al-Mukhtasar dan Al-Jami Al-Wajiz tersedia; Al-Jami Al-Wajiz berlisensi CC BY-ND 4.0 dan ditampilkan tanpa perubahan.'],['Audio tilawah Montage','Surah Montage yang dipilih diunduh sesuai permintaan ke penyimpanan privat melalui Islamic Network dengan indeks Al Quran Cloud; rekaman tidak dibundel di repositori atau APK. Hak tetap pada pemiliknya dan bukan lisensi terbuka.']], deps:'Dependensi terbuka tercantum di THIRD_PARTY_NOTICES.md.', data:'Aplikasi membaca teks Quran dan tafsir Arab/Inggris dari repositori data terpadu. Al-Jami Al-Wajiz tetap ditampilkan dalam teks Arab asli saat antarmuka Indonesia dipilih; tidak disajikan sebagai terjemahan.'}
-};
-copy.ar.licenses[2][1] = 'التفسير المختصر العربي والإنجليزي من مركز تفسير للدراسات القرآنية مرخص CC BY 4.0 مع الإسناد والرابط وبيان التغييرات. بعد التنزيل تُخزّن البيانات في مساحة التطبيق الخاصة للعمل دون اتصال. الجامع الوجيز مصدر مستقل برخصة CC BY-ND 4.0، وله روابط إسناد ورخصة وإشعار تغييرات منفصلة أدناه.';
-copy.en.licenses[2][1] = 'The Arabic and English Al-Mukhtasar datasets from Tafsir Center are CC BY 4.0 with attribution, license link, and change notice; downloaded data is stored privately for offline use. Al-Jami Al-Wajiz is a separate CC BY-ND 4.0 source with its own attribution and change notice below.';
-copy.id.licenses[2][1] = 'Data Al-Mukhtasar Arab dan Inggris dari Tafsir Center berlisensi CC BY 4.0 dengan atribusi, tautan lisensi, dan keterangan perubahan; data yang diunduh disimpan secara privat untuk penggunaan offline. Al-Jami Al-Wajiz adalah sumber terpisah berlisensi CC BY-ND 4.0 dengan atribusi dan keterangan perubahan di bawah.';
-const text = copy[currentLang] || copy.ar;
-const jamiAttribution = currentLang === 'en' ? {heading:'Al-Jami Al-Wajiz attribution', notice:'Author: Sheikh Dr. Ayman Fath Al-Amer. The source wording is preserved; HTML is safely filtered and files are split by surah for delivery.', source:'Upstream source', license:'CC BY-ND 4.0 license'} : currentLang === 'id' ? {heading:'Atribusi Al-Jami Al-Wajiz', notice:'Penulis: Syekh Dr. Ayman Fath Al-Amer. Redaksi sumber dipertahankan; HTML disaring dengan aman dan berkas dibagi per surah untuk pengiriman.', source:'Sumber asli', license:'Lisensi CC BY-ND 4.0'} : {heading:'إسناد الجامع الوجيز', notice:'المؤلف: الشيخ الدكتور أيمن فاتح آل عامر. ألفاظ المصدر محفوظة؛ تُنقّى علامات HTML لأمان العرض وتُقسّم الملفات حسب السورة للنقل.', source:'المصدر الأصلي', license:'رخصة CC BY-ND 4.0'};
-title.textContent = text.title;
-content.innerHTML = `<div class="about-intro"><h3>${text.intro}</h3><p>${text.owner}</p></div><div class="about-section"><h4>${currentLang==='ar'?'التراخيص':currentLang==='id'?'Lisensi':'Licenses'}</h4>${text.licenses.map(x=>`<div class="license-item"><strong>${x[0]}</strong><p>${x[1]}</p></div>`).join('')}<div class="license-item"><strong>${jamiAttribution.heading}</strong><p>${jamiAttribution.notice}</p><p class="license-source-links"><a href="https://github.com/yamanamr/quran-tafsir-jami-wajiz" target="_blank" rel="noopener noreferrer">${jamiAttribution.source}</a><a href="https://creativecommons.org/licenses/by-nd/4.0/" target="_blank" rel="noopener noreferrer">${jamiAttribution.license}</a></p></div></div><div class="about-section"><h4>${currentLang==='ar'?'البيانات':currentLang==='id'?'Data':'Data'}</h4><p>${text.data}</p><p>${text.deps}</p></div>`;
-overlay.classList.add('active');
-}
+// «عن التطبيق» (showAbout) معرّف في assets/js/about.js.
 
 function closeModal(event) {
 const overlay = document.getElementById('modalOverlay');

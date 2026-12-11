@@ -294,6 +294,108 @@ private val INLINE_TEXT: Map<String, Pair<String, String>> = mapOf(
     "أضف شعارك" to ("Add your logo" to "Tambahkan logo Anda")
 )
 
+
+private val LICENSE_TEXT: Map<String, Pair<String, String>> = mapOf(
+    "montage_terms.details" to (
+        "1) Processing is local: videos are produced on your device and are not sent to the developer or any server. Internet access is used only to retrieve Quran text, translations, and recitations when needed.\n" +
+            "2) Quran text, translations, and tafsir shown in the video come from the same al-moshaf-data repository (Tanzil, Tafsir Center). Verse text is displayed unchanged and attribution must remain.\n" +
+            "3) Recitations are downloaded from the Islamic Network CDN at your request. Their rights belong to the reciters or rights holders and they are not openly licensed. Use is personal or educational; public distribution or monetization requires reviewing the official terms (alquran.cloud/terms-and-conditions) and obtaining permission where required.\n" +
+            "4) The reciter must be correctly identified in the video and its description; a recording may not be attributed to another reciter.\n" +
+            "5) You are responsible for the rights to any images, videos, or logos you add.\n" +
+            "6) Audio downloaded for offline use remains in the app's private storage and can be deleted from Downloads at any time; it may not be re-hosted or redistributed as a library.\n" +
+            "7) Do not use the studio to alter Quran verses, disrespect the Quran or reciters, or remove attribution.\n" +
+            "8) Ambient effects (rain, wind, waves, river) and mosque reverb are generated in-app by software and use no external audio files.\n" +
+            "9) Bundled fonts are licensed under SIL OFL 1.1 and libraries under Apache-2.0; details are in this screen, About app → Licences, and LICENSES." to
+        "1) Pemrosesan dilakukan secara lokal: video dibuat di perangkat Anda dan tidak dikirim ke pengembang atau server mana pun. Internet hanya digunakan untuk mengambil teks Al-Qur'an, terjemahan, dan tilawah bila diperlukan.\n" +
+            "2) Teks Al-Qur'an, terjemahan, dan tafsir dalam video berasal dari repositori al-moshaf-data yang sama (Tanzil, Tafsir Center). Teks ayat ditampilkan tanpa perubahan dan atribusi harus dipertahankan.\n" +
+            "3) Tilawah diunduh dari Islamic Network CDN atas permintaan Anda. Haknya dimiliki qari atau pemegang hak dan tidak berlisensi terbuka. Penggunaan bersifat pribadi atau pendidikan; publikasi umum atau monetisasi mengharuskan Anda meninjau ketentuan resmi (alquran.cloud/terms-and-conditions) dan memperoleh izin bila diperlukan.\n" +
+            "4) Nama qari harus dicantumkan dengan benar pada video dan deskripsinya; rekaman tidak boleh dinisbatkan kepada qari lain.\n" +
+            "5) Anda bertanggung jawab atas hak gambar, video, atau logo yang Anda tambahkan.\n" +
+            "6) Audio yang diunduh untuk penggunaan luring tetap berada di penyimpanan privat aplikasi dan dapat dihapus kapan saja dari menu Unduhan; audio tidak boleh dihosting ulang atau dibagikan sebagai koleksi.\n" +
+            "7) Jangan gunakan studio untuk mengubah ayat, menghina Al-Qur'an atau qari, maupun menghapus atribusi.\n" +
+            "8) Efek suasana (hujan, angin, ombak, sungai) dan gema masjid dibuat secara digital di dalam aplikasi tanpa berkas audio eksternal.\n" +
+            "9) Font bawaan berlisensi SIL OFL 1.1 dan pustaka berlisensi Apache-2.0; rinciannya ada di layar ini, Tentang aplikasi → Lisensi, dan folder LICENSES."
+    ),
+    "montage_terms.requirements" to (
+        "These same terms are shown in the app under About app → Terms and in TERMS_OF_USE.md." to
+        "Ketentuan yang sama tersedia di aplikasi pada Tentang aplikasi → Ketentuan dan di TERMS_OF_USE.md."
+    ),
+    "fonts.details" to (
+        "The complete, unmodified font files as published by their authors are bundled locally and used in previews and exported videos." to
+        "Berkas font lengkap dan tanpa perubahan sesuai publikasi pembuatnya disertakan secara lokal serta digunakan pada pratinjau dan video hasil ekspor."
+    ),
+    "fonts.requirements" to (
+        "Requirement: do not sell the font files separately or modify and distribute them under reserved names (Scheherazade, SIL, and Josefin Sans). Licence texts and copyright notices are in LICENSES/fonts." to
+        "Syarat: jangan menjual berkas font secara terpisah, atau mengubah dan mendistribusikannya dengan nama yang dilindungi (Scheherazade, SIL, dan Josefin Sans). Teks lisensi dan pemberitahuan hak cipta tersedia di LICENSES/fonts."
+    ),
+    "android_jetpack.details" to (
+        "Includes Jetpack Compose, Material 3, Activity, Navigation Compose, DataStore, Lifecycle, and Kotlin Coroutines." to
+        "Mencakup Jetpack Compose, Material 3, Activity, Navigation Compose, DataStore, Lifecycle, dan Kotlin Coroutines."
+    ),
+    "android_jetpack.requirements" to (
+        "Requirement: retain the copyright notice and Apache 2.0 licence text when distributing (LICENSES/texts/Apache-2.0.txt)." to
+        "Syarat: sertakan pemberitahuan hak cipta dan teks lisensi Apache 2.0 saat mendistribusikan (LICENSES/texts/Apache-2.0.txt)."
+    ),
+    "network_images.details" to (
+        "Used only to retrieve text and recitations from the specified sources (the al-moshaf-data repository, AlQuran.cloud, and Islamic Network CDN) and to display images." to
+        "Digunakan hanya untuk mengambil teks dan tilawah dari sumber yang ditentukan (repositori al-moshaf-data, AlQuran.cloud, dan Islamic Network CDN) serta untuk menampilkan gambar."
+    ),
+    "network_images.requirements" to (
+        "Requirement: provide attribution to the Apache License 2.0 (included in LICENSES)." to
+        "Syarat: cantumkan atribusi untuk Apache License 2.0 (tersedia di LICENSES)."
+    ),
+    "dsp_audio.details" to (
+        "Ambient effects (rain, breeze, waves, river) and mosque/Haram reverb processing are generated in code in the app; no external audio files are used." to
+        "Efek suasana (hujan, angin, ombak, sungai) serta pemrosesan gema masjid/Haram dibuat secara digital di dalam kode aplikasi; tidak ada berkas audio eksternal yang digunakan."
+    ),
+    "dsp_audio.requirements" to (
+        "These effects contain no third-party recordings." to
+        "Efek ini tidak menggunakan rekaman pihak ketiga."
+    ),
+    "visual_assets.details" to (
+        "Four backgrounds are bundled with the app (Desert Dawn, Islamic Geometry, Night Mosque, and Mountain Mist). Images and videos you choose are processed locally using system tools and are never uploaded." to
+        "Empat latar disertakan dalam aplikasi (Fajar Gurun, Geometri Islami, Masjid Malam, dan Kabut Pegunungan). Gambar dan video pilihan Anda diproses secara lokal menggunakan alat sistem dan tidak pernah diunggah."
+    ),
+    "visual_assets.requirements" to (
+        "You are responsible for images and videos selected from your device. Image asset details are in LICENSES/ASSETS.md." to
+        "Anda bertanggung jawab atas gambar dan video yang dipilih dari perangkat Anda. Rincian aset gambar tersedia di LICENSES/ASSETS.md."
+    ),
+    "alquran_api.details" to (
+        "The studio reads from the same source path as the Al-Moshaf reader: files saved on your device first, then the al-moshaf-data repository, then its jsDelivr mirror. Arabic text and the Pickthall and Kemenag translations are from Tanzil; the brief tafsir is from Tafsir Center for Quranic Studies (CC BY 4.0)." to
+        "Studio membaca dari jalur sumber yang sama dengan pembaca Al-Moshaf: berkas tersimpan di perangkat Anda terlebih dahulu, lalu repositori al-moshaf-data, kemudian cermin jsDelivr-nya. Teks Arab serta terjemahan Pickthall dan Kemenag berasal dari Tanzil; tafsir ringkas berasal dari Tafsir Center for Quranic Studies (CC BY 4.0)."
+    ),
+    "alquran_api.requirements" to (
+        "Requirement: keep the text unmodified and retain source attribution, links, and licence terms." to
+        "Syarat: pertahankan teks tanpa perubahan serta cantumkan atribusi sumber, tautan, dan ketentuan lisensinya."
+    ),
+    "islamic_network_reciters.details" to (
+        "The AlQuran.cloud index is used to discover recordings; files are downloaded exclusively from cdn.islamic.network after verifying HTTPS and the host name, then stored in the app's private storage for offline use (and can be deleted from Downloads). Available reciters: Alafasy, Al-Muaiqly, Abdul Basit, Al-Husary, Al-Minshawi, Al-Shuraim, As-Sudais, and Jibreel." to
+        "Indeks AlQuran.cloud digunakan untuk menemukan rekaman; berkas hanya diunduh dari cdn.islamic.network setelah HTTPS dan nama host diverifikasi, lalu disimpan di penyimpanan privat aplikasi untuk penggunaan luring (dan dapat dihapus dari menu Unduhan). Qari yang tersedia: Alafasy, Al-Muaiqly, Abdul Basit, Al-Husary, Al-Minshawi, Al-Shuraim, As-Sudais, dan Jibreel."
+    ),
+    "islamic_network_reciters.requirements" to (
+        "Requirement: identify the reciter correctly, do not claim ownership of or re-host recitations, and review the official terms before any public distribution or monetization." to
+        "Syarat: cantumkan identitas qari dengan benar, jangan mengklaim kepemilikan atau menghosting ulang tilawah, dan tinjau ketentuan resmi sebelum publikasi umum atau monetisasi."
+    ),
+    "privacy_permissions.details" to (
+        "• The studio requests no storage or media-reading permissions; photos, videos, and logos are selected using Android Photo Picker.\n• Videos and covers are saved through standard MediaStore.\n• No dynamic code is downloaded or executed.\n• Videos are produced on-device and never uploaded to a server." to
+        "• Studio tidak meminta izin membaca penyimpanan atau media; foto, video, dan logo dipilih melalui Android Photo Picker.\n• Video dan sampul disimpan melalui MediaStore standar.\n• Tidak ada kode dinamis yang diunduh atau dijalankan.\n• Video dibuat di perangkat dan tidak pernah diunggah ke server."
+    ),
+    "privacy_permissions.requirements" to (
+        "Full details: About app → Privacy and PRIVACY_POLICY.md." to
+        "Rincian lengkap: Tentang aplikasi → Privasi dan PRIVACY_POLICY.md."
+    )
+)
+
+fun studioLicenseText(id: String, part: String, source: String): String {
+    if (AppBridge.lang == "ar") return source
+    val translated = LICENSE_TEXT["$id.$part"] ?: return studioText(source)
+    return when (AppBridge.lang) {
+        "en" -> translated.first
+        "id" -> translated.second
+        else -> source
+    }
+}
+
 private fun dynamicText(source: String): Pair<String, String>? {
     fun translate(pattern: String, en: (MatchResult) -> String, id: (MatchResult) -> String): Pair<String, String>? {
         val match = Regex(pattern).matchEntire(source) ?: return null

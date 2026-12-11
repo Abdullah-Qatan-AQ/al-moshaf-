@@ -1,6 +1,7 @@
 package com.qatan.quranoffline.studio.ui.screens
 
 import com.qatan.quranoffline.studio.studioText
+import com.qatan.quranoffline.studio.studioLicenseText
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -298,7 +299,7 @@ fun LicensesScreen(
                         color = WarmIvory
                     )
                     Text(
-                        text = entry.detailsAr,
+                        text = studioLicenseText(entry.id, "details", entry.detailsAr),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -308,7 +309,7 @@ fun LicensesScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = entry.requirementsAr,
+                            text = studioLicenseText(entry.id, "requirements", entry.requirementsAr),
                             style = MaterialTheme.typography.labelMedium,
                             color = WarmIvory,
                             modifier = Modifier.padding(10.dp)

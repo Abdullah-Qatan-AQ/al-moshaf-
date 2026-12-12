@@ -7,6 +7,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 
 /** One shared HTTP client for every studio network call. */
@@ -46,7 +47,31 @@ class AppDataSource(private val context: Context) {
     fun pageAyahs(lang: String, page: Int): JSONArray? {
         localRecord("pages", "page_${lang}_$page")?.optJSONArray("ayahs")?.takeIf { it.length() > 0 }?.let { return it }
         if (lang != "ar") return null
-        return JSONObject(repositoryText("quran/pages/ar/page-%03d.json".format(page))).getJSONArray("ayahs")
+        val key = "page_${lang}_$page"
+        val relativePath = "quran/pages/ar/page-%03d.json".format(page)
+        val payload = JSONObject(repositoryText(relativePath))
+        val rows = payload.getJSONArray("ayahs")
+        // Keep the exact normal-reader record so the montage works offline next time.
+        val cacheRecord = JSONObject()
+            .put("schemaVersion", 2)
+            .put("pageNum", key)
+            .put("lang", lang)
+            .put("ayahs", rows)
+            .put("timestamp", System.currentTimeMillis())
+        persistLocalRecord("pages", key, cacheRecord)
+        return rows
+    }
+
+    private fun persistLocalRecord(store: String, key: String, payload: JSONObject) {
+        val directory = File(context.filesDir, "mushaf-data/$store")
+        directory.mkdirs()
+        val target = File(directory, "${encodeKey(key)}.json")
+        val part = File(directory, target.name + ".part")
+        runCatching {
+            FileOutputStream(part).use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
+            if (target.exists()) target.delete()
+            check(part.renameTo(target))
+        }.onFailure { part.delete() }
     }
 
     /** Offline tafsir copy of one surah as "ayah -> text", or null. */

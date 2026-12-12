@@ -18,6 +18,7 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
+import android.text.TextDirectionHeuristics
 import android.text.style.ForegroundColorSpan
 import androidx.core.content.res.ResourcesCompat
 import com.qatan.quranoffline.R
@@ -590,9 +591,10 @@ class ShortFrameRenderer(
             textAlign = Paint.Align.CENTER
         }
 
-        var cursorY = height * 0.47f
-        canvas.drawText("صَدَقَ اللَّهُ الْعَظِيمُ", width / 2f, cursorY, sadaqaPaint)
-        cursorY += 56f * s
+        val safeWidth = (width * 0.84f).toInt().coerceAtLeast(1)
+        var cursorY = height * 0.455f
+        cursorY += drawCenteredTextBlock(canvas, "صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, cursorY, safeWidth)
+        cursorY += 12f * s
 
         val channel = branding.channelName.trim()
         if (channel.isNotEmpty()) {
@@ -602,27 +604,47 @@ class ShortFrameRenderer(
                 textSize = 30f * s
                 textAlign = Paint.Align.CENTER
             }
-            canvas.drawText(channel, width / 2f, cursorY, chPaint)
-            cursorY += 42f * s
+            cursorY += drawCenteredTextBlock(canvas, channel, chPaint, cursorY, safeWidth)
+            cursorY += 8f * s
         }
 
         val tagline = branding.brandTagline.trim()
         if (tagline.isNotEmpty()) {
-            canvas.drawText(tagline, width / 2f, cursorY, ctaPaint)
-            cursorY += 38f * s
+            cursorY += drawCenteredTextBlock(canvas, tagline, ctaPaint, cursorY, safeWidth)
+            cursorY += 8f * s
         }
 
         val cta = config.outroCallToAction.trim()
         if (cta.isNotEmpty()) {
-            val ctaLayout = StaticLayout.Builder
-                .obtain(cta, 0, cta.length, ctaPaint, (width * 0.78f).toInt())
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .build()
-            canvas.save()
-            canvas.translate(width / 2f, cursorY)
-            ctaLayout.draw(canvas)
-            canvas.restore()
+            drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, (width * 0.84f).toInt())
         }
+    }
+
+    /** Draw a bounded, direction-aware block. StaticLayout prevents long Arabic lines from being clipped. */
+    private fun drawCenteredTextBlock(
+        canvas: Canvas,
+        text: String,
+        paint: TextPaint,
+        top: Float,
+        requestedWidth: Int,
+        centerX: Float = width / 2f
+    ): Float {
+        if (text.isBlank()) return 0f
+        val blockWidth = requestedWidth.coerceIn(1, (width - 48f * s).toInt().coerceAtLeast(1))
+        val layout = StaticLayout.Builder
+            .obtain(text, 0, text.length, paint, blockWidth)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setIncludePad(true)
+            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
+            .build()
+        val x = (centerX - blockWidth / 2f).coerceIn(24f * s, width - blockWidth - 24f * s)
+        val maxTop = (height - layout.height - 24f * s).coerceAtLeast(24f * s)
+        val safeTop = top.coerceIn(24f * s, maxTop)
+        canvas.save()
+        canvas.translate(x, safeTop)
+        layout.draw(canvas)
+        canvas.restore()
+        return layout.height.toFloat()
     }
 
     private fun drawSurahHeader(canvas: Canvas) {
@@ -878,11 +900,13 @@ class ShortFrameRenderer(
         val textWidth = channelText?.let { channelTextPaint.measureText(it) } ?: 0f
         val badgePaddingH = 24f * s
         val badgeHeight = 44f * s
-        val badgeWidth = if (channelText != null) textWidth + badgePaddingH * 2f else 0f
+        val marginH = 42f * s
+        val badgeWidth = if (channelText != null) {
+            (textWidth + badgePaddingH * 2f).coerceAtMost(width - marginH * 2f)
+        } else 0f
 
         val spacing = if (hasLogo && channelText != null) 10f * s else 0f
         val totalHeight = baseLogoSize + spacing + (if (channelText != null) badgeHeight else 0f)
-        val marginH = 42f * s
         val marginTop = 60f * s
         val marginBottom = 74f * s
 
@@ -902,12 +926,18 @@ class ShortFrameRenderer(
                 height - marginBottom - totalHeight
         } + (branding.watermarkOffsetY * height * 0.25f)
 
-        val startLogoCenterY = baseTopY + baseLogoSize / 2f + floatDy
+        val safeCenterX = baseCenterX.coerceIn(
+            marginH + maxOf(baseLogoSize, badgeWidth) / 2f,
+            width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
+        )
+        val safeTopY = baseTopY.coerceIn(marginTop, (height - marginBottom - totalHeight).coerceAtLeast(marginTop))
+
+        val startLogoCenterY = safeTopY + baseLogoSize / 2f + floatDy
         val targetCenterX = width / 2f
         val targetCenterY = height * 0.34f
         val targetLogoSize = 136f * s
 
-        val drawCenterX = lerp(baseCenterX, targetCenterX, outroBlend)
+        val drawCenterX = lerp(safeCenterX, targetCenterX, outroBlend)
         val drawLogoCenterY = lerp(startLogoCenterY, targetCenterY, outroBlend)
         val drawLogoSize = lerp(baseLogoSize * animScale, targetLogoSize, outroBlend)
 
@@ -930,7 +960,7 @@ class ShortFrameRenderer(
             canvas.drawRoundRect(pillRect, 22f * s, 22f * s, badgeStrokePaint)
             channelTextPaint.alpha = badgeAlpha
             channelTextPaint.textAlign = Paint.Align.CENTER
-            canvas.drawText(channelText, drawCenterX, badgeTop + 30f * s, channelTextPaint)
+            drawCenteredTextBlock(canvas, channelText, channelTextPaint, badgeTop + 6f * s, badgeWidth.toInt().coerceAtLeast(1), drawCenterX)
         }
     }
 
@@ -955,11 +985,13 @@ class ShortFrameRenderer(
             drawH = targetSize
             drawW = targetSize * aspect
         }
+        val safeCenterX = centerX.coerceIn(drawW / 2f + 2f * s, width - drawW / 2f - 2f * s)
+        val safeCenterY = centerY.coerceIn(drawH / 2f + 2f * s, height - drawH / 2f - 2f * s)
         val dst = RectF(
-            centerX - drawW / 2f,
-            centerY - drawH / 2f,
-            centerX + drawW / 2f,
-            centerY + drawH / 2f
+            safeCenterX - drawW / 2f,
+            safeCenterY - drawH / 2f,
+            safeCenterX + drawW / 2f,
+            safeCenterY + drawH / 2f
         )
         logoPaint.alpha = alpha
         val clipPath = Path().apply {

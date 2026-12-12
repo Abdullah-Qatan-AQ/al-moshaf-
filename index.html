@@ -9,15 +9,32 @@
 <link rel="stylesheet" href="assets/css/montage.css">
 </head>
 <body data-theme="gold">
+<div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+<div class="welcome-card">
+<div class="welcome-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 3 6v5c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4Zm0 4.1 5 2.22v2.6c0 3.75-2.42 7.52-5 8.67-2.58-1.15-5-4.92-5-8.67v-2.6l5-2.22Zm-1 8.9-2.1-2.1-1.4 1.4L11 17.8l5.5-5.5-1.4-1.4L11 15Z"/></svg></div>
+<section id="welcomeStep">
+<h1 id="welcomeTitle">أهلاً بك أيها القارئ في تطبيق المصحف</h1>
+<p>تذكّر دائماً هذه الآية:</p>
+<blockquote>﴿ وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ فَهَلْ مِنْ مُدَّكِرٍ ﴾</blockquote>
+<p>وشكراً لك على تنزيل تطبيق المصحف.</p>
+<button class="welcome-btn" type="button" onclick="continueFirstLaunch()">متابعة</button>
+</section>
+<section id="offlineStep" hidden>
+<h2>اجعل التطبيق يعمل بدون إنترنت</h2>
+<p>ننصحك بتنزيل حزمة التطبيق الكاملة الآن، لتتمكن من قراءة القرآن والأذكار والتفسير دون اتصال بالإنترنت.</p>
+<div class="welcome-actions"><button class="welcome-btn" type="button" onclick="downloadOfflinePackage()">تنزيل الحزمة الآن</button><button class="welcome-btn secondary" type="button" onclick="finishFirstLaunch()">لاحقاً</button></div>
+</section>
+</div>
+</div>
 <div class="status-bar">
-<span id="statusBarTitle">📖 المصحف الإلكتروني</span>
+<span id="statusBarTitle"><span class="ui-icon" data-icon="book"></span> المصحف الإلكتروني</span>
 <div class="online-indicator"><div class="online-dot" id="onlineDot"></div><span id="onlineText">متصل</span></div>
 </div>
 <div class="header" id="mainHeader">
-<div class="header-title" id="mainHeaderTitle">📖 المصحف الشريف</div>
+<div class="header-title" id="mainHeaderTitle"><span class="ui-icon" data-icon="book"></span> المصحف الشريف</div>
 <div class="header-actions">
-<button class="header-btn" onclick="toggleLangSelector()" title="Language">🌐</button>
-<button class="header-btn" onclick="openSearch()">🔍</button>
+<button class="header-btn" onclick="toggleLangSelector()" title="Language"><span class="ui-icon" data-icon="globe"></span></button>
+<button class="header-btn" onclick="openSearch()"><span class="ui-icon" data-icon="search"></span></button>
 </div>
 </div>
 <div class="lang-selector" id="langSelector">
@@ -36,7 +53,7 @@
 </div>
 <div class="main-content">
 <div class="page active" id="homePage">
-<div class="search-ct"><div class="search-box"><span>🔍</span><input type="text" id="homeSearch" placeholder="ابحث عن سورة..." oninput="filterSurahs(this.value)"></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="search"></span><input type="text" id="homeSearch" placeholder="ابحث عن سورة..." oninput="filterSurahs(this.value)"></div></div>
 <div id="lastReadCard"></div>
 <div class="quick-actions" id="quickActions"></div>
 <div class="surah-list" id="surahList"></div>
@@ -69,19 +86,19 @@
 </div>
 </div>
 <div class="page" id="bookmarksPage">
-<div class="search-ct"><div class="search-box"><span>🔖</span><input type="text" id="bookmarksSearchInput" placeholder="العلامات المرجعية" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="bookmark"></span><input type="text" id="bookmarksSearchInput" placeholder="العلامات المرجعية" readonly></div></div>
 <div class="bookmarks-list" id="bookmarksList"></div>
 </div>
 <div class="page" id="searchPage">
-<div class="search-ct"><div class="search-box"><span>🔍</span><input type="text" id="searchInput" placeholder="ابحث في القرآن..." oninput="searchQuran(this.value)"></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="search"></span><input type="text" id="searchInput" placeholder="ابحث في القرآن..." oninput="searchQuran(this.value)"></div></div>
 <div class="search-results" id="searchResults"></div>
 </div>
 <div class="page" id="athkarPage">
-<div class="search-ct"><div class="search-box"><span>🤲</span><input type="text" id="athkarSearchInput" placeholder="الأذكار والأدعية" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="sparkle"></span><input type="text" id="athkarSearchInput" placeholder="الأذكار والأدعية" readonly></div></div>
 <div id="athkarContent"></div>
 </div>
 <div class="page" id="namesPage">
-<div class="search-ct"><div class="search-box"><span>✨</span><input type="text" id="namesSearchInput" placeholder="أسماء الله الحسنى" oninput="filterNames(this.value)"></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="sparkle"></span><input type="text" id="namesSearchInput" placeholder="أسماء الله الحسنى" oninput="filterNames(this.value)"></div></div>
 <div class="names-intro" id="namesIntro"></div>
 <div class="names-grid" id="namesGrid"></div>
 </div>
@@ -94,7 +111,7 @@
 <div class="athkar-reader" id="athkarReaderContent"></div>
 </div>
 <div class="page" id="counterPage">
-<div class="search-ct"><div class="search-box"><span>🔢</span><input type="text" id="counterSearchInput" placeholder="المسبحة الإلكترونية" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="chart"></span><input type="text" id="counterSearchInput" placeholder="المسبحة الإلكترونية" readonly></div></div>
 	<div class="counter-ct">
 	<div class="tally-counter">
 	    <div class="screen-container">
@@ -120,13 +137,13 @@
 </div>
 </div>
 <div class="page" id="downloadPage">
-<div class="search-ct"><div class="search-box"><span>📥</span><input type="text" id="downloadSearchInput" placeholder="التحميل للعمل بدون نت" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="download"></span><input type="text" id="downloadSearchInput" placeholder="التحميل للعمل بدون نت" readonly></div></div>
 <div class="download-section">
 <div class="download-card">
-<div class="download-icon">📖</div>
+<div class="download-icon"><span class="ui-icon" data-icon="book"></span></div>
 <div class="download-title" id="downloadTitle">تحميل القرآن</div>
 <div class="download-desc" id="downloadDesc">تحميل جميع صفحات المصحف (٦٠٤) للعمل بدون إنترنت</div>
-<button class="download-btn" id="downloadBtn" onclick="startDownload()">📥 تحميل القرآن</button>
+<button class="download-btn" id="downloadBtn" onclick="startDownload()"><span class="ui-icon" data-icon="download"></span> تحميل القرآن</button>
 <div class="download-progress" id="downloadProgress">
 <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 <div class="progress-text" id="progressText">جاري التحميل... 0%</div>
@@ -134,10 +151,10 @@
 <div class="download-status" id="downloadStatus"></div>
 </div>
 <div class="download-card">
-<div class="download-icon">📚</div>
+<div class="download-icon"><span class="ui-icon" data-icon="library"></span></div>
 <div class="download-title" id="tafsirDownloadTitle">تحميل التفسير</div>
 <div class="download-desc" id="tafsirDownloadDesc">تحميل جميع سور القرآن مع تفاسيرها (114 سورة) لتعمل محلياً</div>
-<button class="download-btn tafsir-btn" id="downloadTafsirBtn" onclick="startTafsirDownload()">📥 تحميل التفسير كاملاً</button>
+<button class="download-btn tafsir-btn" id="downloadTafsirBtn" onclick="startTafsirDownload()"><span class="ui-icon" data-icon="download"></span> تحميل التفسير كاملاً</button>
 <div class="download-progress" id="tafsirDownloadProgress" style="display:none">
 <div class="progress-bar"><div class="progress-fill" id="tafsirProgressFill"></div></div>
 <div class="progress-text" id="tafsirProgressText">جاري التحميل... 0%</div>
@@ -145,10 +162,10 @@
 <div class="download-status" id="tafsirDownloadStatus"></div>
 </div>
 <div class="download-card ruqyah-download-card">
-<div class="download-icon">🕌</div>
+<div class="download-icon"><span class="ui-icon" data-icon="mosque"></span></div>
 <div class="download-title" id="ruqyahDownloadTitle">تحميل الرقية الشرعية</div>
 <div class="download-desc" id="ruqyahDownloadDesc">تحميل جميع أدعية وآيات الرقية للقراءة والعمل دون اتصال</div>
-<button class="download-btn ruqyah-btn" id="downloadRuqyahBtn" onclick="startRuqyahDownload()">📥 تحميل الرقية كاملاً</button>
+<button class="download-btn ruqyah-btn" id="downloadRuqyahBtn" onclick="startRuqyahDownload()"><span class="ui-icon" data-icon="download"></span> تحميل الرقية كاملاً</button>
 <div class="download-progress" id="ruqyahDownloadProgress" style="display:none">
 <div class="progress-bar"><div class="progress-fill" id="ruqyahProgressFill"></div></div>
 <div class="progress-text" id="ruqyahProgressText">جاري التحميل... 0%</div>
@@ -157,10 +174,10 @@
 </div>
 <div id="montageAudioDownloadCard"></div>
 <div class="download-card download-all-card" style="background:linear-gradient(135deg,#8b0000,#c41e3a);color:#fff;border:2px solid #8b0000">
-<div class="download-icon">🌟</div><div class="download-title" id="downloadAllTitle">التحميل الشامل لكل شيء</div>
+<div class="download-icon"><span class="ui-icon" data-icon="sparkle"></span></div><div class="download-title" id="downloadAllTitle">التحميل الشامل لكل شيء</div>
 <div class="download-desc" id="downloadAllDesc" style="color:rgba(255,255,255,0.9)">تنزيل القرآن + الأذكار + كل التفاسير + الرقية الشرعية بجميع اللغات (عربي، إنجليزي، إندونيسي) - يعمل بدون إنترنت تماماً</div>
 <div class="mega-audio-option" id="megaAudioOption" hidden></div>
-<button class="download-btn mega" id="downloadAllBtn" onclick="startMegaDownload()">🌟 تحميل كل شيء بكل اللغات</button>
+<button class="download-btn mega" id="downloadAllBtn" onclick="startMegaDownload()"><span class="ui-icon" data-icon="sparkle"></span> تحميل كل شيء بكل اللغات</button>
 <div class="download-progress" id="downloadAllProgress">
 <div class="progress-bar"><div class="progress-fill" id="progressAllFill"></div></div>
 <div class="progress-text" id="progressAllText" style="color:#fff">جاري التحميل... 0%</div>
@@ -170,25 +187,25 @@
 </div>
 </div>
 <div class="page" id="notesPage">
-<div class="search-ct"><div class="search-box"><span>📝</span><input type="text" id="notesSearchInput" placeholder="ملاحظاتي" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="library"></span><input type="text" id="notesSearchInput" placeholder="ملاحظاتي" readonly></div></div>
 <div class="notes-editor"><input id="noteTitle" placeholder="عنوان الملاحظة"><textarea id="noteBody" placeholder="اكتب ملاحظتك هنا..."></textarea><button class="download-btn" id="saveNoteBtn" onclick="saveNote()">حفظ الملاحظة</button></div>
 <div class="notes-list" id="notesList"></div>
 </div>
 <div class="page" id="settingsPage">
-<div class="search-ct"><div class="search-box"><span>⚙️</span><input type="text" id="settingsSearchInput" placeholder="الإعدادات" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="settings"></span><input type="text" id="settingsSearchInput" placeholder="الإعدادات" readonly></div></div>
 <div class="settings-section" id="settingsContent"></div>
 </div>
 <div class="page" id="statsPage">
-<div class="search-ct"><div class="search-box"><span>📊</span><input type="text" id="statsSearchInput" placeholder="الإحصائيات" readonly></div></div>
+<div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="chart"></span><input type="text" id="statsSearchInput" placeholder="الإحصائيات" readonly></div></div>
 <div class="stats-grid" id="statsGrid"></div>
 </div>
-<div class="page" id="juzPage"><div class="search-ct"><div class="search-box"><span>📚</span><input type="text" id="juzSearchInput" placeholder="الأجزاء" readonly></div></div>
+<div class="page" id="juzPage"><div class="search-ct"><div class="search-box"><span class="ui-icon" data-icon="library"></span><input type="text" id="juzSearchInput" placeholder="الأجزاء" readonly></div></div>
 <div class="juz-grid" id="juzGrid"></div>
 </div>
 <div class="page" id="tafsirPage">
 <div class="search-ct">
 <div class="search-box">
-<span>📚</span>
+<span class="ui-icon" data-icon="library"></span>
 <input type="text" id="tafsirSearch" placeholder="ابحث في التفسير..." oninput="searchTafsir(this.value)">
 </div></div>
 <div style="padding:12px;display:flex;gap:8px;flex-wrap:wrap">
@@ -202,7 +219,7 @@
 <div class="page" id="ruqyahPage">
 <div class="search-ct">
 <div class="search-box">
-<span>🕌</span>
+<span class="ui-icon" data-icon="mosque"></span>
 <input type="text" id="ruqyahSearch" placeholder="ابحث في الرقية..." oninput="searchRuqyah(this.value)">
 </div>
 </div>

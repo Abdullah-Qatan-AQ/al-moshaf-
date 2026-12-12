@@ -22,11 +22,35 @@
   try { Object.defineProperty(window,'localStorage',{configurable:true,value:shim}); } catch(e) { window.localStorage=shim; }
   window.__nativeStorageReady = nativePrefs ? nativePrefs.get({key:'mushaf_state'}).then(r=>{ if(r.value){ try{ Object.assign(memory,JSON.parse(r.value)||{}); }catch(e){} } }).catch(()=>{}) : Promise.resolve();
 })();
+// ==================== SVG ICONS ====================
+const SVG_ICON_PATHS = {
+book: 'M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4V4Zm16 0h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6V4Z',
+search: 'm15.5 14 4.5 4.5-1.5 1.5-4.5-4.5A6.5 6.5 0 1 1 15.5 14ZM9 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z',
+globe: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 9h-3.05a15.7 15.7 0 0 0-1.2-5.02A8.05 8.05 0 0 1 18.9 11ZM12 4c.82 1.1 1.53 3.33 1.78 7h-3.56c.25-3.67.96-5.9 1.78-7ZM9.35 5.98A15.7 15.7 0 0 0 8.15 11H5.1a8.05 8.05 0 0 1 4.25-5.02ZM5.1 13h3.05c.18 1.9.6 3.65 1.2 5.02A8.05 8.05 0 0 1 5.1 13Zm6.9 7c-.82-1.1-1.53-3.33-1.78-7h3.56c-.25 3.67-.96 5.9-1.78 7Zm2.65-1.98c.6-1.37 1.02-3.12 1.2-5.02h3.05a8.05 8.05 0 0 1-4.25 5.02Z',
+download: 'M11 3h2v10.17l3.5-3.5 1.42 1.41L12 17l-5.92-5.92L7.5 9.67l3.5 3.5V3ZM4 19h16v2H4v-2Z',
+library: 'M4 3h16v18H4V3Zm2 2v14h12V5H6Zm2 2h8v2H8V7Zm0 4h8v2H8v-2Zm0 4h5v2H8v-2Z',
+mosque: 'M3 21v-2h2v-6h3v6h2v-8h4v8h2v-6h3v6h2v2H3Zm2-10 7-7 7 7h-3v-2h-8v2H5Zm7-5 1 1h-2l1-1Z',
+sparkle: 'm12 2 1.5 6.5L20 10l-6.5 1.5L12 18l-1.5-6.5L4 10l6.5-1.5L12 2Zm7 13 .7 2.3L22 18l-2.3.7L19 21l-.7-2.3L16 18l2.3-.7L19 15Z',
+settings: 'M19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 3.1a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.5a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-3.1a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4-2.1-1.5ZM13 15.5A3.5 3.5 0 1 1 13 8a3.5 3.5 0 0 1 0 7.5Z',
+chart: 'M4 19h16v2H2V3h2v16Zm3-2H5v-5h2v5Zm5 0h-2V7h2v10Zm5 0h-2V4h2v13Z',
+audio: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm-5 9H5a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0Zm4 7h2v2h-2v-2Z',
+video: 'M4 5h12a2 2 0 0 1 2 2v2l3-2v10l-3-2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z'
+};
+function svgIcon(nameOrEmoji, className = 'ui-svg-icon') {
+  const value = String(nameOrEmoji || '').toLowerCase();
+  const name = Object.keys(SVG_ICON_PATHS).find(key => value.includes(key))
+    || (value.includes('📖') || value.includes('📚') ? 'book' : value.includes('🔍') ? 'search' : value.includes('📥') ? 'download' : value.includes('🕌') ? 'mosque' : value.includes('✨') || value.includes('🌟') ? 'sparkle' : 'sparkle');
+  return `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SVG_ICON_PATHS[name]}"/></svg>`;
+}
+function hydrateSvgIcons(root = document) {
+  root.querySelectorAll?.('[data-icon]').forEach(node => { node.innerHTML = svgIcon(node.dataset.icon); });
+}
+
 // ==================== TRANSLATIONS (UI) ====================
 const UI = {
 ar: {
-app_title: '📖 المصحف الإلكتروني',
-main_title: '📖 المصحف الشريف',
+app_title: 'المصحف الإلكتروني',
+main_title: 'المصحف الشريف',
 search_surah: 'ابحث عن سورة...',
 search_quran: 'ابحث في القرآن...',
 search_athkar: 'الأذكار والأدعية',
@@ -196,8 +220,8 @@ total_tafsir_cached: 'تفاسير محمّلة',
 all_langs: 'بكل اللغات',
 },
 en: {
-app_title: '📖 Digital Quran',
-main_title: '📖 Holy Quran',
+app_title: 'Digital Quran',
+main_title: 'Holy Quran',
 search_surah: 'Search for a Surah...',
 search_quran: 'Search the Quran...',
 search_athkar: 'Remembrances & Duas',
@@ -366,8 +390,8 @@ total_tafsir_cached: 'Cached Tafsirs',
 all_langs: 'All Languages',
 },
 id: {
-app_title: '📖 Quran Digital',
-main_title: '📖 Al-Quran Al-Karim',
+app_title: 'Quran Digital',
+main_title: 'Al-Quran Al-Karim',
 search_surah: 'Cari Surah...',
 search_quran: 'Cari dalam Al-Quran...',
 search_athkar: 'Dzikir & Doa',
@@ -1415,6 +1439,7 @@ tx.onerror = () => reject();
 // ==================== LANGUAGE ====================
 function setLanguage(lang) {
 const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
+const setIconText = (id, icon, value) => { const element = document.getElementById(id); if (element) element.innerHTML = `${svgIcon(icon)} ${escapeHtml(value)}`; };
 const setPlaceholder = (id, value) => { const element = document.getElementById(id); if (element) element.placeholder = value; };
 lang = ['ar', 'en', 'id'].includes(lang) ? lang : 'ar';
 const languageChanged = currentLang !== lang;
@@ -1463,8 +1488,8 @@ window.renderMontageAudioDownloadCard?.();
 window.renderMegaAudioOption?.();
 if (languageChanged) window.renderMontageAfterLanguageChange?.();
 if (languageChanged && document.getElementById('readerPage')?.classList.contains('active')) openPage(currentPage);
-setText('statusBarTitle', t('app_title'));
-setText('mainHeaderTitle', t('main_title'));
+setIconText('statusBarTitle', 'book', t('app_title'));
+setIconText('mainHeaderTitle', 'book', t('main_title'));
 setPlaceholder('homeSearch', t('search_surah'));
 setPlaceholder('bookmarksSearchInput', t('search_bookmarks'));
 setPlaceholder('athkarSearchInput', t('search_athkar'));
@@ -1516,6 +1541,32 @@ document.getElementById('langSelector').classList.toggle('active');
 }
 
 // ==================== INIT ====================
+function finishFirstLaunch() {
+  const overlay = document.getElementById('welcomeOverlay');
+  if (overlay) { overlay.hidden = true; overlay.classList.remove('active'); }
+  document.body.classList.remove('welcome-open');
+  localStorage.setItem('mq_firstLaunchWelcomeShown', 'true');
+}
+function continueFirstLaunch() {
+  const welcome = document.getElementById('welcomeStep');
+  const offline = document.getElementById('offlineStep');
+  if (welcome) welcome.hidden = true;
+  if (offline) offline.hidden = false;
+  localStorage.setItem('mq_firstLaunchWelcomeShown', 'true');
+}
+function downloadOfflinePackage() {
+  finishFirstLaunch();
+  showPage('download');
+  window.setTimeout(() => startMegaDownload(), 80);
+}
+function showFirstLaunchWelcome() {
+  if (localStorage.getItem('mq_firstLaunchWelcomeShown') === 'true') return;
+  const overlay = document.getElementById('welcomeOverlay');
+  if (!overlay) return;
+  overlay.hidden = false;
+  overlay.classList.add('active');
+  document.body.classList.add('welcome-open');
+}
 async function init() {
 await (window.__nativeStorageReady || Promise.resolve());
 bookmarks = readStoredJSON('mq_bk', []).filter(b => b && Number.isInteger(Number(b.page)) && Number(b.page) >= 1 && Number(b.page) <= 604).map(b => ({...b, page:Number(b.page), surahNames:String(b.surahNames || '')}));
@@ -1543,6 +1594,8 @@ await openDB();
 console.log('Local content storage is unavailable', e);
 }
 	setLanguage(savedLang);
+	hydrateSvgIcons();
+	showFirstLaunchWelcome();
 	if (settings.quranReminders) scheduleQuranReminders();
 window.addEventListener('online', updateOnlineStatus);
 window.addEventListener('offline', updateOnlineStatus);
@@ -1866,10 +1919,10 @@ function renderBookmarks() {
 const list = document.getElementById('bookmarksList');
 if(!list) return;
 if (!bookmarks.length) {
-list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔖</div><div class="empty-state-title">${t('no_bookmarks')}</div><div class="empty-state-desc">${t('no_bookmarks_desc')}</div></div>`;return;
+list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('bookmark')}</div><div class="empty-state-title">${t('no_bookmarks')}</div><div class="empty-state-desc">${t('no_bookmarks_desc')}</div></div>`;return;
 }list.innerHTML = [...bookmarks].reverse().map(b => `
 <div class="bookmark-item" onclick="openPage(${b.page})">
-<div class="bookmark-icon-box">🔖</div>
+<div class="bookmark-icon-box">${svgIcon('bookmark')}</div>
 <div class="bookmark-info">
 <div class="bookmark-surah">${escapeHtml(b.surahNames)}</div>
 <div class="bookmark-detail">${t('page')} ${b.page} ${t('page_of')}</div>
@@ -1910,7 +1963,7 @@ const doneCount = getAthkarDoneCount(key);
 const totalCount = cat.items.length;
 return `
 <div class="athkar-cat" onclick="openAthkar('${key}')">
-<div class="athkar-cat-icon" style="background:${cat.color}22;color:${cat.color}">${cat.icon}</div>
+<div class="athkar-cat-icon" style="background:${cat.color}22;color:${cat.color}">${svgIcon(cat.icon)}</div>
 <div class="athkar-cat-info">
 <div class="athkar-cat-title">${getAthkarTitle(cat)}</div>
 <div class="athkar-cat-count">${totalCount} • ${t('done')}: ${doneCount}/${totalCount}</div>
@@ -2075,8 +2128,8 @@ const ayahNumber = m.numberInSurah ?? m.ayah;
 const surah = surahs.find(x => x.n === surahNumber);
 const hl = highlightHtml(m.text, query, 'hl');
 return `<div class="search-result-item" onclick="openPage(${surah?.sp || 1})"><div class="search-result-header"><span class="search-result-surah">${t('surah_with_name')}${escapeHtml(getSurahName(surah||surahs[0]))}</span><span class="search-result-ayah-num">${t('ayah_word')} ${ayahNumber}</span></div><div class="search-result-text">${hl}</div></div>`;
-}).join('');} else {r.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">${t('no_results')}</div></div>`;}
-} catch(e) {if (searchToken !== quranSearchToken) return; r.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('search_error')}</div></div>`;}
+}).join('');} else {r.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('search')}</div><div class="empty-state-title">${t('no_results')}</div></div>`;}
+} catch(e) {if (searchToken !== quranSearchToken) return; r.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('settings')}</div><div class="empty-state-title">${t('search_error')}</div></div>`;}
 }, 600);
 }
 function filterSurahs(q) { renderSurahList(q); }
@@ -2494,9 +2547,9 @@ content.innerHTML = `
 </div><div><div class="settings-label">${t('theme')}</div></div>
 </div>
 <div class="theme-sel">
-<div class="theme-opt theme-gold ${settings.theme==='gold'?'active':''}" onclick="setTheme('gold')" data-theme="gold">🏵️</div><div class="theme-opt theme-light ${settings.theme==='light'?'active':''}" onclick="setTheme('light')" data-theme="light">☀️</div>
-<div class="theme-opt theme-dark ${settings.theme==='dark'?'active':''}" onclick="setTheme('dark')" data-theme="dark">🌙</div>
-<div class="theme-opt theme-sepia ${settings.theme==='sepia'?'active':''}" onclick="setTheme('sepia')" data-theme="sepia">📜</div><div class="theme-opt theme-blue ${settings.theme==='blue'?'active':''}" onclick="setTheme('blue')" data-theme="blue">🔵</div><div class="theme-opt theme-rose ${settings.theme==='rose'?'active':''}" onclick="setTheme('rose')" data-theme="rose">🌹</div><div class="theme-opt theme-midnight ${settings.theme==='midnight'?'active':''}" onclick="setTheme('midnight')" data-theme="midnight">🌌</div>
+<div class="theme-opt theme-gold ${settings.theme==='gold'?'active':''}" onclick="setTheme('gold')" data-theme="gold"><span class="theme-dot"></span></div><div class="theme-opt theme-light ${settings.theme==='light'?'active':''}" onclick="setTheme('light')" data-theme="light"><span class="theme-dot"></span></div>
+<div class="theme-opt theme-dark ${settings.theme==='dark'?'active':''}" onclick="setTheme('dark')" data-theme="dark"><span class="theme-dot"></span></div>
+<div class="theme-opt theme-sepia ${settings.theme==='sepia'?'active':''}" onclick="setTheme('sepia')" data-theme="sepia"><span class="theme-dot"></span></div><div class="theme-opt theme-blue ${settings.theme==='blue'?'active':''}" onclick="setTheme('blue')" data-theme="blue"><span class="theme-dot"></span></div><div class="theme-opt theme-rose ${settings.theme==='rose'?'active':''}" onclick="setTheme('rose')" data-theme="rose"><span class="theme-dot"></span></div><div class="theme-opt theme-midnight ${settings.theme==='midnight'?'active':''}" onclick="setTheme('midnight')" data-theme="midnight"><span class="theme-dot"></span></div>
 </div>
 </div>
 </div>
@@ -2509,7 +2562,7 @@ content.innerHTML = `
 </div>
 </div>
 <div class="settings-title">${t('montage_audio_title')}</div>
-<div class="settings-card"><div class="settings-item" onclick="showPage('download')"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">🎧</div><div><div class="settings-label">${t('montage_audio_label')}</div><div class="settings-desc">${t('montage_audio_desc')}</div></div></div><span style="color:var(--txm)">←</span></div></div>
+<div class="settings-card"><div class="settings-item" onclick="showPage('download')"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">${svgIcon('audio')}</div><div><div class="settings-label">${t('montage_audio_label')}</div><div class="settings-desc">${t('montage_audio_desc')}</div></div></div><span style="color:var(--txm)">←</span></div></div>
 <div class="settings-title">${t('download_section')}</div>
 <div class="settings-card">
 <div class="settings-item" onclick="showPage('download')">
@@ -2549,11 +2602,11 @@ content.innerHTML = `
 	</div>
 	</div>
 	<div class="settings-title">${t('general')}</div><div class="settings-card">
-	<div class="settings-item">
-	<div class="settings-item-right"><div class="settings-icon" style="background:rgba(212,168,67,0.14)">🔔</div><div><div class="settings-label">${t('quran_reminders')}</div><div class="settings-desc">${t('quran_reminders_desc')}</div></div></div>
+        <div class="settings-item">
+        <div class="settings-item-right"><div class="settings-icon" style="background:rgba(212,168,67,0.14)">${svgIcon('sparkle')}</div><div><div class="settings-label">${t('quran_reminders')}</div><div class="settings-desc">${t('quran_reminders_desc')}</div></div></div>
 	<button class="reader-mode-btn" style="margin:0" onclick="setQuranRemindersEnabled(!settings.quranReminders)">${settings.quranReminders ? t('reminders_off') : t('reminders_on')}</button>
 	</div>
-	<div class="settings-item"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">⏱️</div><div><div class="settings-label">${t('reminder_interval')}</div></div></div><select onchange="updateQuranReminderInterval(this.value)" style="padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bgc);color:var(--tx)">
+        <div class="settings-item"><div class="settings-item-right"><div class="settings-icon" style="background:rgba(26,107,74,0.1)">${svgIcon('chart')}</div><div><div class="settings-label">${t('reminder_interval')}</div></div></div><select onchange="updateQuranReminderInterval(this.value)" style="padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bgc);color:var(--tx)">
 	${[[10,'reminder_10m'],[30,'reminder_30m'],[60,'reminder_1h'],[720,'reminder_12h'],[1440,'reminder_24h']].map(([v,k])=>`<option value="${v}" ${Number(settings.quranReminderMinutes||60)===v?'selected':''}>${t(k)}</option>`).join('')}
 	</select></div>
 	<div class="settings-item" onclick="toggleAthkarSettings()">
@@ -2733,12 +2786,12 @@ if (requestToken !== tafsirLoadToken || requestLang !== currentLang || requestSo
 if (tafsirData?.ayahs) {
 renderTafsir(tafsirData);
 } else {
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('tafsir_load_error')}</div><div class="empty-state-desc">${t('tafsir_load_error_desc')}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('settings')}</div><div class="empty-state-title">${t('tafsir_load_error')}</div><div class="empty-state-desc">${t('tafsir_load_error_desc')}</div></div>`;
 }
 } catch(e) {
 if (requestToken !== tafsirLoadToken || requestLang !== currentLang || requestSource !== currentTafsirSource) return;
 console.error('Tafsir error:', e);
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-title">${t('load_fail')}</div><div class="empty-state-desc">${escapeHtml(e.message || t('retry'))}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('settings')}</div><div class="empty-state-title">${t('load_fail')}</div><div class="empty-state-desc">${escapeHtml(e.message || t('retry'))}</div></div>`;
 }
 }
 
@@ -2868,11 +2921,11 @@ html += `</div>`;
 }
 content.innerHTML = html;
 } else {
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">${t('no_results')}</div><div class="empty-state-desc">${t('try_different_words')} ${t('try_different_tafsir')}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('search')}</div><div class="empty-state-title">${t('no_results')}</div><div class="empty-state-desc">${t('try_different_words')} ${t('try_different_tafsir')}</div></div>`;
 }
 } catch(e) {
 if (searchToken !== tafsirSearchToken) return;
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-title">${t('search_error')}</div><div class="empty-state-desc">${escapeHtml(e.message || t('check_internet'))}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('settings')}</div><div class="empty-state-title">${t('search_error')}</div><div class="empty-state-desc">${escapeHtml(e.message || t('check_internet'))}</div></div>`;
 }
 }, 500);
 }
@@ -2995,7 +3048,7 @@ content.innerHTML = `
 <div class="ruqyah-categories">
 ${Object.values(ruqyahData).map(cat => `
 <div class="ruqyah-cat" onclick="openRuqyahCategory('${cat.id}')">
-<div class="ruqyah-cat-icon">${cat.icon}</div>
+<div class="ruqyah-cat-icon">${svgIcon(cat.icon)}</div>
 <div class="ruqyah-cat-info">
 <div class="ruqyah-cat-title">${getRuqyahCatTitle(cat)}</div><div class="ruqyah-cat-desc">${getRuqyahCatDesc(cat)}</div>
 </div>
@@ -3024,7 +3077,7 @@ const progress = ruqyahProgress[catId] || new Array(cat.items.length).fill(false
 const isLTR = currentLang !== 'ar';
 content.innerHTML = `
 <div class="ruqyah-header" style="background:linear-gradient(135deg,${cat.color},#8b0000)">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button class="reader-back" onclick="showRuqyahList()" aria-label="${currentLang==='ar'?'العودة إلى قائمة الرقية':currentLang==='id'?'Kembali ke daftar ruqyah':'Back to ruqyah list'}">${currentLang==='ar'?'→':'←'}</button><h3 style="flex:1;margin:0">${cat.icon} ${getRuqyahCatTitle(cat)}</h3></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><button class="reader-back" onclick="showRuqyahList()" aria-label="${currentLang==='ar'?'العودة إلى قائمة الرقية':currentLang==='id'?'Kembali ke daftar ruqyah':'Back to ruqyah list'}">${currentLang==='ar'?'→':'←'}</button><h3 style="flex:1;margin:0">${svgIcon(cat.icon)} ${getRuqyahCatTitle(cat)}</h3></div>
 <div class="meta">${getRuqyahCatDesc(cat)} • ${cat.items.length} ${t('ruqyah')}</div>
 </div>
 <div class="ruqyah-reader">
@@ -3151,7 +3204,7 @@ html += `
 });
 content.innerHTML = html;
 } else {
-content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><div class="empty-state-title">${t('no_results')}</div><div class="empty-state-desc">${t('try_different_words')}</div></div>`;
+content.innerHTML = `<div class="empty-state"><div class="empty-state-icon">${svgIcon('search')}</div><div class="empty-state-title">${t('no_results')}</div><div class="empty-state-desc">${t('try_different_words')}</div></div>`;
 }
 }, 400);
 }
@@ -3230,7 +3283,7 @@ initRuqyahPage();
 // ==================== NOTES ====================
 function renderNotes(){
  const list=document.getElementById('notesList'); if(!list)return;
- if(!notes.length){list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">📝</div><div class="empty-state-title">${t('no_notes')}</div><div class="empty-state-desc">${t('add_first_note')}</div></div>`;return;}
+ if(!notes.length){list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">${svgIcon('library')}</div><div class="empty-state-title">${t('no_notes')}</div><div class="empty-state-desc">${t('add_first_note')}</div></div>`;return;}
  list.innerHTML=notes.map(n=>`<article class="note-card"><h4>${escapeHtml(n.title||t('note_title_default'))}</h4><p>${escapeHtml(n.body||'')}</p><div class="note-actions"><small>${new Date(n.updatedAt || Date.now()).toLocaleString(currentLang==='ar'?'ar':currentLang==='id'?'id-ID':'en')}</small><button class="delete" data-note-delete="${escapeHtml(n.id)}">${t('delete_note')}</button></div></article>`).join('');
  list.querySelectorAll('[data-note-delete]').forEach(button=>button.addEventListener('click',()=>deleteNote(button.dataset.noteDelete)));
 }

@@ -162,9 +162,9 @@
         <div class="montage-fields"><label>${esc(T.fromAyah)}<input id="montageLaunchFrom" type="number" inputmode="numeric" min="1" max="${s.v}" value="${launch.from}" onchange="updateMontageLaunchRange()"></label><label>${esc(T.toAyah)}<input id="montageLaunchTo" type="number" inputmode="numeric" min="1" max="${s.v}" value="${launch.to}" onchange="updateMontageLaunchRange()"></label></div>
         <button class="montage-btn secondary" onclick="openMontageStudio('studio',true)">${esc(T.startWith)}</button></section>
       <section class="montage-panel montage-block"><h3>${esc(T.sections)}</h3><div class="montage-tiles">
-        ${[['studio','🎞️',T.sStudio,T.sStudioD],['branding','🏷️',T.sBranding,T.sBrandingD],['library','📚',T.sLibrary,T.sLibraryD]].map(x => `<button class="montage-tile" onclick="openMontageStudio('${x[0]}')"><span class="montage-tile-icon">${x[1]}</span><strong>${esc(x[2])}</strong><small>${esc(x[3])}</small></button>`).join('')}
+        ${[['studio',svgIcon('video'),T.sStudio,T.sStudioD],['branding',svgIcon('sparkle'),T.sBranding,T.sBrandingD],['library',svgIcon('library'),T.sLibrary,T.sLibraryD]].map(x => `<button class="montage-tile" onclick="openMontageStudio('${x[0]}')"><span class="montage-tile-icon">${x[1]}</span><strong>${esc(x[2])}</strong><small>${esc(x[3])}</small></button>`).join('')}
       </div></section>
-      <section class="montage-panel montage-block"><h3>🎧 ${esc(T.audioTitle)}</h3>
+      <section class="montage-panel montage-block"><h3>${svgIcon('audio')} ${esc(T.audioTitle)}</h3>
         <label>${esc(T.audioReciter)}<select id="montageLaunchReciter" onchange="changeMontageLaunchReciter(this.value)">${recs.map(r => `<option value="${esc(r.id)}" ${r.id === recId ? 'selected' : ''}>${esc(reciterLabel(r))}</option>`).join('')}</select></label>
         <div class="montage-status" id="montageLaunchAudioStatus">…</div>
         <div class="montage-hint">${esc(T.audioHint)}</div>

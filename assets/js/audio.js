@@ -105,13 +105,13 @@
     const host = el('montageAudioDownloadCard'); if (!host) return;
     const T = tx();
     if (!native() || !native().available()) {
-      host.innerHTML = `<div class="download-card montage-download-card"><div class="download-icon">🎬</div><div class="download-title">${esc(T.title)}</div><div class="download-desc">${esc(T.browserOnly)}</div></div>`;
+      host.innerHTML = `<div class="download-card montage-download-card"><div class="download-icon">${svgIcon('video')}</div><div class="download-title">${esc(T.title)}</div><div class="download-desc">${esc(T.browserOnly)}</div></div>`;
       return;
     }
     const recs = await getReciters(), current = reciterById(recs, readReciterId());
     const surahSel = Number(host.dataset.surah) || 1, scope = host.dataset.scope === 'all' ? 'all' : 'surah';
     host.innerHTML = `<div class="download-card montage-download-card">
-      <div class="download-icon">🎬</div><div class="download-title">${esc(T.title)}</div><div class="download-desc">${esc(T.desc)}</div>
+      <div class="download-icon">${svgIcon('video')}</div><div class="download-title">${esc(T.title)}</div><div class="download-desc">${esc(T.desc)}</div>
       <label class="mqa-field">${esc(T.reciter)}<select id="mqaReciter">${recs.map(r => `<option value="${esc(r.id)}" ${r.id === current.id ? 'selected' : ''}>${esc(helpers().reciterLabel(r))}</option>`).join('')}</select></label>
       <div class="mqa-stat" id="mqaStat">…</div>
       <div class="mqa-scope" role="radiogroup"><label><input type="radio" name="mqaScope" value="surah" ${scope === 'surah' ? 'checked' : ''}> ${esc(T.scopeSurah)}</label><label><input type="radio" name="mqaScope" value="all" ${scope === 'all' ? 'checked' : ''}> ${esc(T.scopeAll)}</label></div>

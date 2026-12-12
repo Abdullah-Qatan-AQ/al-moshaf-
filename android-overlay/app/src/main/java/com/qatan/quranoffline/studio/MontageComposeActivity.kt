@@ -19,11 +19,9 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.outlined.Badge
-import androidx.compose.material.icons.outlined.Gavel
 import androidx.compose.material.icons.outlined.MovieCreation
 import androidx.compose.material.icons.outlined.VideoLibrary
 import androidx.compose.material3.Icon
@@ -68,7 +66,6 @@ import com.qatan.quranoffline.studio.ui.components.ExportProgressDialog
 import com.qatan.quranoffline.studio.ui.components.VideoPlayerDialog
 import com.qatan.quranoffline.studio.ui.screens.BrandingScreen
 import com.qatan.quranoffline.studio.ui.screens.LibraryScreen
-import com.qatan.quranoffline.studio.ui.screens.LicensesScreen
 import com.qatan.quranoffline.studio.ui.screens.StudioActions
 import com.qatan.quranoffline.studio.ui.screens.StudioScreen
 import com.qatan.quranoffline.studio.ui.theme.BurnishedGold
@@ -83,7 +80,6 @@ object Routes {
     const val STUDIO = "studio"
     const val BRANDING = "branding"
     const val LIBRARY = "library"
-    const val LICENSES = "licenses"
 }
 
 private data class NavTab(
@@ -154,8 +150,7 @@ fun TilawahShortsApp(
         listOf(
             NavTab(Routes.STUDIO, R.string.tab_studio, Icons.Filled.MovieCreation, Icons.Outlined.MovieCreation),
             NavTab(Routes.BRANDING, R.string.tab_branding, Icons.Filled.Badge, Icons.Outlined.Badge),
-            NavTab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.VideoLibrary, Icons.Outlined.VideoLibrary),
-            NavTab(Routes.LICENSES, R.string.tab_licenses, Icons.Filled.Gavel, Icons.Outlined.Gavel)
+            NavTab(Routes.LIBRARY, R.string.tab_library, Icons.Filled.VideoLibrary, Icons.Outlined.VideoLibrary)
         )
     }
 
@@ -249,7 +244,7 @@ fun TilawahShortsApp(
             onCopiedAyahText = { viewModel.showStatus(studioText("تم نسخ نص الآيات والتفسير")) },
             onResetStudioDefaults = viewModel::resetStudioDefaults,
             onOpenBrandingTab = { navigateToTab(Routes.BRANDING) },
-            onOpenLicensesTab = { navigateToTab(Routes.LICENSES) }
+            onOpenLicensesTab = {},
         )
     }
 
@@ -374,7 +369,7 @@ fun TilawahShortsApp(
                             onSetLogoGlowBorder = viewModel::setLogoGlowBorder,
                             onSetLogoAnimationStyle = viewModel::setLogoAnimationStyle,
                             onSetShowChannelBadge = viewModel::setShowChannelBadge,
-                            onOpenLicensesTab = { navigateToTab(Routes.LICENSES) }
+                            onOpenLicensesTab = {}
                         )
                     }
                     composable(Routes.LIBRARY) {
@@ -387,11 +382,6 @@ fun TilawahShortsApp(
                             onDeleteShort = viewModel::deleteShort,
                             onCopiedCaption = { viewModel.showStatus(studioText("تم نسخ الوصف والهاشتاقات بنجاح")) },
                             onGoToStudio = { navigateToTab(Routes.STUDIO) }
-                        )
-                    }
-                    composable(Routes.LICENSES) {
-                        LicensesScreen(
-                            onCopiedSummary = { viewModel.showStatus(studioText("تم نسخ ملخص التراخيص والإسناد")) }
                         )
                     }
                 }

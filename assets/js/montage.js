@@ -162,7 +162,7 @@
         <div class="montage-fields"><label>${esc(T.fromAyah)}<input id="montageLaunchFrom" type="number" inputmode="numeric" min="1" max="${s.v}" value="${launch.from}" onchange="updateMontageLaunchRange()"></label><label>${esc(T.toAyah)}<input id="montageLaunchTo" type="number" inputmode="numeric" min="1" max="${s.v}" value="${launch.to}" onchange="updateMontageLaunchRange()"></label></div>
         <button class="montage-btn secondary" onclick="openMontageStudio('studio',true)">${esc(T.startWith)}</button></section>
       <section class="montage-panel montage-block"><h3>${esc(T.sections)}</h3><div class="montage-tiles">
-        ${[['studio','🎞️',T.sStudio,T.sStudioD],['branding','🏷️',T.sBranding,T.sBrandingD],['library','📚',T.sLibrary,T.sLibraryD],['licenses','📜',T.sLicenses,T.sLicensesD]].map(x => `<button class="montage-tile" onclick="openMontageStudio('${x[0]}')"><span class="montage-tile-icon">${x[1]}</span><strong>${esc(x[2])}</strong><small>${esc(x[3])}</small></button>`).join('')}
+        ${[['studio','🎞️',T.sStudio,T.sStudioD],['branding','🏷️',T.sBranding,T.sBrandingD],['library','📚',T.sLibrary,T.sLibraryD]].map(x => `<button class="montage-tile" onclick="openMontageStudio('${x[0]}')"><span class="montage-tile-icon">${x[1]}</span><strong>${esc(x[2])}</strong><small>${esc(x[3])}</small></button>`).join('')}
       </div></section>
       <section class="montage-panel montage-block"><h3>🎧 ${esc(T.audioTitle)}</h3>
         <label>${esc(T.audioReciter)}<select id="montageLaunchReciter" onchange="changeMontageLaunchReciter(this.value)">${recs.map(r => `<option value="${esc(r.id)}" ${r.id === recId ? 'selected' : ''}>${esc(reciterLabel(r))}</option>`).join('')}</select></label>
@@ -188,6 +188,13 @@
     const f = el('montageLaunchFrom'), t = el('montageLaunchTo'); if (f) f.value = launch.from; if (t) t.value = launch.to;
   };
   window.changeMontageLaunchReciter = id => { try { localStorage.setItem('mq_montage_audio_reciter', id); } catch (_) {} refreshLaunchAudioStatus(id); };
+  window.openMontageFromApp = async function () {
+    if (Native.available()) {
+      try { await Native.open({section: 'studio'}); return; }
+      catch (_) { toast(tx().openFail); return; }
+    }
+    showPage('montage');
+  };
   window.openMontageStudio = async function (section, withRange) {
     const T = tx(), btn = el('montageOpenBtn');
     try {

@@ -688,11 +688,17 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     }
                 },
                 onFailure = { err ->
+                    val userMessage = when {
+                        err.message?.contains("HTTP 404", ignoreCase = true) == true ||
+                            err.message?.contains("not found", ignoreCase = true) == true ->
+                            "تعذر العثور على بيانات الآيات حاليًا؛ تحقق من الاتصال ثم أعد المحاولة"
+                        err is java.io.IOException || err.cause is java.io.IOException ->
+                            "تعذر تحميل نص الآيات حاليًا؛ تحقق من الاتصال أو أعد المحاولة"
+                        else -> "تعذر تحميل نص الآيات حاليًا؛ تحقق من الاتصال أو أعد المحاولة"
+                    }
                     _uiState.update {
                         it.copy(
-                            ayahLoadState = AyahLoadState.Error(
-                                err.localizedMessage ?: "تأكد من اتصال الإنترنت لإحضار الآيات"
-                            )
+                            ayahLoadState = AyahLoadState.Error(userMessage)
                         )
                     }
                 }

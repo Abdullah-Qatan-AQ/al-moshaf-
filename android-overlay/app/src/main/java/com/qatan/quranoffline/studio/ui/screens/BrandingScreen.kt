@@ -419,19 +419,6 @@ fun BrandingScreen(
             }
         }
 
-        // Open Licenses Tab CTA
-        OutlinedButton(
-            onClick = onOpenLicensesTab,
-            border = BorderStroke(1.dp, SanctuaryEmerald.copy(alpha = 0.7f)),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = SanctuaryEmerald)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(studioText("الانتقال إلى قسم التراخيص والحقوق (Google Play)"), color = SanctuaryEmerald)
-        }
-
         Spacer(modifier = Modifier.height(24.dp))
     }
 }

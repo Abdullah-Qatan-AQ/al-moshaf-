@@ -806,9 +806,6 @@ private fun StudioHeaderBanner(
                 Text(stringResource(R.string.studio_header_subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                IconButton(onClick = onOpenLicensesTab, modifier = Modifier.testTag("open_licenses_button")) {
-                    Icon(Icons.Default.VerifiedUser, contentDescription = studioText("التراخيص والحقوق"), tint = SanctuaryEmerald)
-                }
                 OutlinedButton(
                     onClick = onOpenBrandingTab,
                     border = BorderStroke(1.dp, if (hasBranding) SanctuaryEmerald else BurnishedGold),

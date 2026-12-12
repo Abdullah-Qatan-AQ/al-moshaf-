@@ -77,7 +77,7 @@ object AppBridge {
     fun initialRoute(): String = when (startSection) {
         "branding" -> "branding"
         "library" -> "library"
-        "licenses" -> "licenses"
+        "licenses" -> "studio"
         else -> "studio"
     }
 

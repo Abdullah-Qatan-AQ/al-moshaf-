@@ -17,8 +17,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -164,12 +168,24 @@ fun WatermarkPreviewOverlay(
 
         Box(
             modifier = Modifier
-                .absoluteOffset(x = animatedX, y = animatedY + animFloatY)
-                .size(width = blockWidth, height = blockHeight + if (isOutroActive) 44.dp else 0.dp),
+                .then(
+                    if (isOutroActive) {
+                        Modifier
+                            .fillMaxWidth()
+                            .wrapContentHeight()
+                            .align(Alignment.Center)
+                            .offset(y = (-16).dp)
+                    } else {
+                        Modifier
+                            .absoluteOffset(x = animatedX, y = animatedY + animFloatY)
+                            .size(width = blockWidth, height = blockHeight)
+                    }
+                ),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 modifier = Modifier
+                    .then(if (isOutroActive) Modifier.fillMaxWidth(0.88f) else Modifier)
                     .scale(animScale)
                     .alpha(if (isOutroActive) 1f else brandingConfig.watermarkOpacity),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -222,9 +238,11 @@ fun WatermarkPreviewOverlay(
                         text = outroCallToAction,
                         style = MaterialTheme.typography.labelSmall.copy(
                             color = accentColor,
-                            fontSize = 9.5.sp
+                            fontSize = 9.5.sp,
+                            textAlign = TextAlign.Center
                         ),
                         maxLines = 1
+                        ,modifier = Modifier.fillMaxWidth()
                     )
                 }
             }

@@ -567,13 +567,13 @@ class ShortFrameRenderer(
         val fadeOut = ((durMs - elapsedMs) / 280f).coerceIn(0f, 1f)
         val alpha = (fadeIn * fadeOut).coerceIn(0f, 1f)
 
-        // Smooth glide of user logo from watermark position to center!
-        val glideP = easeInOutCubic((elapsedMs / 720f).coerceIn(0f, 1f))
-        if (branding.logoAnimationStyle == LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER) {
-            drawBrandingOverlay(canvas, absoluteTimeMs, outroBlend = glideP)
-        } else if (logoBitmap != null) {
-            val logoSize = 132f * s * (0.85f + 0.15f * glideP)
-            val cy = height * 0.34f
+        // The outro is an independent composition. Do not reuse the watermark
+        // position or its RTL/LTR anchor here: doing so can leave the logo in
+        // the old corner while the outro text is centered. Always place the
+        // user's logo in the outro group, inside the video frame.
+        if (logoBitmap != null) {
+            val logoSize = 132f * s
+            val cy = height * 0.28f
             drawShapedLogo(canvas, width / 2f, cy, logoSize, (255 * alpha).toInt())
         }
 

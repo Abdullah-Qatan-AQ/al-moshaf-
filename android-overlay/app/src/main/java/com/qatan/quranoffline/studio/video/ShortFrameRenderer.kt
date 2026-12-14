@@ -591,7 +591,9 @@ class ShortFrameRenderer(
             textAlign = Paint.Align.CENTER
         }
 
-        val safeWidth = (width * 0.84f).toInt().coerceAtLeast(1)
+        val outroText = listOf(branding.channelName, branding.brandTagline, config.outroCallToAction).joinToString(" ")
+        val isArabicOutro = containsArabic(outroText)
+        val safeWidth = (width * if (isArabicOutro) 0.90f else 0.84f).toInt().coerceAtLeast(1)
         var cursorY = height * 0.455f
         cursorY += drawCenteredTextBlock(canvas, "صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, cursorY, safeWidth)
         cursorY += 12f * s
@@ -601,7 +603,7 @@ class ShortFrameRenderer(
             val chPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = cairoTypeface
                 color = withAlpha(accentColor, (240 * alpha).toInt())
-                textSize = 30f * s
+                textSize = (if (isArabicOutro) 27f else 30f) * s
                 textAlign = Paint.Align.CENTER
             }
             cursorY += drawCenteredTextBlock(canvas, channel, chPaint, cursorY, safeWidth)
@@ -616,7 +618,7 @@ class ShortFrameRenderer(
 
         val cta = config.outroCallToAction.trim()
         if (cta.isNotEmpty()) {
-            drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, (width * 0.84f).toInt())
+            drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, safeWidth)
         }
     }
 
@@ -635,7 +637,7 @@ class ShortFrameRenderer(
             .obtain(text, 0, text.length, paint, blockWidth)
             .setAlignment(Layout.Alignment.ALIGN_CENTER)
             .setIncludePad(true)
-            .setTextDirection(TextDirectionHeuristics.FIRSTSTRONG_RTL)
+            .setTextDirection(if (containsArabic(text)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
             .build()
         val x = (centerX - blockWidth / 2f).coerceIn(24f * s, width - blockWidth - 24f * s)
         val maxTop = (height - layout.height - 24f * s).coerceAtLeast(24f * s)
@@ -646,6 +648,9 @@ class ShortFrameRenderer(
         canvas.restore()
         return layout.height.toFloat()
     }
+
+    private fun containsArabic(value: String): Boolean =
+        value.any { it in '\u0600'..'\u06ff' || it in '\u0750'..'\u077f' || it in '\ufb50'..'\ufdff' || it in '\ufe70'..'\ufeff' }
 
     private fun drawSurahHeader(canvas: Canvas) {
         val label = "سورة ${config.surah.arabicName}  •  ${config.reciter.arabicName}"

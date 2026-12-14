@@ -32,7 +32,7 @@ class QuranRepository(private val context: Context) {
             val pages = pageStarts[surah - 1]..pageEnds[surah - 1]
             val arabic = HashMap<Int, Pair<Int, String>>() // ayah -> (global number, text)
             for (page in pages) {
-                val rows = source.pageAyahs("ar", page) ?: continue
+                val rows = runCatching { source.pageAyahs("ar", page) }.getOrNull() ?: continue
                 for (i in 0 until rows.length()) {
                     val row = rows.getJSONObject(i)
                     val number = row.getInt("numberInSurah")
@@ -40,6 +40,22 @@ class QuranRepository(private val context: Context) {
                         arabic[number] = row.getInt("number") to row.getString("text")
                     }
                 }
+            }
+            if (arabic.size < (end - start + 1)) {
+                // Page JSON may be absent from a partial/temporary mirror. Fall back to
+                // the canonical text file used by the normal reader.
+                source.repositoryText("quran/uthmani-tanzil.txt")
+                    .lineSequence()
+                    .filter { it.isNotBlank() }
+                    .forEach { line ->
+                        val fields = line.split('|', limit = 3)
+                        if (fields.size < 3) return@forEach
+                        val lineSurah = fields[0].toIntOrNull() ?: return@forEach
+                        val number = fields[1].toIntOrNull() ?: return@forEach
+                        if (lineSurah != surah || number !in start..end) return@forEach
+                        val global = QuranCatalog.surahs.take(surah - 1).sumOf { it.ayahsCount } + number
+                        arabic[number] = global to fields[2]
+                    }
             }
             if (arabic.isEmpty()) error("لم يتم العثور على الآيات المطلوبة")
 

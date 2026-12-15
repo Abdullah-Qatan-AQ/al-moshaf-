@@ -138,7 +138,9 @@ fun WatermarkPreviewOverlay(
         val availableW = (maxWidth - blockWidth - hMargin * 2).coerceAtLeast(0.dp)
         val availableH = (maxHeight - blockHeight - topMargin - bottomMargin).coerceAtLeast(0.dp)
 
-        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.42f
+        // Slider X follows the logical Start/End direction in RTL. Mirror the
+        // physical offset so the preview and exported frames stay aligned.
+        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.42f * if (isRtl) -1f else 1f
         val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY * 0.42f
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)

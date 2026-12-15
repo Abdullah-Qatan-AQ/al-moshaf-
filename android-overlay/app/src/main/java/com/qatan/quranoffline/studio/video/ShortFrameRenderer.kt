@@ -22,6 +22,7 @@ import android.text.TextDirectionHeuristics
 import android.text.style.ForegroundColorSpan
 import androidx.core.content.res.ResourcesCompat
 import com.qatan.quranoffline.R
+import com.qatan.quranoffline.studio.AppBridge
 import com.qatan.quranoffline.studio.data.QuranCatalog
 import com.qatan.quranoffline.studio.model.AyahBracketStyle
 import com.qatan.quranoffline.studio.model.AyahContent
@@ -915,14 +916,17 @@ class ShortFrameRenderer(
         val marginTop = 60f * s
         val marginBottom = 74f * s
 
+        val startIsRight = AppBridge.isRtl
         val baseCenterX = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START ->
-                width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
+                if (startIsRight) width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
+                else marginH + maxOf(baseLogoSize, badgeWidth) / 2f
             WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END ->
-                marginH + maxOf(baseLogoSize, badgeWidth) / 2f
+                if (startIsRight) marginH + maxOf(baseLogoSize, badgeWidth) / 2f
+                else width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER ->
                 width / 2f
-        } + (branding.watermarkOffsetX * width * 0.25f)
+        } + (branding.watermarkOffsetX * width * 0.25f * if (startIsRight) -1f else 1f)
 
         val baseTopY = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> marginTop

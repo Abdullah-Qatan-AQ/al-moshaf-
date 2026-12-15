@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
@@ -113,7 +114,7 @@ fun WatermarkPreviewOverlay(
         label = "outro_logo_scale"
     )
 
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints(modifier = modifier.clipToBounds()) {
         val baseLogoDp = minOf(maxWidth, maxHeight) * brandingConfig.watermarkSizeRatio.coerceIn(0.10f, 0.30f)
         val blockWidth = (baseLogoDp + 54.dp).coerceAtMost(maxWidth * 0.72f)
         val blockHeight = baseLogoDp + (if (channelText != null) 28.dp else 4.dp)
@@ -150,12 +151,12 @@ fun WatermarkPreviewOverlay(
 
         val animatedX by animateDpAsState(
             targetValue = targetX,
-            animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessLow),
+            animationSpec = tween(durationMillis = 220),
             label = "logo_pos_x"
         )
         val animatedY by animateDpAsState(
             targetValue = targetY,
-            animationSpec = spring(dampingRatio = 0.74f, stiffness = Spring.StiffnessLow),
+            animationSpec = tween(durationMillis = 220),
             label = "logo_pos_y"
         )
 

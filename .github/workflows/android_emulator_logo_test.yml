@@ -1,0 +1,121 @@
+name: Android emulator logo test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator-logo-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          accept-android-sdk-licenses: true
+
+      - name: Install dependencies and prepare Android app
+        run: |
+          set -euo pipefail
+          npm ci
+          mkdir -p www
+          cp index.html LICENSE THIRD_PARTY_NOTICES.md CONTENT_LICENSE_AUDIT.md PRIVACY_POLICY.md TERMS_OF_USE.md QURAN_AUDIO.md www/
+          cp -R LICENSES www/LICENSES
+          cp -R assets www/assets
+          npx cap add android
+          npx cap sync android
+          python3 scripts/integrate_studio_android.py
+          python3 scripts/configure_capacitor_android.py
+          python3 scripts/integrate_studio_android.py --verify
+          npx cap copy android
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Run Arabic logo test on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          force-avd-creation: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            APK=android/app/build/outputs/apk/debug/app-debug.apk
+            adb install -r "$APK"
+            adb push icon.png /sdcard/Pictures/test-logo.png
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/test-logo.png || true
+            adb shell am start -n com.qatan.quranoffline/com.qatan.quranoffline.studio.MontageComposeActivity --es lang ar --es section branding
+            sleep 8
+            adb exec-out screencap -p > /tmp/branding-before-logo.png
+            adb shell uiautomator dump /sdcard/window-before.xml >/dev/null || true
+            adb shell cat /sdcard/window-before.xml > /tmp/window-before.xml || true
+            python3 - <<'PY'
+            import subprocess, xml.etree.ElementTree as ET
+            xml = subprocess.check_output(['adb','exec-out','cat','/sdcard/window-before.xml'], text=True)
+            root = ET.fromstring(xml)
+            for node in root.iter('node'):
+                if node.attrib.get('text') == 'تعديل الشعار':
+                    b = node.attrib['bounds'].replace('][', ',').replace('[','').replace(']','').split(',')
+                    x = (int(b[0]) + int(b[2])) // 2
+                    y = (int(b[1]) + int(b[3])) // 2
+                    subprocess.check_call(['adb','shell','input','tap',str(x),str(y)])
+                    break
+            PY
+            sleep 4
+            adb exec-out screencap -p > /tmp/logo-picker.png
+            adb shell uiautomator dump /sdcard/window-picker.xml >/dev/null || true
+            adb shell cat /sdcard/window-picker.xml > /tmp/window-picker.xml || true
+            python3 - <<'PY'
+            import subprocess, xml.etree.ElementTree as ET
+            xml = subprocess.check_output(['adb','exec-out','cat','/sdcard/window-picker.xml'], text=True)
+            root = ET.fromstring(xml)
+            for node in root.iter('node'):
+                text = node.attrib.get('text','')
+                desc = node.attrib.get('content-desc','')
+                if 'test-logo' in text or 'Pictures' in text or 'صور' in text:
+                    b = node.attrib.get('bounds','').replace('][', ',').replace('[','').replace(']','').split(',')
+                    if len(b) == 4:
+                        x = (int(b[0]) + int(b[2])) // 2
+                        y = (int(b[1]) + int(b[3])) // 2
+                        subprocess.run(['adb','shell','input','tap',str(x),str(y)], check=False)
+                        break
+            PY
+            sleep 5
+            adb exec-out screencap -p > /tmp/branding-after-logo.png
+            adb shell uiautomator dump /sdcard/window-after.xml >/dev/null || true
+            adb shell cat /sdcard/window-after.xml > /tmp/window-after.xml || true
+
+      - name: Upload emulator screenshots and UI dumps
+        uses: actions/upload-artifact@v4
+        with:
+          name: arabic-logo-emulator-test
+          path: |
+            /tmp/branding-before-logo.png
+            /tmp/logo-picker.png
+            /tmp/branding-after-logo.png
+            /tmp/window-before.xml
+            /tmp/window-picker.xml
+            /tmp/window-after.xml
+          if-no-files-found: error
+          retention-days: 7

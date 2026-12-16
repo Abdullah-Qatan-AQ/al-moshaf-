@@ -22,7 +22,6 @@ import android.text.TextDirectionHeuristics
 import android.text.style.ForegroundColorSpan
 import androidx.core.content.res.ResourcesCompat
 import com.qatan.quranoffline.R
-import com.qatan.quranoffline.studio.AppBridge
 import com.qatan.quranoffline.studio.data.QuranCatalog
 import com.qatan.quranoffline.studio.model.AyahBracketStyle
 import com.qatan.quranoffline.studio.model.AyahContent
@@ -916,7 +915,9 @@ class ShortFrameRenderer(
         val marginTop = 60f * s
         val marginBottom = 74f * s
 
-        val startIsRight = AppBridge.isRtl
+        // Keep logo placement physical and language-independent. Arabic must
+        // follow the same path as English and Indonesian during export.
+        val startIsRight = false
         val baseCenterX = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START ->
                 if (startIsRight) width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
@@ -926,7 +927,7 @@ class ShortFrameRenderer(
                 else width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER ->
                 width / 2f
-        } + (branding.watermarkOffsetX * width * 0.25f * if (startIsRight) -1f else 1f)
+        } + (branding.watermarkOffsetX * width * 0.25f)
 
         val baseTopY = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> marginTop

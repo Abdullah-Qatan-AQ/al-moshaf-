@@ -38,9 +38,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -94,7 +92,6 @@ fun WatermarkPreviewOverlay(
         label = "logo_glow_alpha"
     )
 
-    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val clipShape = when (brandingConfig.logoShape) {
         LogoShape.ROUNDED -> RoundedCornerShape(12.dp)
         LogoShape.CIRCLE -> CircleShape
@@ -120,7 +117,9 @@ fun WatermarkPreviewOverlay(
         val blockHeight = baseLogoDp + (if (channelText != null) 28.dp else 4.dp)
 
         // Resolve horizontal & vertical anchor fraction inside physical box
-        val startIsRight = isRtl
+        // Logo placement is physical rather than language-directional. Keep
+        // Arabic on the same LTR placement path as English and Indonesian.
+        val startIsRight = false
         val rawXFraction = when (effectivePos) {
             WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START -> if (startIsRight) 1f else 0f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER -> 0.5f
@@ -139,9 +138,7 @@ fun WatermarkPreviewOverlay(
         val availableW = (maxWidth - blockWidth - hMargin * 2).coerceAtLeast(0.dp)
         val availableH = (maxHeight - blockHeight - topMargin - bottomMargin).coerceAtLeast(0.dp)
 
-        // Slider X follows the logical Start/End direction in RTL. Mirror the
-        // physical offset so the preview and exported frames stay aligned.
-        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.42f * if (isRtl) -1f else 1f
+        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.42f
         val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY * 0.42f
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)

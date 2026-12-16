@@ -90,6 +90,7 @@ fun BrandingScreen(
     onUpdateOpacity: (Float) -> Unit,
     onUpdateSize: (Float) -> Unit,
     onUpdateOffsets: (Float, Float) -> Unit,
+    onDragOffsets: ((Float, Float) -> Unit)? = null,
     onSetLogoShape: (LogoShape) -> Unit,
     onSetLogoGlowBorder: (Boolean) -> Unit,
     onSetLogoAnimationStyle: (LogoAnimationStyle) -> Unit,
@@ -173,9 +174,18 @@ fun BrandingScreen(
                 brandingConfig = brandingConfig,
                 isOutroActive = previewOutroGlide,
                 outroCallToAction = brandingConfig.brandTagline.ifBlank { studioText("اشترك في القناة") },
+                onDragOffsets = onDragOffsets,
                 modifier = Modifier.fillMaxSize()
             )
         }
+
+        Text(
+            text = studioText("اسحب الشعار بإصبعك داخل إطار الفيديو لاختيار مكانه بحرية"),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
 
         FilterChip(
             selected = previewOutroGlide,

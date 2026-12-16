@@ -365,6 +365,7 @@ fun TilawahShortsApp(
                             onUpdateOpacity = viewModel::updateWatermarkOpacity,
                             onUpdateSize = viewModel::updateWatermarkSize,
                             onUpdateOffsets = viewModel::updateWatermarkOffsets,
+                            onDragOffsets = viewModel::updateWatermarkOffsets,
                             onSetLogoShape = viewModel::setLogoShape,
                             onSetLogoGlowBorder = viewModel::setLogoGlowBorder,
                             onSetLogoAnimationStyle = viewModel::setLogoAnimationStyle,

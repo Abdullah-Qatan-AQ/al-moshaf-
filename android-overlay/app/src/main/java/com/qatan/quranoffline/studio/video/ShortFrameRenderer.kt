@@ -915,9 +915,10 @@ class ShortFrameRenderer(
         val marginTop = 60f * s
         val marginBottom = 74f * s
 
-        // Keep logo placement physical and language-independent. Arabic must
-        // follow the same path as English and Indonesian during export.
-        val startIsRight = false
+        // Keep logo placement physical and language-independent. The position
+        // labels describe the actual video frame: START is the right edge and
+        // END is the left edge, regardless of the UI layout direction.
+        val startIsRight = true
         val baseCenterX = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START ->
                 if (startIsRight) width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f

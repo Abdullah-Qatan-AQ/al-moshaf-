@@ -24,11 +24,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,8 +60,12 @@ fun WatermarkPreviewOverlay(
     accentColor: Color = VideoGold,
     isOutroActive: Boolean = false,
     outroCallToAction: String = "",
+    onDragOffsets: ((Float, Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val currentOffsetX by rememberUpdatedState(brandingConfig.watermarkOffsetX)
+    val currentOffsetY by rememberUpdatedState(brandingConfig.watermarkOffsetY)
+    val currentOnDragOffsets by rememberUpdatedState(onDragOffsets)
     val hasLogo = brandingConfig.logoPath != null
     val channelText = brandingConfig.channelName.trim()
         .takeIf { brandingConfig.showChannelBadge && it.isNotEmpty() }
@@ -116,14 +124,12 @@ fun WatermarkPreviewOverlay(
         val blockWidth = (baseLogoDp + 54.dp).coerceAtMost(maxWidth * 0.72f)
         val blockHeight = baseLogoDp + (if (channelText != null) 28.dp else 4.dp)
 
-        // Resolve horizontal & vertical anchor fraction inside physical box
-        // Logo placement is physical rather than language-directional. Keep
-        // Arabic on the same LTR placement path as English and Indonesian.
-        val startIsRight = false
+        // Resolve anchors in the physical video frame. The labels are physical
+        // positions ("top right" and "top left"), not layout-direction anchors.
         val rawXFraction = when (effectivePos) {
-            WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START -> if (startIsRight) 1f else 0f
+            WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START -> 1f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER -> 0.5f
-            WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> if (startIsRight) 0f else 1f
+            WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> 0f
         }
         val rawYFraction = when (effectivePos) {
             WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 0f
@@ -138,8 +144,10 @@ fun WatermarkPreviewOverlay(
         val availableW = (maxWidth - blockWidth - hMargin * 2).coerceAtLeast(0.dp)
         val availableH = (maxHeight - blockHeight - topMargin - bottomMargin).coerceAtLeast(0.dp)
 
-        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.42f
-        val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY * 0.42f
+        // Keep this scale identical to ShortFrameRenderer so preview and export
+        // use the same coordinate system.
+        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.25f
+        val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY * 0.25f
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)
             .coerceIn(4.dp, (maxWidth - blockWidth - 4.dp).coerceAtLeast(4.dp))
@@ -168,6 +176,18 @@ fun WatermarkPreviewOverlay(
 
         Box(
             modifier = Modifier
+                .then(
+                    if (!isOutroActive && onDragOffsets != null) {
+                        Modifier.pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val nextX = currentOffsetX + dragAmount.x / constraints.maxWidth.toFloat() / 0.25f
+                                val nextY = currentOffsetY + dragAmount.y / constraints.maxHeight.toFloat() / 0.25f
+                                currentOnDragOffsets?.invoke(nextX, nextY)
+                            }
+                        }
+                    } else Modifier
+                )
                 .then(
                     if (isOutroActive) {
                         Modifier

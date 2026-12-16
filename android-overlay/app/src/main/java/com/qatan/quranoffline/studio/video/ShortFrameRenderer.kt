@@ -928,14 +928,14 @@ class ShortFrameRenderer(
                 else width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER ->
                 width / 2f
-        } + (branding.watermarkOffsetX * width * 0.25f)
+        } + (branding.watermarkOffsetX * width)
 
         val baseTopY = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> marginTop
             WatermarkPosition.CENTER -> (height - totalHeight) / 2f
             WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END ->
                 height - marginBottom - totalHeight
-        } + (branding.watermarkOffsetY * height * 0.25f)
+        } + (branding.watermarkOffsetY * height)
 
         val safeCenterX = baseCenterX.coerceIn(
             marginH + maxOf(baseLogoSize, badgeWidth) / 2f,

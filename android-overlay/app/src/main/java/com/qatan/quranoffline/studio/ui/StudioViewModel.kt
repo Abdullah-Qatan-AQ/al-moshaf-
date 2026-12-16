@@ -905,8 +905,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun updateWatermarkOffsets(offsetX: Float, offsetY: Float) {
         saveBranding(
             _uiState.value.brandingConfig.copy(
-                watermarkOffsetX = offsetX.coerceIn(-0.35f, 0.35f),
-                watermarkOffsetY = offsetY.coerceIn(-0.35f, 0.35f)
+                watermarkOffsetX = offsetX.coerceIn(-1.5f, 1.5f),
+                watermarkOffsetY = offsetY.coerceIn(-1.5f, 1.5f)
             )
         )
     }

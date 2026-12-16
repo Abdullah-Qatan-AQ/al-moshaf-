@@ -118,13 +118,27 @@ fun WatermarkPreviewOverlay(
         label = "outro_logo_scale"
     )
 
-    BoxWithConstraints(modifier = modifier.clipToBounds()) {
+    BoxWithConstraints(
+        modifier = modifier
+            .clipToBounds()
+            .then(
+                if (!isOutroActive && onDragOffsets != null) {
+                    Modifier.pointerInput(Unit) {
+                        detectDragGestures { _, dragAmount ->
+                            val nextX = currentOffsetX + dragAmount.x / constraints.maxWidth.toFloat()
+                            val nextY = currentOffsetY + dragAmount.y / constraints.maxHeight.toFloat()
+                            currentOnDragOffsets?.invoke(nextX, nextY)
+                        }
+                    }
+                } else Modifier
+            )
+    ) {
         val baseLogoDp = minOf(maxWidth, maxHeight) * brandingConfig.watermarkSizeRatio.coerceIn(0.10f, 0.30f)
         val blockWidth = (baseLogoDp + 54.dp).coerceAtMost(maxWidth * 0.72f)
         val blockHeight = baseLogoDp + (if (channelText != null) 28.dp else 4.dp)
 
-        // Resolve anchors in the physical video frame. The labels are physical
-        // positions ("top right" and "top left"), not layout-direction anchors.
+        // Keep legacy anchor values for existing saved configurations. Once the
+        // user drags, the full-frame offset becomes the source of truth.
         val rawXFraction = when (effectivePos) {
             WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START -> 1f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER -> 0.5f
@@ -143,10 +157,11 @@ fun WatermarkPreviewOverlay(
         val availableW = (maxWidth - blockWidth - hMargin * 2).coerceAtLeast(0.dp)
         val availableH = (maxHeight - blockHeight - topMargin - bottomMargin).coerceAtLeast(0.dp)
 
-        // Keep this scale identical to ShortFrameRenderer so preview and export
-        // use the same coordinate system.
-        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX * 0.25f
-        val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY * 0.25f
+        // The offset is normalized to the entire visible video frame. This is
+        // deliberately not limited to a small slider range: dragging anywhere
+        // in the frame must move the logo by the same physical distance.
+        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX
+        val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)
             .coerceIn(4.dp, (maxWidth - blockWidth - 4.dp).coerceAtLeast(4.dp))
@@ -175,17 +190,6 @@ fun WatermarkPreviewOverlay(
 
         Box(
             modifier = Modifier
-                .then(
-                    if (!isOutroActive && onDragOffsets != null) {
-                        Modifier.pointerInput(Unit) {
-                            detectDragGestures { _, dragAmount ->
-                                val nextX = currentOffsetX + dragAmount.x / constraints.maxWidth.toFloat() / 0.25f
-                                val nextY = currentOffsetY + dragAmount.y / constraints.maxHeight.toFloat() / 0.25f
-                                currentOnDragOffsets?.invoke(nextX, nextY)
-                            }
-                        }
-                    } else Modifier
-                )
                 .then(
                     if (isOutroActive) {
                         Modifier

@@ -32,14 +32,12 @@ import androidx.compose.material.icons.filled.Animation
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.PhotoLibrary
-import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -67,7 +65,6 @@ import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.model.BrandingConfig
 import com.qatan.quranoffline.studio.model.LogoAnimationStyle
 import com.qatan.quranoffline.studio.model.LogoShape
-import com.qatan.quranoffline.studio.model.WatermarkPosition
 import com.qatan.quranoffline.studio.ui.components.WatermarkPreviewOverlay
 import com.qatan.quranoffline.studio.ui.theme.AmiriFontFamily
 import com.qatan.quranoffline.studio.ui.theme.BurnishedGold
@@ -86,10 +83,8 @@ fun BrandingScreen(
     onUpdateBrandTagline: (String) -> Unit,
     onUpdateLogoFromUri: (Uri) -> Unit,
     onRemoveLogo: () -> Unit,
-    onUpdatePosition: (WatermarkPosition) -> Unit,
     onUpdateOpacity: (Float) -> Unit,
     onUpdateSize: (Float) -> Unit,
-    onUpdateOffsets: (Float, Float) -> Unit,
     onDragOffsets: ((Float, Float) -> Unit)? = null,
     onSetLogoShape: (LogoShape) -> Unit,
     onSetLogoGlowBorder: (Boolean) -> Unit,
@@ -367,25 +362,6 @@ fun BrandingScreen(
                     }
                 }
 
-                Text(studioText("موقع الشعار على الفيديو"), style = MaterialTheme.typography.titleSmall, color = BurnishedGold)
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    WatermarkPosition.entries.forEach { pos ->
-                        FilterChip(
-                            selected = brandingConfig.watermarkPosition == pos,
-                            onClick = { onUpdatePosition(pos) },
-                            label = { Text(studioText(pos.labelAr)) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = BurnishedGold
-                            )
-                        )
-                    }
-                }
-
                 Text(studioText("حجم الشعار (${(brandingConfig.watermarkSizeRatio * 100).toInt()}%)"), style = MaterialTheme.typography.labelMedium, color = WarmIvory)
                 Slider(
                     value = brandingConfig.watermarkSizeRatio,
@@ -402,30 +378,6 @@ fun BrandingScreen(
                     colors = SliderDefaults.colors(thumbColor = BurnishedGold, activeTrackColor = BurnishedGold)
                 )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(studioText("إزاحة دقيقة لموقع الشعار (أفقي / عمودي)"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (brandingConfig.watermarkOffsetX != 0f || brandingConfig.watermarkOffsetY != 0f) {
-                        IconButton(onClick = { onUpdateOffsets(0f, 0f) }) {
-                            Icon(Icons.Default.RestartAlt, contentDescription = studioText("إعادة ضبط الموقع"), tint = BurnishedGold)
-                        }
-                    }
-                }
-                Slider(
-                    value = brandingConfig.watermarkOffsetX,
-                    onValueChange = { onUpdateOffsets(it, brandingConfig.watermarkOffsetY) },
-                    valueRange = -0.35f..0.35f,
-                    colors = SliderDefaults.colors(thumbColor = SanctuaryEmerald, activeTrackColor = SanctuaryEmerald)
-                )
-                Slider(
-                    value = brandingConfig.watermarkOffsetY,
-                    onValueChange = { onUpdateOffsets(brandingConfig.watermarkOffsetX, it) },
-                    valueRange = -0.35f..0.35f,
-                    colors = SliderDefaults.colors(thumbColor = SanctuaryEmerald, activeTrackColor = SanctuaryEmerald)
-                )
             }
         }
 

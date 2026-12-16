@@ -125,8 +125,8 @@ fun WatermarkPreviewOverlay(
                 if (!isOutroActive && onDragOffsets != null) {
                     Modifier.pointerInput(Unit) {
                         detectDragGestures { _, dragAmount ->
-                            val nextX = currentOffsetX + dragAmount.x / constraints.maxWidth.toFloat()
-                            val nextY = currentOffsetY + dragAmount.y / constraints.maxHeight.toFloat()
+                            val nextX = currentOffsetX + dragAmount.x / size.width.toFloat().coerceAtLeast(1f)
+                            val nextY = currentOffsetY + dragAmount.y / size.height.toFloat().coerceAtLeast(1f)
                             currentOnDragOffsets?.invoke(nextX, nextY)
                         }
                     }

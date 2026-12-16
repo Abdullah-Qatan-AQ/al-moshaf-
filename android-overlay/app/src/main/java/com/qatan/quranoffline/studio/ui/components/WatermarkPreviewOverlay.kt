@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -179,8 +178,7 @@ fun WatermarkPreviewOverlay(
                 .then(
                     if (!isOutroActive && onDragOffsets != null) {
                         Modifier.pointerInput(Unit) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
+                            detectDragGestures { _, dragAmount ->
                                 val nextX = currentOffsetX + dragAmount.x / constraints.maxWidth.toFloat() / 0.25f
                                 val nextY = currentOffsetY + dragAmount.y / constraints.maxHeight.toFloat() / 0.25f
                                 currentOnDragOffsets?.invoke(nextX, nextY)

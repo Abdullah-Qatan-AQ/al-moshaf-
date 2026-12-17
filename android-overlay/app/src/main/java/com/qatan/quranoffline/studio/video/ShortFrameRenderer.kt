@@ -916,6 +916,7 @@ class ShortFrameRenderer(
         val totalHeight = baseLogoSize + spacing + (if (channelText != null) badgeHeight else 0f)
         val marginTop = 2f * s
         val marginBottom = 2f * s
+        val logoOrBadgeWidth = if (hasLogo) baseLogoSize else badgeWidth
 
         // Keep logo placement physical and language-independent. The position
         // labels describe the actual video frame: START is the right edge and
@@ -923,11 +924,11 @@ class ShortFrameRenderer(
         val startIsRight = true
         val baseCenterX = when (branding.watermarkPosition) {
             WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START ->
-                if (startIsRight) width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
-                else marginH + maxOf(baseLogoSize, badgeWidth) / 2f
+                if (startIsRight) width - marginH - logoOrBadgeWidth / 2f
+                else marginH + logoOrBadgeWidth / 2f
             WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END ->
-                if (startIsRight) marginH + maxOf(baseLogoSize, badgeWidth) / 2f
-                else width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
+                if (startIsRight) marginH + logoOrBadgeWidth / 2f
+                else width - marginH - logoOrBadgeWidth / 2f
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER ->
                 width / 2f
         } + (branding.watermarkOffsetX * width)
@@ -940,8 +941,8 @@ class ShortFrameRenderer(
         } + (branding.watermarkOffsetY * height)
 
         val safeCenterX = baseCenterX.coerceIn(
-            marginH + maxOf(baseLogoSize, badgeWidth) / 2f,
-            width - marginH - maxOf(baseLogoSize, badgeWidth) / 2f
+            marginH + logoOrBadgeWidth / 2f,
+            width - marginH - logoOrBadgeWidth / 2f
         )
         val safeTopY = baseTopY.coerceIn(marginTop, (height - marginBottom - totalHeight).coerceAtLeast(marginTop))
 

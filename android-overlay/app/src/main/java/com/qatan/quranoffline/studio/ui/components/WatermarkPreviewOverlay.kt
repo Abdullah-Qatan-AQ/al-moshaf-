@@ -194,7 +194,17 @@ fun WatermarkPreviewOverlay(
         val extraY = if (isOutroActive) (-16).dp else maxHeight * dragOffsetY
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)
-            .coerceIn(edgeInset, (maxWidth - blockWidth - edgeInset).coerceAtLeast(edgeInset))
+            .let { blockX ->
+                // The column is wider than the image when the channel badge is
+                // present. Allow that invisible badge slack to extend outside
+                // the frame so the actual logo can reach both video edges.
+                val logoSlack = ((blockWidth - baseLogoDp) / 2f).coerceAtLeast(0.dp)
+                blockX.coerceIn(
+                    edgeInset - logoSlack,
+                    (maxWidth - baseLogoDp - edgeInset - logoSlack)
+                        .coerceAtLeast(edgeInset - logoSlack)
+                )
+            }
         val targetY = (topMargin + availableH * rawYFraction + extraY)
             .coerceIn(edgeInset, (maxHeight - blockHeight - edgeInset).coerceAtLeast(edgeInset))
 

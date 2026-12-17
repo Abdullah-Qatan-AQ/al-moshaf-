@@ -29,8 +29,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
@@ -65,9 +70,16 @@ fun WatermarkPreviewOverlay(
     onDragOffsets: ((Float, Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val currentOffsetX by rememberUpdatedState(brandingConfig.watermarkOffsetX)
-    val currentOffsetY by rememberUpdatedState(brandingConfig.watermarkOffsetY)
     val currentOnDragOffsets by rememberUpdatedState(onDragOffsets)
+    var dragOffsetX by remember { mutableFloatStateOf(brandingConfig.watermarkOffsetX) }
+    var dragOffsetY by remember { mutableFloatStateOf(brandingConfig.watermarkOffsetY) }
+    var isDragging by remember { mutableStateOf(false) }
+    LaunchedEffect(brandingConfig.watermarkOffsetX, brandingConfig.watermarkOffsetY) {
+        if (!isDragging) {
+            dragOffsetX = brandingConfig.watermarkOffsetX
+            dragOffsetY = brandingConfig.watermarkOffsetY
+        }
+    }
     val hasLogo = brandingConfig.logoPath != null
     val channelText = brandingConfig.channelName.trim()
         .takeIf { brandingConfig.showChannelBadge && it.isNotEmpty() }
@@ -128,10 +140,20 @@ fun WatermarkPreviewOverlay(
                 .then(
                     if (!isOutroActive && onDragOffsets != null) {
                         Modifier.pointerInput(Unit) {
-                            detectDragGestures { _, dragAmount ->
-                                val nextX = currentOffsetX + dragAmount.x / size.width.toFloat().coerceAtLeast(1f)
-                                val nextY = currentOffsetY + dragAmount.y / size.height.toFloat().coerceAtLeast(1f)
-                                currentOnDragOffsets?.invoke(nextX, nextY)
+                            detectDragGestures(
+                                onDragStart = { isDragging = true },
+                                onDragEnd = {
+                                    isDragging = false
+                                    currentOnDragOffsets?.invoke(dragOffsetX, dragOffsetY)
+                                },
+                                onDragCancel = {
+                                    isDragging = false
+                                    dragOffsetX = brandingConfig.watermarkOffsetX
+                                    dragOffsetY = brandingConfig.watermarkOffsetY
+                                }
+                            ) { _, dragAmount ->
+                                dragOffsetX += dragAmount.x / size.width.toFloat().coerceAtLeast(1f)
+                                dragOffsetY += dragAmount.y / size.height.toFloat().coerceAtLeast(1f)
                             }
                         }
                     } else Modifier
@@ -168,8 +190,8 @@ fun WatermarkPreviewOverlay(
         // The offset is normalized to the entire visible video frame. This is
         // deliberately not limited to a small slider range: dragging anywhere
         // in the frame must move the logo by the same physical distance.
-        val extraX = if (isOutroActive) 0.dp else maxWidth * brandingConfig.watermarkOffsetX
-        val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY
+        val extraX = if (isOutroActive) 0.dp else maxWidth * dragOffsetX
+        val extraY = if (isOutroActive) (-16).dp else maxHeight * dragOffsetY
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)
             .coerceIn(edgeInset, (maxWidth - blockWidth - edgeInset).coerceAtLeast(edgeInset))

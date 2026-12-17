@@ -51,6 +51,7 @@ import com.qatan.quranoffline.studio.video.QuranVideoExporter
 import com.qatan.quranoffline.studio.video.ShortFrameRenderer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -98,6 +99,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private var fetchAyahsJob: Job? = null
     private var exportJob: Job? = null
     private var previewPrepareJob: Job? = null
+    private var brandingSaveJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -903,12 +905,19 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun updateWatermarkOffsets(offsetX: Float, offsetY: Float) {
-        saveBranding(
-            _uiState.value.brandingConfig.copy(
-                watermarkOffsetX = offsetX.coerceIn(-1.5f, 1.5f),
-                watermarkOffsetY = offsetY.coerceIn(-1.5f, 1.5f)
-            )
+        // Drag events arrive many times per second. Update Compose state
+        // immediately, but do not start a DataStore write for every pixel;
+        // that makes the finger movement stutter on slower devices.
+        val config = _uiState.value.brandingConfig.copy(
+            watermarkOffsetX = offsetX.coerceIn(-1.5f, 1.5f),
+            watermarkOffsetY = offsetY.coerceIn(-1.5f, 1.5f)
         )
+        _uiState.update { it.copy(brandingConfig = config) }
+        brandingSaveJob?.cancel()
+        brandingSaveJob = viewModelScope.launch {
+            delay(250L)
+            prefsRepository.saveBranding(config)
+        }
     }
 
     fun setLogoShape(shape: LogoShape) {

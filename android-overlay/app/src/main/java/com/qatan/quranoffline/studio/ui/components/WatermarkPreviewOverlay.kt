@@ -154,9 +154,13 @@ fun WatermarkPreviewOverlay(
             WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> 1f
         }
 
-        val hMargin = 12.dp
-        val topMargin = 14.dp
-        val bottomMargin = if (isOutroActive) 24.dp else 46.dp
+        // The preview is the complete video frame. Keep only a tiny physical
+        // inset so the logo remains visible at the edge; do not reserve large
+        // UI-safe margins that make strips of the video unreachable.
+        val edgeInset = 2.dp
+        val hMargin = edgeInset
+        val topMargin = edgeInset
+        val bottomMargin = edgeInset
 
         val availableW = (maxWidth - blockWidth - hMargin * 2).coerceAtLeast(0.dp)
         val availableH = (maxHeight - blockHeight - topMargin - bottomMargin).coerceAtLeast(0.dp)
@@ -168,9 +172,9 @@ fun WatermarkPreviewOverlay(
         val extraY = if (isOutroActive) (-16).dp else maxHeight * brandingConfig.watermarkOffsetY
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)
-            .coerceIn(4.dp, (maxWidth - blockWidth - 4.dp).coerceAtLeast(4.dp))
+            .coerceIn(edgeInset, (maxWidth - blockWidth - edgeInset).coerceAtLeast(edgeInset))
         val targetY = (topMargin + availableH * rawYFraction + extraY)
-            .coerceIn(4.dp, (maxHeight - blockHeight - 4.dp).coerceAtLeast(4.dp))
+            .coerceIn(edgeInset, (maxHeight - blockHeight - edgeInset).coerceAtLeast(edgeInset))
 
         val animatedX by animateDpAsState(
             targetValue = targetX,

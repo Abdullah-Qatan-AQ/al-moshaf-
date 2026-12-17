@@ -905,15 +905,17 @@ class ShortFrameRenderer(
         val textWidth = channelText?.let { channelTextPaint.measureText(it) } ?: 0f
         val badgePaddingH = 24f * s
         val badgeHeight = 44f * s
-        val marginH = 42f * s
+        // The watermark may be placed across the complete video frame. Only
+        // keep a tiny inset so its pixels are not clipped at the edge.
+        val marginH = 2f * s
         val badgeWidth = if (channelText != null) {
             (textWidth + badgePaddingH * 2f).coerceAtMost(width - marginH * 2f)
         } else 0f
 
         val spacing = if (hasLogo && channelText != null) 10f * s else 0f
         val totalHeight = baseLogoSize + spacing + (if (channelText != null) badgeHeight else 0f)
-        val marginTop = 60f * s
-        val marginBottom = 74f * s
+        val marginTop = 2f * s
+        val marginBottom = 2f * s
 
         // Keep logo placement physical and language-independent. The position
         // labels describe the actual video frame: START is the right edge and

@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +42,9 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -118,21 +121,22 @@ fun WatermarkPreviewOverlay(
         label = "outro_logo_scale"
     )
 
-    BoxWithConstraints(
-        modifier = modifier
-            .clipToBounds()
-            .then(
-                if (!isOutroActive && onDragOffsets != null) {
-                    Modifier.pointerInput(Unit) {
-                        detectDragGestures { _, dragAmount ->
-                            val nextX = currentOffsetX + dragAmount.x / size.width.toFloat().coerceAtLeast(1f)
-                            val nextY = currentOffsetY + dragAmount.y / size.height.toFloat().coerceAtLeast(1f)
-                            currentOnDragOffsets?.invoke(nextX, nextY)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        BoxWithConstraints(
+            modifier = modifier
+                .clipToBounds()
+                .then(
+                    if (!isOutroActive && onDragOffsets != null) {
+                        Modifier.pointerInput(Unit) {
+                            detectDragGestures { _, dragAmount ->
+                                val nextX = currentOffsetX + dragAmount.x / size.width.toFloat().coerceAtLeast(1f)
+                                val nextY = currentOffsetY + dragAmount.y / size.height.toFloat().coerceAtLeast(1f)
+                                currentOnDragOffsets?.invoke(nextX, nextY)
+                            }
                         }
-                    }
-                } else Modifier
-            )
-    ) {
+                    } else Modifier
+                )
+        ) {
         val baseLogoDp = minOf(maxWidth, maxHeight) * brandingConfig.watermarkSizeRatio.coerceIn(0.10f, 0.30f)
         val blockWidth = (baseLogoDp + 54.dp).coerceAtMost(maxWidth * 0.72f)
         val blockHeight = baseLogoDp + (if (channelText != null) 28.dp else 4.dp)
@@ -268,6 +272,7 @@ fun WatermarkPreviewOverlay(
                     )
                 }
             }
+        }
         }
     }
 }

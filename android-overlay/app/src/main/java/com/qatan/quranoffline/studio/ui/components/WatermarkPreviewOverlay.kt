@@ -176,16 +176,10 @@ fun WatermarkPreviewOverlay(
         val targetY = (topMargin + availableH * rawYFraction + extraY)
             .coerceIn(edgeInset, (maxHeight - blockHeight - edgeInset).coerceAtLeast(edgeInset))
 
-        val animatedX by animateDpAsState(
-            targetValue = targetX,
-            animationSpec = tween(durationMillis = 220),
-            label = "logo_pos_x"
-        )
-        val animatedY by animateDpAsState(
-            targetValue = targetY,
-            animationSpec = tween(durationMillis = 220),
-            label = "logo_pos_y"
-        )
+        // Do not animate position while dragging: a long tween makes the logo
+        // lag behind the finger and makes the control feel heavy.
+        val animatedX = targetX
+        val animatedY = targetY
 
         val animScale = when (brandingConfig.logoAnimationStyle) {
             LogoAnimationStyle.PULSE_GLOW -> pulseScale * animatedOutroScale

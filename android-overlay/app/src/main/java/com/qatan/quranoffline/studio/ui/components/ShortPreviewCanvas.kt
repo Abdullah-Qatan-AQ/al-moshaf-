@@ -597,7 +597,8 @@ fun ShortPreviewCard(
                         modifier = Modifier
                             .align(sadaqaAlignment)
                             .padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (videoConfig.showOutroSadaqa) {
                             Text(
@@ -605,6 +606,33 @@ fun ShortPreviewCard(
                                 fontFamily = quranFontFamily,
                                 fontSize = 19.sp,
                                 color = accentColor,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        brandingConfig.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
+                            Text(
+                                text = channel,
+                                fontFamily = CairoFontFamily,
+                                fontSize = 13.sp,
+                                color = accentColor,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        brandingConfig.brandTagline.trim().takeIf { it.isNotEmpty() }?.let { tagline ->
+                            Text(
+                                text = tagline,
+                                fontFamily = CairoFontFamily,
+                                fontSize = 11.sp,
+                                color = primaryColor,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        videoConfig.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let { callToAction ->
+                            Text(
+                                text = callToAction,
+                                fontFamily = CairoFontFamily,
+                                fontSize = 11.sp,
+                                color = primaryColor,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -842,6 +870,7 @@ fun ShortPreviewCard(
             outroPosition = videoConfig.outroLogoPosition,
             outroAnimationStyle = videoConfig.outroLogoAnimation,
             animateLogoToOutro = videoConfig.animateLogoToOutro,
+            showChannelBadgeInOutro = false,
             modifier = Modifier.fillMaxSize()
         )
 

@@ -68,6 +68,7 @@ fun WatermarkPreviewOverlay(
     outroPosition: WatermarkPosition = WatermarkPosition.CENTER,
     outroAnimationStyle: LogoAnimationStyle = LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER,
     animateLogoToOutro: Boolean = true,
+    showChannelBadgeInOutro: Boolean = true,
     onDragOffsets: ((Float, Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -83,7 +84,11 @@ fun WatermarkPreviewOverlay(
     }
     val hasLogo = brandingConfig.logoPath != null
     val channelText = brandingConfig.channelName.trim()
-        .takeIf { brandingConfig.showChannelBadge && it.isNotEmpty() }
+        .takeIf {
+            brandingConfig.showChannelBadge &&
+                (!isOutroActive || showChannelBadgeInOutro) &&
+                it.isNotEmpty()
+        }
     if (!hasLogo && channelText == null && !isOutroActive) return
 
     val infiniteTransition = rememberInfiniteTransition(label = "logo_motion")

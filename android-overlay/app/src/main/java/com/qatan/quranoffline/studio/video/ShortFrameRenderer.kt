@@ -573,7 +573,11 @@ class ShortFrameRenderer(
         val logoTargetX = outroAnchorX(config.outroLogoPosition, logoSize)
         val logoTargetY = outroAnchorY(config.outroLogoPosition, logoSize)
         val logoStartX = brandingAnchorX(branding.watermarkPosition, baseLogoSize = logoSize)
-        val logoStartY = brandingAnchorY(branding.watermarkPosition, baseLogoSize = logoSize)
+        val logoStartY = brandingAnchorY(
+            branding.watermarkPosition,
+            baseLogoSize = logoSize,
+            totalHeight = logoSize + if (branding.channelName.trim().isNotEmpty()) 54f * s else 0f
+        )
         val logoX = if (config.animateLogoToOutro) lerp(logoStartX, logoTargetX, easedProgress) else logoTargetX
         val logoY = if (config.animateLogoToOutro) lerp(logoStartY, logoTargetY, easedProgress) else logoTargetY
         val animationScale = when (config.outroLogoAnimation) {
@@ -658,11 +662,18 @@ class ShortFrameRenderer(
         WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
     }.coerceIn(baseLogoSize / 2f + 2f * s, width - baseLogoSize / 2f - 2f * s)
 
-    private fun brandingAnchorY(position: WatermarkPosition, baseLogoSize: Float): Float = when (position) {
-        WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 70f * s + baseLogoSize / 2f
-        WatermarkPosition.CENTER -> height / 2f
-        WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - 70f * s - baseLogoSize / 2f
-    }.coerceIn(baseLogoSize / 2f + 2f * s, height - baseLogoSize / 2f - 2f * s)
+    private fun brandingAnchorY(position: WatermarkPosition, baseLogoSize: Float, totalHeight: Float): Float {
+        val top = when (position) {
+            WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 2f * s
+            WatermarkPosition.CENTER -> (height - totalHeight) / 2f
+            WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END ->
+                height - 2f * s - totalHeight
+        }
+        return (top + baseLogoSize / 2f).coerceIn(
+            baseLogoSize / 2f + 2f * s,
+            height - baseLogoSize / 2f - 2f * s
+        )
+    }
 
     /** Draw a bounded, direction-aware block. StaticLayout prevents long Arabic lines from being clipped. */
     private fun drawCenteredTextBlock(
@@ -1016,7 +1027,12 @@ class ShortFrameRenderer(
             canvas.drawRoundRect(pillRect, 22f * s, 22f * s, badgeStrokePaint)
             channelTextPaint.alpha = badgeAlpha
             channelTextPaint.textAlign = Paint.Align.CENTER
-            drawCenteredTextBlock(canvas, channelText, channelTextPaint, badgeTop + 6f * s, badgeWidth.toInt().coerceAtLeast(1), drawCenterX)
+            // This is a single badge line. Drawing it directly on the same
+            // center as the pill avoids StaticLayout's includePad shifting
+            // the text above the badge in exported frames.
+            val badgeTextY = badgeTop + badgeHeight / 2f -
+                (channelTextPaint.ascent() + channelTextPaint.descent()) / 2f
+            canvas.drawText(channelText, drawCenterX, badgeTextY, channelTextPaint)
         }
     }
 

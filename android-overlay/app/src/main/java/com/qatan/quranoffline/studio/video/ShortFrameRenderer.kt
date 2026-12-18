@@ -645,7 +645,25 @@ class ShortFrameRenderer(
             }
         }
         if (blocks.isNotEmpty()) {
-            val blockWidth = safeWidth.coerceAtMost((width - 32f * s).toInt().coerceAtLeast(1))
+            val verticalInset = 16f * s
+            val maxBlockWidth = (width - 2f * verticalInset).toInt().coerceAtLeast(1)
+            val sideAnchoredText = when (config.outroSadaqaPosition) {
+                WatermarkPosition.TOP_START,
+                WatermarkPosition.TOP_END,
+                WatermarkPosition.BOTTOM_START,
+                WatermarkPosition.BOTTOM_END -> true
+                WatermarkPosition.TOP_CENTER,
+                WatermarkPosition.CENTER,
+                WatermarkPosition.BOTTOM_CENTER -> false
+            }
+            // Edge placements use a true half-frame text column so the visible
+            // text can sit at the requested physical edge without crossing the
+            // center or being clamped back to the middle.
+            val blockWidth = minOf(
+                safeWidth,
+                maxBlockWidth,
+                if (sideAnchoredText) (width * 0.46f).toInt().coerceAtLeast(1) else maxBlockWidth
+            )
             val layouts = blocks.map { block ->
                 StaticLayout.Builder
                     .obtain(block.text, 0, block.text.length, block.paint, blockWidth)
@@ -657,10 +675,16 @@ class ShortFrameRenderer(
             val rawGroupHeight = layouts.indices.fold(0f) { total, i ->
                 total + layouts[i].height.toFloat() + blocks[i].gapAfter
             }.coerceAtLeast(1f)
-            val verticalInset = 16f * s
-            val groupScale = minOf(1f, ((height - verticalInset * 2f) / rawGroupHeight).coerceAtMost(1f))
+            val visibleTextWidth = layouts.maxOfOrNull { layout ->
+                (0 until layout.lineCount).maxOfOrNull { line ->
+                    abs(layout.getLineRight(line) - layout.getLineLeft(line))
+                } ?: 0f
+            }?.coerceAtLeast(1f) ?: 1f
+            val availableHeight = (height - verticalInset * 2f).coerceAtLeast(1f)
+            val groupScale = minOf(1f, availableHeight / rawGroupHeight)
             val groupHeight = rawGroupHeight * groupScale
-            val textCenterX = outroAnchorX(config.outroSadaqaPosition, blockWidth.toFloat())
+            val visibleGroupWidth = visibleTextWidth * groupScale
+            val textCenterX = outroAnchorX(config.outroSadaqaPosition, visibleGroupWidth)
             val position = config.outroSadaqaPosition
             var groupTop = when (position) {
                 WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> verticalInset
@@ -675,8 +699,8 @@ class ShortFrameRenderer(
                 val logoRight = logoX + maxLogoW / 2f + logoSlack
                 val logoTop = minOf(logoY, logoY + animationY) - maxLogoH / 2f - logoSlack
                 val logoBottom = maxOf(logoY, logoY + animationY) + maxLogoH / 2f + logoSlack
-                val groupLeft = textCenterX - blockWidth * groupScale / 2f
-                val groupRight = textCenterX + blockWidth * groupScale / 2f
+                val groupLeft = textCenterX - visibleGroupWidth / 2f
+                val groupRight = textCenterX + visibleGroupWidth / 2f
                 val overlapsLogoHorizontally = groupLeft < logoRight && groupRight > logoLeft
                 val overlapsLogoVertically = groupTop < logoBottom && groupTop + groupHeight > logoTop
                 if (overlapsLogoHorizontally && overlapsLogoVertically) {
@@ -707,11 +731,18 @@ class ShortFrameRenderer(
     }
 
     // Coordinates are physical video-frame coordinates: START is right and END is left, independent of RTL.
-    private fun outroAnchorX(position: WatermarkPosition, contentWidth: Float): Float = when (position) {
-        WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - 2f * s - contentWidth / 2f
-        WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> 2f * s + contentWidth / 2f
-        WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
-    }.coerceIn(contentWidth / 2f + 2f * s, width - contentWidth / 2f - 2f * s)
+    private fun outroAnchorX(position: WatermarkPosition, contentWidth: Float): Float {
+        val halfContent = contentWidth.coerceIn(0f, width.toFloat()) / 2f
+        val inset = 16f * s
+        val minX = inset + halfContent
+        val maxX = width - inset - halfContent
+        if (minX > maxX) return width / 2f
+        return when (position) {
+            WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - inset - halfContent
+            WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> inset + halfContent
+            WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
+        }.coerceIn(minX, maxX)
+    }
 
     private fun outroAnchorY(position: WatermarkPosition, contentHeight: Float): Float = when (position) {
         WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> height * 0.28f

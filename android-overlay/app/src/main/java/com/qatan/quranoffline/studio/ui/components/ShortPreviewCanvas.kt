@@ -53,6 +53,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -624,13 +625,13 @@ fun ShortPreviewCard(
                 }
                 isOutroActive -> {
                     val sadaqaAlignment = when (videoConfig.outroSadaqaPosition) {
-                        WatermarkPosition.TOP_START -> Alignment.TopEnd
+                        WatermarkPosition.TOP_START -> AbsoluteAlignment.TopRight
                         WatermarkPosition.TOP_CENTER -> Alignment.TopCenter
-                        WatermarkPosition.TOP_END -> Alignment.TopStart
+                        WatermarkPosition.TOP_END -> AbsoluteAlignment.TopLeft
                         WatermarkPosition.CENTER -> Alignment.Center
-                        WatermarkPosition.BOTTOM_START -> Alignment.BottomEnd
+                        WatermarkPosition.BOTTOM_START -> AbsoluteAlignment.BottomRight
                         WatermarkPosition.BOTTOM_CENTER -> Alignment.BottomCenter
-                        WatermarkPosition.BOTTOM_END -> Alignment.BottomStart
+                        WatermarkPosition.BOTTOM_END -> AbsoluteAlignment.BottomLeft
                     }
                     Column(
                         modifier = Modifier

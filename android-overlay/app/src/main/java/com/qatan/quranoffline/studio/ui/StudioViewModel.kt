@@ -998,6 +998,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             watermarkOffsetY = offsetY.coerceIn(-1.5f, 1.5f)
         )
         _uiState.update { it.copy(brandingConfig = config) }
+        invalidateExportedPreviewForConfigChange()
         brandingSaveJob?.cancel()
         brandingSaveJob = viewModelScope.launch {
             delay(250L)
@@ -1023,12 +1024,23 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun saveBranding(config: BrandingConfig) {
         _uiState.update { it.copy(brandingConfig = config) }
+        invalidateExportedPreviewForConfigChange()
         viewModelScope.launch {
             prefsRepository.saveBranding(config)
         }
     }
 
+    private fun invalidateExportedPreviewForConfigChange() {
+        // A previously rendered MP4 must not mask freshly changed outro settings.
+        // Keep its file until the player is disposed or the next preview starts;
+        // it is still deleted by generateVideoShort() or onCleared().
+        if (_uiState.value.latestExportedPreview != null) {
+            _uiState.update { it.copy(latestExportedPreview = null) }
+        }
+    }
+
     private fun saveStudioDefaultsAsync() {
+        invalidateExportedPreviewForConfigChange()
         val cfg = _uiState.value.videoConfig
         viewModelScope.launch {
             prefsRepository.saveStudioDefaults(

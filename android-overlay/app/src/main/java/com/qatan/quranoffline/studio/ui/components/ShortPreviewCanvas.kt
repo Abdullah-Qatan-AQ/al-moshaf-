@@ -148,6 +148,9 @@ fun ShortPreviewCard(
                 filePath = exportedFile.absolutePath,
                 playbackSpeed = 1.0f,
                 colorFilter = VideoColorFilter.NATURAL,
+                playAudio = true,
+                loop = false,
+                autoPlay = true,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -983,7 +986,7 @@ fun ShortPreviewCard(
                         text = if (audioPreviewState.isPlaying) {
                             stringResource(R.string.stop_preview_button)
                         } else {
-                            stringResource(R.string.preview_clip_button)
+                            studioText("تصدير ومعاينة الفيديو")
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = VideoObsidian

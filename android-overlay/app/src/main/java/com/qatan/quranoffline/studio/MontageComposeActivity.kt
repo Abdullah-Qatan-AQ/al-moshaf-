@@ -241,7 +241,7 @@ fun TilawahShortsApp(
             onSetOutroLogoAnimation = viewModel::setOutroLogoAnimation,
             onUpdateOutroCta = viewModel::updateOutroCallToAction,
             onSetShowSafeZonesGuide = viewModel::setShowSafeZonesGuide,
-            onTogglePlayPreview = viewModel::toggleAudioPreview,
+            onTogglePlayPreview = viewModel::previewVideo,
             onStepPreviewAyah = viewModel::stepPreviewAyah,
             onRetryFetch = viewModel::loadSelectedAyahs,
             onGenerateVideo = viewModel::generateVideoShort,

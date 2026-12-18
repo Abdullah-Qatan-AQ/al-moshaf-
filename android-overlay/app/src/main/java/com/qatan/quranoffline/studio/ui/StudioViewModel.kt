@@ -787,7 +787,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(isPreparingPreviewAudio = false) }
     }
 
-    fun generateVideoShort() {
+    /** Export for the Preview button and play the resulting MP4 in the preview surface. */
+    fun previewVideo() {
+        generateVideoShort(previewOnly = true)
+    }
+
+    fun generateVideoShort(previewOnly: Boolean = false) {
         stopPreview()
         val loaded = (_uiState.value.ayahLoadState as? AyahLoadState.Loaded)?.ayahs
         if (loaded.isNullOrEmpty()) {
@@ -798,6 +803,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val branding = _uiState.value.brandingConfig
 
         exportJob?.cancel()
+        _uiState.update { it.copy(latestExportedPreview = null) }
         exportJob = viewModelScope.launch {
             try {
                 _uiState.update {
@@ -869,12 +875,14 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     fileSizeBytes = outFile.length(),
                     aspectRatioLabel = cfg.aspectRatio.shortLabel
                 )
-                prefsRepository.saveExportedShortRecord(exported)
-                refreshLibrary()
+                if (!previewOnly) {
+                    prefsRepository.saveExportedShortRecord(exported)
+                    refreshLibrary()
+                }
                 _uiState.update {
                     it.copy(
-                        exportState = ExportProgressState.Completed(exported),
-                        latestExportedPreview = exported
+                        exportState = if (previewOnly) ExportProgressState.Idle else ExportProgressState.Completed(exported),
+                        latestExportedPreview = if (previewOnly) exported else null
                     )
                 }
             } catch (e: Exception) {

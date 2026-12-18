@@ -30,6 +30,9 @@ fun VideoLoopPreview(
     filePath: String,
     playbackSpeed: Float,
     colorFilter: VideoColorFilter,
+    playAudio: Boolean = false,
+    loop: Boolean = true,
+    autoPlay: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     var mediaPlayerRef by remember { mutableStateOf<MediaPlayer?>(null) }
@@ -37,7 +40,7 @@ fun VideoLoopPreview(
     var videoWidth by remember { mutableIntStateOf(0) }
     var videoHeight by remember { mutableIntStateOf(0) }
 
-    DisposableEffect(filePath) {
+    DisposableEffect(filePath, playAudio, loop, autoPlay) {
         onDispose {
             runCatching { mediaPlayerRef?.stop() }
             runCatching { mediaPlayerRef?.release() }
@@ -61,8 +64,8 @@ fun VideoLoopPreview(
                             val mp = MediaPlayer().apply {
                                 setDataSource(filePath)
                                 setSurface(surface)
-                                isLooping = true
-                                setVolume(0f, 0f)
+                                isLooping = loop
+                                setVolume(if (playAudio) 1f else 0f, if (playAudio) 1f else 0f)
                                 setOnVideoSizeChangedListener { _, vw, vh ->
                                     videoWidth = vw
                                     videoHeight = vh
@@ -74,7 +77,7 @@ fun VideoLoopPreview(
                                             playbackSpeed.coerceIn(0.5f, 1.5f)
                                         )
                                     }
-                                    player.start()
+                                    if (autoPlay) player.start()
                                 }
                                 if (File(filePath).exists()) {
                                     prepareAsync()

@@ -9,8 +9,13 @@ import android.os.Build
 import android.view.Surface
 import android.view.TextureView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.runtime.key
 import androidx.compose.ui.viewinterop.AndroidView
 import com.qatan.quranoffline.studio.model.VideoColorFilter
 import com.qatan.quranoffline.studio.video.VideoSlideFrameSource
@@ -39,6 +47,7 @@ fun VideoLoopPreview(
     var surfaceRef by remember { mutableStateOf<Surface?>(null) }
     var videoWidth by remember { mutableIntStateOf(0) }
     var videoHeight by remember { mutableIntStateOf(0) }
+    var playbackEnded by remember(filePath) { mutableStateOf(false) }
 
     DisposableEffect(filePath, playAudio, loop, autoPlay) {
         onDispose {
@@ -51,9 +60,10 @@ fun VideoLoopPreview(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { ctx ->
+        key(filePath, playAudio, loop, autoPlay) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { ctx ->
                 val tv = TextureView(ctx)
                 tv.isOpaque = false
                 tv.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
@@ -79,6 +89,9 @@ fun VideoLoopPreview(
                                     }
                                     if (autoPlay) player.start()
                                 }
+                                setOnCompletionListener {
+                                    if (!loop) playbackEnded = true
+                                }
                                 if (File(filePath).exists()) {
                                     prepareAsync()
                                 }
@@ -103,8 +116,8 @@ fun VideoLoopPreview(
                     override fun onSurfaceTextureUpdated(st: SurfaceTexture) = Unit
                 }
                 tv
-            },
-            update = { textureView ->
+                },
+                update = { textureView ->
                 mediaPlayerRef?.let { mp ->
                     runCatching {
                         if (mp.isPlaying) {
@@ -119,8 +132,29 @@ fun VideoLoopPreview(
                     )
                 }
                 applyCenterCropTransform(textureView, videoWidth, videoHeight)
+                }
+            )
+        }
+
+        if (playbackEnded && !loop) {
+            IconButton(
+                onClick = {
+                    runCatching {
+                        mediaPlayerRef?.apply {
+                            seekTo(0)
+                            start()
+                            playbackEnded = false
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.62f))
+            ) {
+                Icon(Icons.Filled.Replay, contentDescription = "إعادة تشغيل المعاينة", tint = Color.White)
             }
-        )
+        }
 
         // Subtle fallback tint on pre-API 31 devices so color grading shows cleanly on TextureView
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && colorFilter != VideoColorFilter.NATURAL) {

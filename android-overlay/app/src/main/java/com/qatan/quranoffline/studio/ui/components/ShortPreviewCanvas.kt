@@ -126,20 +126,28 @@ fun ShortPreviewCard(
     onTogglePlay: () -> Unit,
     onStepAyah: (Int) -> Unit,
     exportedPreviewPath: String? = null,
+    exportedPreviewAspectRatioLabel: String? = null,
     modifier: Modifier = Modifier
 ) {
     val exportedFile = exportedPreviewPath?.let(::File)?.takeIf { it.exists() && it.length() > 0L }
     if (exportedFile != null) {
-        val exportedMaxWidth = when (videoConfig.aspectRatio) {
-            VideoAspectRatio.VERTICAL_9_16 -> 300.dp
-            VideoAspectRatio.SQUARE_1_1 -> 340.dp
-            VideoAspectRatio.LANDSCAPE_16_9 -> 440.dp
+        val exportedRatio = exportedPreviewAspectRatioLabel
+            ?.split(":")
+            ?.takeIf { it.size == 2 }
+            ?.mapNotNull(String::toFloatOrNull)
+            ?.takeIf { it.size == 2 && it[0] > 0f && it[1] > 0f }
+            ?.let { it[0] / it[1] }
+            ?: videoConfig.aspectRatio.previewRatio
+        val exportedMaxWidth = when {
+            exportedRatio > 1.2f -> 440.dp
+            exportedRatio >= 0.9f -> 340.dp
+            else -> 300.dp
         }
         Box(
             modifier = modifier
                 .widthIn(max = exportedMaxWidth)
                 .fillMaxWidth()
-                .aspectRatio(videoConfig.aspectRatio.previewRatio)
+                .aspectRatio(exportedRatio)
                 .clip(RoundedCornerShape(22.dp))
                 .border(1.5.dp, Color(videoConfig.colorTheme.accentArgb).copy(alpha = 0.48f), RoundedCornerShape(22.dp))
                 .background(VideoObsidian)

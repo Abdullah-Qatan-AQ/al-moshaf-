@@ -272,7 +272,7 @@ class ShortFrameRenderer(
                 drawIntroCard(canvas, timeMs)
             }
             config.includeOutro && timeMs >= recitationEndMs -> {
-                drawOutroCard(canvas, timeMs, timeMs - recitationEndMs, (totalDurationMs - recitationEndMs).coerceAtLeast(500L))
+                drawOutroCard(canvas, timeMs - recitationEndMs, (totalDurationMs - recitationEndMs).coerceAtLeast(500L))
             }
             else -> {
                 if (config.showSurahHeader) {
@@ -562,34 +562,46 @@ class ShortFrameRenderer(
         canvas.restore()
     }
 
-    private fun drawOutroCard(canvas: Canvas, absoluteTimeMs: Long, elapsedMs: Long, durMs: Long) {
+    private fun drawOutroCard(canvas: Canvas, elapsedMs: Long, durMs: Long) {
         val fadeIn = (elapsedMs / 420f).coerceIn(0f, 1f)
         val fadeOut = ((durMs - elapsedMs) / 280f).coerceIn(0f, 1f)
         val alpha = (fadeIn * fadeOut).coerceIn(0f, 1f)
 
-        val outroProgress = (elapsedMs / 720f).coerceIn(0f, 1f)
-        val easedProgress = outroProgress * outroProgress * (3f - 2f * outroProgress)
         val logoSize = 132f * s
-        val logoTargetX = outroAnchorX(config.outroLogoPosition, logoSize)
-        val logoTargetY = outroAnchorY(config.outroLogoPosition, logoSize)
-        val logoStartX = brandingAnchorX(branding.watermarkPosition, baseLogoSize = logoSize)
-        val logoStartY = brandingAnchorY(
-            branding.watermarkPosition,
-            baseLogoSize = logoSize,
-            totalHeight = logoSize + if (branding.channelName.trim().isNotEmpty()) 54f * s else 0f
-        )
-        val logoX = if (config.animateLogoToOutro) lerp(logoStartX, logoTargetX, easedProgress) else logoTargetX
-        val logoY = if (config.animateLogoToOutro) lerp(logoStartY, logoTargetY, easedProgress) else logoTargetY
+        val (baseLogoWidth, baseLogoHeight) = logoDrawDimensions(logoSize)
+        val logoX = outroAnchorX(config.outroLogoPosition, baseLogoWidth)
+        val logoY = outroAnchorY(config.outroLogoPosition, baseLogoHeight)
+        val animationProgress = (elapsedMs / 720f).coerceIn(0f, 1f)
+        val pulse = sin(elapsedMs / 220f * 2f * PI).toFloat()
         val animationScale = when (config.outroLogoAnimation) {
-            LogoAnimationStyle.PULSE_GLOW -> 0.88f + 0.12f * easedProgress
-            LogoAnimationStyle.FLOAT_SMOOTH -> 1f
-            LogoAnimationStyle.STATIC -> 1f
-            LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER -> 0.92f + 0.08f * easedProgress
+            LogoAnimationStyle.PULSE_GLOW -> 1f + 0.035f * pulse
+            LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER -> if (config.animateLogoToOutro) {
+                0.94f + 0.06f * animationProgress
+            } else 1f
+            LogoAnimationStyle.FLOAT_SMOOTH, LogoAnimationStyle.STATIC -> 1f
         }
-        val animationY = if (config.outroLogoAnimation == LogoAnimationStyle.FLOAT_SMOOTH) {
-            sin(easedProgress * PI).toFloat() * 10f * s
-        } else 0f
+        val animationY = when (config.outroLogoAnimation) {
+            LogoAnimationStyle.FLOAT_SMOOTH -> sin(elapsedMs / 520f * 2f * PI).toFloat() * 6f * s
+            LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER -> if (config.animateLogoToOutro) {
+                (1f - animationProgress) * 12f * s
+            } else 0f
+            LogoAnimationStyle.PULSE_GLOW, LogoAnimationStyle.STATIC -> 0f
+        }
         if (logoBitmap != null) {
+            if (config.outroLogoAnimation == LogoAnimationStyle.PULSE_GLOW) {
+                val (pulseW, pulseH) = logoDrawDimensions(logoSize * 1.035f)
+                val glowRadius = maxOf(pulseW, pulseH) * 0.72f
+                val glowAlpha = ((70f + 45f * (pulse + 1f) / 2f) * alpha).toInt().coerceIn(0, 115)
+                val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = RadialGradient(
+                        logoX, logoY, glowRadius,
+                        intArrayOf(withAlpha(accentColor, glowAlpha), withAlpha(accentColor, 0)),
+                        null,
+                        Shader.TileMode.CLAMP
+                    )
+                }
+                canvas.drawCircle(logoX, logoY, glowRadius, glowPaint)
+            }
             drawShapedLogo(canvas, logoX, logoY + animationY, logoSize * animationScale, (255 * alpha).toInt())
         }
 
@@ -607,43 +619,94 @@ class ShortFrameRenderer(
             textAlign = Paint.Align.CENTER
         }
 
-        val outroText = listOf(branding.channelName, branding.brandTagline, config.outroCallToAction)
-            .filter { it.isNotBlank() }
-            .joinToString(" ")
+        val textParts = listOf(branding.channelName, branding.brandTagline, config.outroCallToAction)
+        val outroText = textParts.filter { it.isNotBlank() }.joinToString(" ")
         val isArabicOutro = containsArabic(outroText)
         val safeWidth = (width * if (isArabicOutro) 0.90f else 0.84f).toInt().coerceAtLeast(1)
-        val sadaqaBlockHeight = sadaqaPaint.textSize * 2.1f
-        var cursorY = outroAnchorY(config.outroSadaqaPosition, sadaqaBlockHeight) - sadaqaBlockHeight / 2f
-        if (config.showOutroSadaqa) {
-            val sadaqaX = outroAnchorX(config.outroSadaqaPosition, safeWidth.toFloat())
-            cursorY += drawCenteredTextBlock(canvas, "صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, cursorY, safeWidth, sadaqaX)
-            cursorY += 12f * s
-        }
-
-        val channel = branding.channelName.trim()
-        if (channel.isNotEmpty()) {
-            val chPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = cairoTypeface
-                color = withAlpha(accentColor, (240 * alpha).toInt())
-                textSize = (if (isArabicOutro) 27f else 30f) * s
-                textAlign = Paint.Align.CENTER
+        data class OutroTextBlock(val text: String, val paint: TextPaint, val gapAfter: Float)
+        val blocks = buildList {
+            if (config.showOutroSadaqa) {
+                add(OutroTextBlock("صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, 12f * s))
             }
-            cursorY += drawCenteredTextBlock(canvas, channel, chPaint, cursorY, safeWidth)
-            cursorY += 8f * s
+            branding.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
+                val channelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    typeface = cairoTypeface
+                    color = withAlpha(accentColor, (240 * alpha).toInt())
+                    textSize = (if (isArabicOutro) 27f else 30f) * s
+                    textAlign = Paint.Align.CENTER
+                }
+                add(OutroTextBlock(channel, channelPaint, 8f * s))
+            }
+            branding.brandTagline.trim().takeIf { it.isNotEmpty() }?.let {
+                add(OutroTextBlock(it, ctaPaint, 8f * s))
+            }
+            config.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let {
+                add(OutroTextBlock(it, ctaPaint, 0f))
+            }
         }
+        if (blocks.isNotEmpty()) {
+            val blockWidth = safeWidth.coerceAtMost((width - 32f * s).toInt().coerceAtLeast(1))
+            val layouts = blocks.map { block ->
+                StaticLayout.Builder
+                    .obtain(block.text, 0, block.text.length, block.paint, blockWidth)
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setIncludePad(true)
+                    .setTextDirection(if (containsArabic(block.text)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+                    .build()
+            }
+            val rawGroupHeight = layouts.indices.fold(0f) { total, i ->
+                total + layouts[i].height.toFloat() + blocks[i].gapAfter
+            }.coerceAtLeast(1f)
+            val verticalInset = 16f * s
+            val groupScale = minOf(1f, ((height - verticalInset * 2f) / rawGroupHeight).coerceAtMost(1f))
+            val groupHeight = rawGroupHeight * groupScale
+            val textCenterX = outroAnchorX(config.outroSadaqaPosition, blockWidth.toFloat())
+            val position = config.outroSadaqaPosition
+            var groupTop = when (position) {
+                WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> verticalInset
+                WatermarkPosition.CENTER -> height * 0.455f
+                WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - verticalInset - groupHeight
+            }.coerceIn(verticalInset, (height - verticalInset - groupHeight).coerceAtLeast(verticalInset))
 
-        val tagline = branding.brandTagline.trim()
-        if (tagline.isNotEmpty()) {
-            cursorY += drawCenteredTextBlock(canvas, tagline, ctaPaint, cursorY, safeWidth)
-            cursorY += 8f * s
-        }
+            if (logoBitmap != null) {
+                val (maxLogoW, maxLogoH) = logoDrawDimensions(logoSize * 1.04f)
+                val logoSlack = 10f * s
+                val logoLeft = logoX - maxLogoW / 2f - logoSlack
+                val logoRight = logoX + maxLogoW / 2f + logoSlack
+                val logoTop = minOf(logoY, logoY + animationY) - maxLogoH / 2f - logoSlack
+                val logoBottom = maxOf(logoY, logoY + animationY) + maxLogoH / 2f + logoSlack
+                val groupLeft = textCenterX - blockWidth * groupScale / 2f
+                val groupRight = textCenterX + blockWidth * groupScale / 2f
+                val overlapsLogoHorizontally = groupLeft < logoRight && groupRight > logoLeft
+                val overlapsLogoVertically = groupTop < logoBottom && groupTop + groupHeight > logoTop
+                if (overlapsLogoHorizontally && overlapsLogoVertically) {
+                    val below = logoBottom + 14f * s
+                    val above = logoTop - 14f * s - groupHeight
+                    val nonOverlappingTop = if (below + groupHeight <= height - verticalInset) below else above
+                    groupTop = nonOverlappingTop.coerceIn(
+                        verticalInset,
+                        (height - verticalInset - groupHeight).coerceAtLeast(verticalInset)
+                    )
+                }
+            }
 
-        val cta = config.outroCallToAction.trim()
-        if (cta.isNotEmpty()) {
-            drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, safeWidth)
+            canvas.save()
+            canvas.translate(textCenterX, groupTop)
+            canvas.scale(groupScale, groupScale)
+            canvas.translate(-blockWidth / 2f, 0f)
+            var cursorY = 0f
+            layouts.forEachIndexed { index, layout ->
+                canvas.save()
+                canvas.translate(0f, cursorY)
+                layout.draw(canvas)
+                canvas.restore()
+                cursorY += layout.height + blocks[index].gapAfter
+            }
+            canvas.restore()
         }
     }
 
+    // Coordinates are physical video-frame coordinates: START is right and END is left, independent of RTL.
     private fun outroAnchorX(position: WatermarkPosition, contentWidth: Float): Float = when (position) {
         WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - 2f * s - contentWidth / 2f
         WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> 2f * s + contentWidth / 2f
@@ -651,56 +714,10 @@ class ShortFrameRenderer(
     }.coerceIn(contentWidth / 2f + 2f * s, width - contentWidth / 2f - 2f * s)
 
     private fun outroAnchorY(position: WatermarkPosition, contentHeight: Float): Float = when (position) {
-        WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 70f * s + contentHeight / 2f
+        WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> height * 0.28f
         WatermarkPosition.CENTER -> height / 2f
-        WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - 70f * s - contentHeight / 2f
+        WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - 16f * s - contentHeight / 2f
     }.coerceIn(contentHeight / 2f + 2f * s, height - contentHeight / 2f - 2f * s)
-
-    private fun brandingAnchorX(position: WatermarkPosition, baseLogoSize: Float): Float = when (position) {
-        WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - 2f * s - baseLogoSize / 2f
-        WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> 2f * s + baseLogoSize / 2f
-        WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
-    }.coerceIn(baseLogoSize / 2f + 2f * s, width - baseLogoSize / 2f - 2f * s)
-
-    private fun brandingAnchorY(position: WatermarkPosition, baseLogoSize: Float, totalHeight: Float): Float {
-        val top = when (position) {
-            WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 2f * s
-            WatermarkPosition.CENTER -> (height - totalHeight) / 2f
-            WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END ->
-                height - 2f * s - totalHeight
-        }
-        return (top + baseLogoSize / 2f).coerceIn(
-            baseLogoSize / 2f + 2f * s,
-            height - baseLogoSize / 2f - 2f * s
-        )
-    }
-
-    /** Draw a bounded, direction-aware block. StaticLayout prevents long Arabic lines from being clipped. */
-    private fun drawCenteredTextBlock(
-        canvas: Canvas,
-        text: String,
-        paint: TextPaint,
-        top: Float,
-        requestedWidth: Int,
-        centerX: Float = width / 2f
-    ): Float {
-        if (text.isBlank()) return 0f
-        val blockWidth = requestedWidth.coerceIn(1, (width - 48f * s).toInt().coerceAtLeast(1))
-        val layout = StaticLayout.Builder
-            .obtain(text, 0, text.length, paint, blockWidth)
-            .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setIncludePad(true)
-            .setTextDirection(if (containsArabic(text)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-            .build()
-        val x = (centerX - blockWidth / 2f).coerceIn(24f * s, width - blockWidth - 24f * s)
-        val maxTop = (height - layout.height - 24f * s).coerceAtLeast(24f * s)
-        val safeTop = top.coerceIn(24f * s, maxTop)
-        canvas.save()
-        canvas.translate(x, safeTop)
-        layout.draw(canvas)
-        canvas.restore()
-        return layout.height.toFloat()
-    }
 
     private fun containsArabic(value: String): Boolean =
         value.any { it in '\u0600'..'\u06ff' || it in '\u0750'..'\u077f' || it in '\ufb50'..'\ufdff' || it in '\ufe70'..'\ufeff' }
@@ -1044,19 +1061,7 @@ class ShortFrameRenderer(
         alpha: Int
     ) {
         val bmp = logoBitmap ?: return
-        val aspect = bmp.width.toFloat() / bmp.height.coerceAtLeast(1).toFloat()
-        val drawW: Float
-        val drawH: Float
-        if (branding.logoShape == LogoShape.CIRCLE) {
-            drawW = targetSize
-            drawH = targetSize
-        } else if (aspect >= 1f) {
-            drawW = targetSize
-            drawH = targetSize / aspect
-        } else {
-            drawH = targetSize
-            drawW = targetSize * aspect
-        }
+        val (drawW, drawH) = logoDrawDimensions(targetSize)
         val safeCenterX = centerX.coerceIn(drawW / 2f + 2f * s, width - drawW / 2f - 2f * s)
         val safeCenterY = centerY.coerceIn(drawH / 2f + 2f * s, height - drawH / 2f - 2f * s)
         val dst = RectF(
@@ -1085,6 +1090,18 @@ class ShortFrameRenderer(
                 LogoShape.ROUNDED -> canvas.drawRoundRect(dst, 20f * s, 20f * s, logoGlowPaint)
                 LogoShape.ORIGINAL -> Unit
             }
+        }
+    }
+
+    private fun logoDrawDimensions(targetSize: Float): Pair<Float, Float> {
+        val bmp = logoBitmap ?: return targetSize to targetSize
+        val aspect = bmp.width.toFloat() / bmp.height.coerceAtLeast(1).toFloat()
+        return if (branding.logoShape == LogoShape.CIRCLE) {
+            targetSize to targetSize
+        } else if (aspect >= 1f) {
+            targetSize to targetSize / aspect
+        } else {
+            targetSize * aspect to targetSize
         }
     }
 

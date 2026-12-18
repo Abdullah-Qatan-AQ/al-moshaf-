@@ -260,7 +260,8 @@ fun StudioScreen(
                         isPreparingAudio = uiState.isPreparingPreviewAudio,
                         onTogglePlay = actions.onTogglePlayPreview,
                         onStepAyah = actions.onStepPreviewAyah,
-                        exportedPreviewPath = uiState.latestExportedPreview?.filePath
+                        exportedPreviewPath = uiState.latestExportedPreview?.filePath,
+                        exportedPreviewAspectRatioLabel = uiState.latestExportedPreview?.aspectRatioLabel
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     SafeZoneAndDurationRow(
@@ -337,7 +338,8 @@ fun StudioScreen(
                     isPreparingAudio = uiState.isPreparingPreviewAudio,
                     onTogglePlay = actions.onTogglePlayPreview,
                     onStepAyah = actions.onStepPreviewAyah,
-                    exportedPreviewPath = uiState.latestExportedPreview?.filePath
+                    exportedPreviewPath = uiState.latestExportedPreview?.filePath,
+                    exportedPreviewAspectRatioLabel = uiState.latestExportedPreview?.aspectRatioLabel
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))

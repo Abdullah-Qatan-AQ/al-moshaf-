@@ -101,6 +101,8 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private var exportJob: Job? = null
     private var previewPrepareJob: Job? = null
     private var brandingSaveJob: Job? = null
+    private var activePreviewFile: File? = null
+    private var inProgressPreviewFile: File? = null
 
     init {
         viewModelScope.launch {
@@ -803,8 +805,19 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         val branding = _uiState.value.brandingConfig
 
         exportJob?.cancel()
-        _uiState.update { it.copy(latestExportedPreview = null) }
+        if (previewOnly) {
+            activePreviewFile?.delete()
+            activePreviewFile = null
+            inProgressPreviewFile?.delete()
+            inProgressPreviewFile = null
+            File(getApplication<Application>().cacheDir, "studio-previews")
+                .listFiles()
+                ?.filter { it.isFile && it.extension.equals("mp4", ignoreCase = true) }
+                ?.forEach { it.delete() }
+            _uiState.update { it.copy(latestExportedPreview = null) }
+        }
         exportJob = viewModelScope.launch {
+            var outputFile: File? = null
             try {
                 _uiState.update {
                     it.copy(exportState = ExportProgressState.PreparingMedia("تحميل التلاوة الصوتية...", 0, loaded.size))
@@ -832,9 +845,18 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     return@launch
                 }
 
-                val videosDir = prefsRepository.getVideosDirectory()
                 val shortId = UUID.randomUUID().toString().take(8)
-                val outFile = File(videosDir, "tilawah_${cfg.surah.number}_${cfg.startAyah}_${cfg.endAyah}_$shortId.mp4")
+                val outFile = if (previewOnly) {
+                    File(File(getApplication<Application>().cacheDir, "studio-previews"), "preview_$shortId.mp4")
+                        .also { it.parentFile?.mkdirs() }
+                } else {
+                    File(
+                        prefsRepository.getVideosDirectory(),
+                        "tilawah_${cfg.surah.number}_${cfg.startAyah}_${cfg.endAyah}_$shortId.mp4"
+                    )
+                }
+                outputFile = outFile
+                if (previewOnly) inProgressPreviewFile = outFile
 
                 val durationMs = videoExporter.exportMp4(
                     ayahs = clips,
@@ -878,14 +900,21 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 if (!previewOnly) {
                     prefsRepository.saveExportedShortRecord(exported)
                     refreshLibrary()
+                } else {
+                    activePreviewFile = outFile
+                    inProgressPreviewFile = null
                 }
                 _uiState.update {
                     it.copy(
                         exportState = if (previewOnly) ExportProgressState.Idle else ExportProgressState.Completed(exported),
-                        latestExportedPreview = if (previewOnly) exported else null
+                        latestExportedPreview = if (previewOnly) exported else it.latestExportedPreview
                     )
                 }
             } catch (e: Exception) {
+                if (previewOnly) {
+                    outputFile?.delete()
+                    if (inProgressPreviewFile == outputFile) inProgressPreviewFile = null
+                }
                 if (e is kotlinx.coroutines.CancellationException) {
                     _uiState.update { it.copy(exportState = ExportProgressState.Idle) }
                 } else {
@@ -904,11 +933,22 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     fun cancelExport() {
         exportJob?.cancel()
         exportJob = null
+        inProgressPreviewFile?.delete()
+        inProgressPreviewFile = null
+        if (activePreviewFile == null) {
+            _uiState.update { it.copy(latestExportedPreview = null) }
+        }
         _uiState.update { it.copy(exportState = ExportProgressState.Idle) }
     }
 
     fun dismissExportDialog() {
         _uiState.update { it.copy(exportState = ExportProgressState.Idle) }
+    }
+
+    override fun onCleared() {
+        inProgressPreviewFile?.delete()
+        activePreviewFile?.delete()
+        super.onCleared()
     }
 
     // Branding Updates

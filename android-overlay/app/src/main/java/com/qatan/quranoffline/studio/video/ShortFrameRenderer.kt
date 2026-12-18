@@ -685,12 +685,14 @@ class ShortFrameRenderer(
 
         val cta = config.outroCallToAction.trim()
         if (cta.isNotEmpty()) {
+            val ctaLayoutWidth = (width * 0.78f).toInt().coerceAtLeast(1)
             val ctaLayout = StaticLayout.Builder
-                .obtain(cta, 0, cta.length, ctaPaint, (width * 0.78f).toInt())
+                .obtain(cta, 0, cta.length, ctaPaint, ctaLayoutWidth)
                 .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setTextDirection(if (containsArabic(cta)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
                 .build()
             canvas.save()
-            canvas.translate(width / 2f, cursorY)
+            canvas.translate((width - ctaLayoutWidth) / 2f, cursorY)
             ctaLayout.draw(canvas)
             canvas.restore()
         }

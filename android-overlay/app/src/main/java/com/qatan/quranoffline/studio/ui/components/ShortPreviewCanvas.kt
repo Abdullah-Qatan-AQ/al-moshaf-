@@ -600,6 +600,7 @@ fun ShortPreviewCard(
             contentAlignment = Alignment.Center
         ) {
             val yOffsetDp = maxHeight * videoConfig.textVerticalOffset * 0.42f
+            val previewContentHeight = maxHeight
 
             when {
                 isIntroActive -> {
@@ -644,7 +645,7 @@ fun ShortPreviewCard(
                                 modifier = if (videoConfig.outroSadaqaPosition == WatermarkPosition.CENTER) {
                                     Modifier
                                         .align(Alignment.Center)
-                                        .offset(y = -(maxHeight * 0.03f))
+                                        .offset(y = -(previewContentHeight * 0.03f))
                                 } else {
                                     Modifier.align(sadaqaAlignment).padding(12.dp)
                                 }
@@ -654,7 +655,7 @@ fun ShortPreviewCard(
                         Column(
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
-                                .padding(top = maxHeight * 0.47f + 24.dp, start = 16.dp, end = 16.dp),
+                                .padding(top = previewContentHeight * 0.47f + 24.dp, start = 16.dp, end = 16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {

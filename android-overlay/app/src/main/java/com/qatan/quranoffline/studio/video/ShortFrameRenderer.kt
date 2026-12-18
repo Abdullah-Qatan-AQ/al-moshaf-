@@ -619,10 +619,6 @@ class ShortFrameRenderer(
             textAlign = Paint.Align.CENTER
         }
 
-        val textParts = listOf(branding.channelName, branding.brandTagline, config.outroCallToAction)
-        val outroText = textParts.filter { it.isNotBlank() }.joinToString(" ")
-        val isArabicOutro = containsArabic(outroText)
-        val safeWidth = (width * if (isArabicOutro) 0.90f else 0.84f).toInt().coerceAtLeast(1)
         val sadaqaText = "صَدَقَ اللَّهُ الْعَظِيمُ"
         val shadowInset = 16f * s
         val textWidth = sadaqaPaint.measureText(sadaqaText) + shadowInset * 2f
@@ -689,7 +685,14 @@ class ShortFrameRenderer(
 
         val cta = config.outroCallToAction.trim()
         if (cta.isNotEmpty()) {
-            drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, safeWidth)
+            val ctaLayout = StaticLayout.Builder
+                .obtain(cta, 0, cta.length, ctaPaint, (width * 0.78f).toInt())
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .build()
+            canvas.save()
+            canvas.translate(width / 2f, cursorY)
+            ctaLayout.draw(canvas)
+            canvas.restore()
         }
     }
 

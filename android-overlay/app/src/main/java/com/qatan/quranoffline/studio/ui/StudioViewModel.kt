@@ -948,6 +948,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     override fun onCleared() {
         inProgressPreviewFile?.delete()
         activePreviewFile?.delete()
+        audioPreviewController.stop()
         super.onCleared()
     }
 
@@ -1114,11 +1115,6 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun consumeStatus() {
         _uiState.update { it.copy(statusMessage = null) }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        audioPreviewController.stop()
     }
 
     companion object {

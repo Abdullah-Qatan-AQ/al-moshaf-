@@ -80,6 +80,7 @@ data class StudioUiState(
     val isPreparingPreviewAudio: Boolean = false,
     val exportState: ExportProgressState = ExportProgressState.Idle,
     val exportedShorts: List<ExportedShort> = emptyList(),
+    val latestExportedPreview: ExportedShort? = null,
     val activePreviewAyahIndex: Int = 0,
     val statusMessage: String? = null
 )
@@ -870,7 +871,12 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 )
                 prefsRepository.saveExportedShortRecord(exported)
                 refreshLibrary()
-                _uiState.update { it.copy(exportState = ExportProgressState.Completed(exported)) }
+                _uiState.update {
+                    it.copy(
+                        exportState = ExportProgressState.Completed(exported),
+                        latestExportedPreview = exported
+                    )
+                }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) {
                     _uiState.update { it.copy(exportState = ExportProgressState.Idle) }

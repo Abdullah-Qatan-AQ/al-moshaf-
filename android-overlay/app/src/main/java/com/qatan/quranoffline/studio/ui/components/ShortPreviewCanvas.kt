@@ -124,8 +124,35 @@ fun ShortPreviewCard(
     isPreparingAudio: Boolean,
     onTogglePlay: () -> Unit,
     onStepAyah: (Int) -> Unit,
+    exportedPreviewPath: String? = null,
     modifier: Modifier = Modifier
 ) {
+    val exportedFile = exportedPreviewPath?.let(::File)?.takeIf { it.exists() && it.length() > 0L }
+    if (exportedFile != null) {
+        val exportedMaxWidth = when (videoConfig.aspectRatio) {
+            VideoAspectRatio.VERTICAL_9_16 -> 300.dp
+            VideoAspectRatio.SQUARE_1_1 -> 340.dp
+            VideoAspectRatio.LANDSCAPE_16_9 -> 440.dp
+        }
+        Box(
+            modifier = modifier
+                .widthIn(max = exportedMaxWidth)
+                .fillMaxWidth()
+                .aspectRatio(videoConfig.aspectRatio.previewRatio)
+                .clip(RoundedCornerShape(22.dp))
+                .border(1.5.dp, Color(videoConfig.colorTheme.accentArgb).copy(alpha = 0.48f), RoundedCornerShape(22.dp))
+                .background(VideoObsidian)
+        ) {
+            VideoLoopPreview(
+                filePath = exportedFile.absolutePath,
+                playbackSpeed = 1.0f,
+                colorFilter = VideoColorFilter.NATURAL,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+        return
+    }
+
     val loadedAyahs = (ayahLoadState as? AyahLoadState.Loaded)?.ayahs.orEmpty()
     val effectiveAyahs = if (audioPreviewState.isPlaying && audioPreviewState.timedAyahs.isNotEmpty()) {
         audioPreviewState.timedAyahs

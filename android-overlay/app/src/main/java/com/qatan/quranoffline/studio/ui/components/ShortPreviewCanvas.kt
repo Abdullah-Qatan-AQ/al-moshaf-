@@ -91,6 +91,7 @@ import com.qatan.quranoffline.studio.model.SlideImageItem
 import com.qatan.quranoffline.studio.model.SlideTimingMode
 import com.qatan.quranoffline.studio.model.TextAnimationStyle
 import com.qatan.quranoffline.studio.model.VideoAspectRatio
+import com.qatan.quranoffline.studio.model.VideoColorFilter
 import com.qatan.quranoffline.studio.model.VideoConfig
 import com.qatan.quranoffline.studio.model.WatermarkPosition
 import com.qatan.quranoffline.studio.model.WaveformStyle

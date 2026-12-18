@@ -168,7 +168,7 @@ fun BrandingScreen(
             WatermarkPreviewOverlay(
                 brandingConfig = brandingConfig,
                 isOutroActive = previewOutroGlide,
-                outroCallToAction = brandingConfig.brandTagline.ifBlank { studioText("اشترك في القناة") },
+                outroCallToAction = "",
                 onDragOffsets = onDragOffsets,
                 modifier = Modifier.fillMaxSize()
             )

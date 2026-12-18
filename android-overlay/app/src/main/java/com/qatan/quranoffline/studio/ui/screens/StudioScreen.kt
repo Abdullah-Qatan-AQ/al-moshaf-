@@ -162,6 +162,11 @@ data class StudioActions(
     val onSetAyahGapMode: (AyahGapMode) -> Unit,
     val onSetIncludeIntro: (Boolean) -> Unit,
     val onSetIncludeOutro: (Boolean) -> Unit,
+    val onSetShowOutroSadaqa: (Boolean) -> Unit,
+    val onSetAnimateLogoToOutro: (Boolean) -> Unit,
+    val onSetOutroLogoPosition: (com.qatan.quranoffline.studio.model.WatermarkPosition) -> Unit,
+    val onSetOutroSadaqaPosition: (com.qatan.quranoffline.studio.model.WatermarkPosition) -> Unit,
+    val onSetOutroLogoAnimation: (com.qatan.quranoffline.studio.model.LogoAnimationStyle) -> Unit,
     val onUpdateOutroCta: (String) -> Unit,
     val onSetShowSafeZonesGuide: (Boolean) -> Unit,
     val onTogglePlayPreview: () -> Unit,
@@ -672,6 +677,11 @@ private fun StudioPrimaryAndAdvancedBody(
         onSetShowBasmala = actions.onSetShowBasmala,
         onSetIncludeIntro = actions.onSetIncludeIntro,
         onSetIncludeOutro = actions.onSetIncludeOutro,
+        onSetShowOutroSadaqa = actions.onSetShowOutroSadaqa,
+        onSetAnimateLogoToOutro = actions.onSetAnimateLogoToOutro,
+        onSetOutroLogoPosition = actions.onSetOutroLogoPosition,
+        onSetOutroSadaqaPosition = actions.onSetOutroSadaqaPosition,
+        onSetOutroLogoAnimation = actions.onSetOutroLogoAnimation,
         onUpdateOutroCta = actions.onUpdateOutroCta
     )
 }

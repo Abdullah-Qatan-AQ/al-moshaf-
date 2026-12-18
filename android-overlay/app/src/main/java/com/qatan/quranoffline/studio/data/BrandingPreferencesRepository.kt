@@ -112,6 +112,11 @@ class BrandingPreferencesRepository(private val context: Context) {
         val AYAH_GAP_MODE = stringPreferencesKey("ayah_gap_mode")
         val INCLUDE_INTRO = booleanPreferencesKey("include_intro")
         val INCLUDE_OUTRO = booleanPreferencesKey("include_outro")
+        val SHOW_OUTRO_SADAQA = booleanPreferencesKey("show_outro_sadaqa")
+        val ANIMATE_LOGO_TO_OUTRO = booleanPreferencesKey("animate_logo_to_outro")
+        val OUTRO_LOGO_POSITION = stringPreferencesKey("outro_logo_position")
+        val OUTRO_SADAQA_POSITION = stringPreferencesKey("outro_sadaqa_position")
+        val OUTRO_LOGO_ANIMATION = stringPreferencesKey("outro_logo_animation")
         val OUTRO_CTA = stringPreferencesKey("outro_cta")
     }
 
@@ -218,7 +223,15 @@ class BrandingPreferencesRepository(private val context: Context) {
             } ?: AyahGapMode.SEAMLESS,
             includeIntro = prefs[Keys.INCLUDE_INTRO] ?: false,
             includeOutro = prefs[Keys.INCLUDE_OUTRO] ?: true,
-            outroCallToAction = prefs[Keys.OUTRO_CTA] ?: "اشترك في القناة ليصلك كل جديد"
+            showOutroSadaqa = prefs[Keys.SHOW_OUTRO_SADAQA] ?: true,
+            animateLogoToOutro = prefs[Keys.ANIMATE_LOGO_TO_OUTRO] ?: true,
+            outroLogoPosition = prefs[Keys.OUTRO_LOGO_POSITION]?.let { runCatching { WatermarkPosition.valueOf(it) }.getOrNull() }
+                ?: WatermarkPosition.TOP_CENTER,
+            outroSadaqaPosition = prefs[Keys.OUTRO_SADAQA_POSITION]?.let { runCatching { WatermarkPosition.valueOf(it) }.getOrNull() }
+                ?: WatermarkPosition.CENTER,
+            outroLogoAnimation = prefs[Keys.OUTRO_LOGO_ANIMATION]?.let { runCatching { LogoAnimationStyle.valueOf(it) }.getOrNull() }
+                ?: LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER,
+            outroCallToAction = prefs[Keys.OUTRO_CTA] ?: ""
         )
     }
 
@@ -289,6 +302,11 @@ class BrandingPreferencesRepository(private val context: Context) {
             prefs[Keys.AYAH_GAP_MODE] = defaults.ayahGapMode.name
             prefs[Keys.INCLUDE_INTRO] = defaults.includeIntro
             prefs[Keys.INCLUDE_OUTRO] = defaults.includeOutro
+            prefs[Keys.SHOW_OUTRO_SADAQA] = defaults.showOutroSadaqa
+            prefs[Keys.ANIMATE_LOGO_TO_OUTRO] = defaults.animateLogoToOutro
+            prefs[Keys.OUTRO_LOGO_POSITION] = defaults.outroLogoPosition.name
+            prefs[Keys.OUTRO_SADAQA_POSITION] = defaults.outroSadaqaPosition.name
+            prefs[Keys.OUTRO_LOGO_ANIMATION] = defaults.outroLogoAnimation.name
             prefs[Keys.OUTRO_CTA] = defaults.outroCallToAction
         }
     }
@@ -522,5 +540,10 @@ data class StudioDefaults(
     val ayahGapMode: AyahGapMode = AyahGapMode.SEAMLESS,
     val includeIntro: Boolean = false,
     val includeOutro: Boolean = true,
-    val outroCallToAction: String = "اشترك في القناة ليصلك كل جديد"
+    val showOutroSadaqa: Boolean = true,
+    val animateLogoToOutro: Boolean = true,
+    val outroLogoPosition: WatermarkPosition = WatermarkPosition.TOP_CENTER,
+    val outroSadaqaPosition: WatermarkPosition = WatermarkPosition.CENTER,
+    val outroLogoAnimation: LogoAnimationStyle = LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER,
+    val outroCallToAction: String = ""
 )

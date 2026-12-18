@@ -153,6 +153,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         ayahGapMode = defaults.ayahGapMode,
                         includeIntro = defaults.includeIntro,
                         includeOutro = defaults.includeOutro,
+                        showOutroSadaqa = defaults.showOutroSadaqa,
+                        animateLogoToOutro = defaults.animateLogoToOutro,
+                        outroLogoPosition = defaults.outroLogoPosition,
+                        outroSadaqaPosition = defaults.outroSadaqaPosition,
+                        outroLogoAnimation = defaults.outroLogoAnimation,
                         outroCallToAction = defaults.outroCallToAction
                     )
                 )
@@ -564,6 +569,31 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setIncludeOutro(include: Boolean) {
         _uiState.update { it.copy(videoConfig = it.videoConfig.copy(includeOutro = include)) }
+        saveStudioDefaultsAsync()
+    }
+
+    fun setShowOutroSadaqa(show: Boolean) {
+        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(showOutroSadaqa = show)) }
+        saveStudioDefaultsAsync()
+    }
+
+    fun setAnimateLogoToOutro(animate: Boolean) {
+        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(animateLogoToOutro = animate)) }
+        saveStudioDefaultsAsync()
+    }
+
+    fun setOutroLogoPosition(position: WatermarkPosition) {
+        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(outroLogoPosition = position)) }
+        saveStudioDefaultsAsync()
+    }
+
+    fun setOutroSadaqaPosition(position: WatermarkPosition) {
+        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(outroSadaqaPosition = position)) }
+        saveStudioDefaultsAsync()
+    }
+
+    fun setOutroLogoAnimation(animation: LogoAnimationStyle) {
+        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(outroLogoAnimation = animation)) }
         saveStudioDefaultsAsync()
     }
 
@@ -987,6 +1017,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                     ayahGapMode = cfg.ayahGapMode,
                     includeIntro = cfg.includeIntro,
                     includeOutro = cfg.includeOutro,
+                    showOutroSadaqa = cfg.showOutroSadaqa,
+                    animateLogoToOutro = cfg.animateLogoToOutro,
+                    outroLogoPosition = cfg.outroLogoPosition,
+                    outroSadaqaPosition = cfg.outroSadaqaPosition,
+                    outroLogoAnimation = cfg.outroLogoAnimation,
                     outroCallToAction = cfg.outroCallToAction
                 )
             )

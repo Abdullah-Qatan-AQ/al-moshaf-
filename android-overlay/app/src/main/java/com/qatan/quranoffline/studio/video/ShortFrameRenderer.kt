@@ -567,14 +567,26 @@ class ShortFrameRenderer(
         val fadeOut = ((durMs - elapsedMs) / 280f).coerceIn(0f, 1f)
         val alpha = (fadeIn * fadeOut).coerceIn(0f, 1f)
 
-        // The outro is an independent composition. Do not reuse the watermark
-        // position or its RTL/LTR anchor here: doing so can leave the logo in
-        // the old corner while the outro text is centered. Always place the
-        // user's logo in the outro group, inside the video frame.
+        val outroProgress = (elapsedMs / 720f).coerceIn(0f, 1f)
+        val easedProgress = outroProgress * outroProgress * (3f - 2f * outroProgress)
+        val logoSize = 132f * s
+        val logoTargetX = outroAnchorX(config.outroLogoPosition, logoSize)
+        val logoTargetY = outroAnchorY(config.outroLogoPosition, logoSize)
+        val logoStartX = brandingAnchorX(branding.watermarkPosition, baseLogoSize = logoSize)
+        val logoStartY = brandingAnchorY(branding.watermarkPosition, baseLogoSize = logoSize)
+        val logoX = if (config.animateLogoToOutro) lerp(logoStartX, logoTargetX, easedProgress) else logoTargetX
+        val logoY = if (config.animateLogoToOutro) lerp(logoStartY, logoTargetY, easedProgress) else logoTargetY
+        val animationScale = when (config.outroLogoAnimation) {
+            LogoAnimationStyle.PULSE_GLOW -> 0.88f + 0.12f * easedProgress
+            LogoAnimationStyle.FLOAT_SMOOTH -> 1f
+            LogoAnimationStyle.STATIC -> 1f
+            LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER -> 0.92f + 0.08f * easedProgress
+        }
+        val animationY = if (config.outroLogoAnimation == LogoAnimationStyle.FLOAT_SMOOTH) {
+            sin(easedProgress * PI).toFloat() * 10f * s
+        } else 0f
         if (logoBitmap != null) {
-            val logoSize = 132f * s
-            val cy = height * 0.28f
-            drawShapedLogo(canvas, width / 2f, cy, logoSize, (255 * alpha).toInt())
+            drawShapedLogo(canvas, logoX, logoY + animationY, logoSize * animationScale, (255 * alpha).toInt())
         }
 
         val sadaqaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -591,12 +603,18 @@ class ShortFrameRenderer(
             textAlign = Paint.Align.CENTER
         }
 
-        val outroText = listOf(branding.channelName, branding.brandTagline, config.outroCallToAction).joinToString(" ")
+        val outroText = listOf(branding.channelName, branding.brandTagline, config.outroCallToAction)
+            .filter { it.isNotBlank() }
+            .joinToString(" ")
         val isArabicOutro = containsArabic(outroText)
         val safeWidth = (width * if (isArabicOutro) 0.90f else 0.84f).toInt().coerceAtLeast(1)
-        var cursorY = height * 0.455f
-        cursorY += drawCenteredTextBlock(canvas, "صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, cursorY, safeWidth)
-        cursorY += 12f * s
+        val sadaqaBlockHeight = sadaqaPaint.textSize * 2.1f
+        var cursorY = outroAnchorY(config.outroSadaqaPosition, sadaqaBlockHeight) - sadaqaBlockHeight / 2f
+        if (config.showOutroSadaqa) {
+            val sadaqaX = outroAnchorX(config.outroSadaqaPosition, safeWidth.toFloat())
+            cursorY += drawCenteredTextBlock(canvas, "صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, cursorY, safeWidth, sadaqaX)
+            cursorY += 12f * s
+        }
 
         val channel = branding.channelName.trim()
         if (channel.isNotEmpty()) {
@@ -621,6 +639,30 @@ class ShortFrameRenderer(
             drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, safeWidth)
         }
     }
+
+    private fun outroAnchorX(position: WatermarkPosition, contentWidth: Float): Float = when (position) {
+        WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - 2f * s - contentWidth / 2f
+        WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> 2f * s + contentWidth / 2f
+        WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
+    }.coerceIn(contentWidth / 2f + 2f * s, width - contentWidth / 2f - 2f * s)
+
+    private fun outroAnchorY(position: WatermarkPosition, contentHeight: Float): Float = when (position) {
+        WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 70f * s + contentHeight / 2f
+        WatermarkPosition.CENTER -> height / 2f
+        WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - 70f * s - contentHeight / 2f
+    }.coerceIn(contentHeight / 2f + 2f * s, height - contentHeight / 2f - 2f * s)
+
+    private fun brandingAnchorX(position: WatermarkPosition, baseLogoSize: Float): Float = when (position) {
+        WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - 2f * s - baseLogoSize / 2f
+        WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> 2f * s + baseLogoSize / 2f
+        WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
+    }.coerceIn(baseLogoSize / 2f + 2f * s, width - baseLogoSize / 2f - 2f * s)
+
+    private fun brandingAnchorY(position: WatermarkPosition, baseLogoSize: Float): Float = when (position) {
+        WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> 70f * s + baseLogoSize / 2f
+        WatermarkPosition.CENTER -> height / 2f
+        WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - 70f * s - baseLogoSize / 2f
+    }.coerceIn(baseLogoSize / 2f + 2f * s, height - baseLogoSize / 2f - 2f * s)
 
     /** Draw a bounded, direction-aware block. StaticLayout prevents long Arabic lines from being clipped. */
     private fun drawCenteredTextBlock(

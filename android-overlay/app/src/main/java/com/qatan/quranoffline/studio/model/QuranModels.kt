@@ -300,7 +300,12 @@ data class VideoConfig(
     val ayahGapMode: AyahGapMode = AyahGapMode.SEAMLESS,
     val includeIntro: Boolean = false,
     val includeOutro: Boolean = true,
-    val outroCallToAction: String = "اشترك في القناة ليصلك كل جديد",
+    val showOutroSadaqa: Boolean = true,
+    val animateLogoToOutro: Boolean = true,
+    val outroLogoPosition: WatermarkPosition = WatermarkPosition.TOP_CENTER,
+    val outroSadaqaPosition: WatermarkPosition = WatermarkPosition.CENTER,
+    val outroLogoAnimation: LogoAnimationStyle = LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER,
+    val outroCallToAction: String = "",
     val showSafeZonesGuide: Boolean = false
 )
 

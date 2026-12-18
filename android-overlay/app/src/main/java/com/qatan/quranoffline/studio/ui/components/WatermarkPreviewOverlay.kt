@@ -17,11 +17,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -67,6 +64,9 @@ fun WatermarkPreviewOverlay(
     accentColor: Color = VideoGold,
     isOutroActive: Boolean = false,
     outroCallToAction: String = "",
+    outroPosition: WatermarkPosition = WatermarkPosition.CENTER,
+    outroAnimationStyle: LogoAnimationStyle = LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER,
+    animateLogoToOutro: Boolean = true,
     onDragOffsets: ((Float, Float) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -120,8 +120,8 @@ fun WatermarkPreviewOverlay(
         LogoShape.ORIGINAL -> RectangleShape
     }
 
-    val effectivePos = if (isOutroActive && brandingConfig.logoAnimationStyle == LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER) {
-        WatermarkPosition.CENTER
+    val effectivePos = if (isOutroActive) {
+        outroPosition
     } else {
         brandingConfig.watermarkPosition
     }
@@ -191,7 +191,7 @@ fun WatermarkPreviewOverlay(
         // deliberately not limited to a small slider range: dragging anywhere
         // in the frame must move the logo by the same physical distance.
         val extraX = if (isOutroActive) 0.dp else maxWidth * dragOffsetX
-        val extraY = if (isOutroActive) (-16).dp else maxHeight * dragOffsetY
+        val extraY = if (isOutroActive) 0.dp else maxHeight * dragOffsetY
 
         val targetX = (hMargin + availableW * rawXFraction + extraX)
             .let { blockX ->
@@ -213,35 +213,24 @@ fun WatermarkPreviewOverlay(
         val animatedX = targetX
         val animatedY = targetY
 
-        val animScale = when (brandingConfig.logoAnimationStyle) {
+        val activeAnimation = if (isOutroActive) outroAnimationStyle else brandingConfig.logoAnimationStyle
+        val animScale = when (activeAnimation) {
             LogoAnimationStyle.PULSE_GLOW -> pulseScale * animatedOutroScale
             else -> animatedOutroScale
         }
-        val animFloatY = when (brandingConfig.logoAnimationStyle) {
+        val animFloatY = when (activeAnimation) {
             LogoAnimationStyle.FLOAT_SMOOTH, LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER -> floatOffsetDp.dp
             else -> 0.dp
         }
 
         Box(
             modifier = Modifier
-                .then(
-                    if (isOutroActive) {
-                        Modifier
-                            .fillMaxWidth()
-                            .wrapContentHeight()
-                            .align(Alignment.Center)
-                            .offset(y = (-16).dp)
-                    } else {
-                        Modifier
-                            .absoluteOffset(x = animatedX, y = animatedY + animFloatY)
-                            .size(width = blockWidth, height = blockHeight)
-                    }
-                ),
+                .absoluteOffset(x = animatedX, y = animatedY + animFloatY)
+                .size(width = blockWidth, height = blockHeight),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 modifier = Modifier
-                    .then(if (isOutroActive) Modifier.fillMaxWidth(0.88f) else Modifier)
                     .scale(animScale)
                     .alpha(if (isOutroActive) 1f else brandingConfig.watermarkOpacity),
                 horizontalAlignment = Alignment.CenterHorizontally,

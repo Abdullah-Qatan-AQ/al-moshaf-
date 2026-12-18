@@ -584,17 +584,30 @@ fun ShortPreviewCard(
                     }
                 }
                 isOutroActive -> {
+                    val sadaqaAlignment = when (videoConfig.outroSadaqaPosition) {
+                        WatermarkPosition.TOP_START -> Alignment.TopEnd
+                        WatermarkPosition.TOP_CENTER -> Alignment.TopCenter
+                        WatermarkPosition.TOP_END -> Alignment.TopStart
+                        WatermarkPosition.CENTER -> Alignment.Center
+                        WatermarkPosition.BOTTOM_START -> Alignment.BottomEnd
+                        WatermarkPosition.BOTTOM_CENTER -> Alignment.BottomCenter
+                        WatermarkPosition.BOTTOM_END -> Alignment.BottomStart
+                    }
                     Column(
-                        modifier = Modifier.offset(y = (-54).dp),
+                        modifier = Modifier
+                            .align(sadaqaAlignment)
+                            .padding(12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(
-                            text = "﴿ صَدَقَ اللَّهُ الْعَظِيمُ ﴾",
-                            fontFamily = quranFontFamily,
-                            fontSize = 19.sp,
-                            color = accentColor,
-                            textAlign = TextAlign.Center
-                        )
+                        if (videoConfig.showOutroSadaqa) {
+                            Text(
+                                text = "﴿ صَدَقَ اللَّهُ الْعَظِيمُ ﴾",
+                                fontFamily = quranFontFamily,
+                                fontSize = 19.sp,
+                                color = accentColor,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
                 ayahLoadState is AyahLoadState.Loading -> {
@@ -826,6 +839,9 @@ fun ShortPreviewCard(
             accentColor = accentColor,
             isOutroActive = isOutroActive,
             outroCallToAction = videoConfig.outroCallToAction,
+            outroPosition = videoConfig.outroLogoPosition,
+            outroAnimationStyle = videoConfig.outroLogoAnimation,
+            animateLogoToOutro = videoConfig.animateLogoToOutro,
             modifier = Modifier.fillMaxSize()
         )
 

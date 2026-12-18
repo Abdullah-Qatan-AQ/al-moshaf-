@@ -79,6 +79,7 @@ import com.qatan.quranoffline.studio.model.QuranFontChoice
 import com.qatan.quranoffline.studio.model.ScrimTint
 import com.qatan.quranoffline.studio.model.SlideTimingMode
 import com.qatan.quranoffline.studio.model.TextAnimationStyle
+import com.qatan.quranoffline.studio.model.LogoAnimationStyle
 import com.qatan.quranoffline.studio.model.TextColorTheme
 import com.qatan.quranoffline.studio.model.TranslationMode
 import com.qatan.quranoffline.studio.model.VideoAspectRatio
@@ -86,6 +87,7 @@ import com.qatan.quranoffline.studio.model.VideoColorFilter
 import com.qatan.quranoffline.studio.model.VideoConfig
 import com.qatan.quranoffline.studio.model.WaveformStyle
 import com.qatan.quranoffline.studio.model.WordHighlightMode
+import com.qatan.quranoffline.studio.model.WatermarkPosition
 import com.qatan.quranoffline.studio.ui.theme.BurnishedGold
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCard
 import com.qatan.quranoffline.studio.ui.theme.ElevatedCardHigh
@@ -138,6 +140,11 @@ fun StudioAdvancedControls(
     onSetShowBasmala: (Boolean) -> Unit,
     onSetIncludeIntro: (Boolean) -> Unit,
     onSetIncludeOutro: (Boolean) -> Unit,
+    onSetShowOutroSadaqa: (Boolean) -> Unit,
+    onSetAnimateLogoToOutro: (Boolean) -> Unit,
+    onSetOutroLogoPosition: (WatermarkPosition) -> Unit,
+    onSetOutroSadaqaPosition: (WatermarkPosition) -> Unit,
+    onSetOutroLogoAnimation: (LogoAnimationStyle) -> Unit,
     onUpdateOutroCta: (String) -> Unit
 ) {
     // 4. Aspect Ratio, Quality & Frame Rate
@@ -758,9 +765,45 @@ fun StudioAdvancedControls(
         ToggleSettingRow(studioText("إظهار شارة السورة والقارئ"), cfg.showSurahHeader, onSetShowSurahHeader)
         ToggleSettingRow(studioText("إظهار البسملة في بداية السورة"), cfg.showBasmala, onSetShowBasmala)
         ToggleSettingRow(studioText("إضافة مقدمة احترافية (١.٦ ثانية)"), cfg.includeIntro, onSetIncludeIntro)
-        ToggleSettingRow(studioText("إضافة خاتمة «صدق الله العظيم» وانتقال الشعار (٢.٤ ثانية)"), cfg.includeOutro, onSetIncludeOutro)
+        ToggleSettingRow(studioText("إضافة مشهد الخاتمة (٢.٤ ثانية)"), cfg.includeOutro, onSetIncludeOutro)
 
         if (cfg.includeOutro) {
+            ToggleSettingRow(studioText("إظهار «صدق الله العظيم»"), cfg.showOutroSadaqa, onSetShowOutroSadaqa)
+            ToggleSettingRow(studioText("تحريك الشعار إلى موضع الخاتمة"), cfg.animateLogoToOutro, onSetAnimateLogoToOutro)
+
+            Text(studioText("موضع الشعار في الخاتمة"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                WatermarkPosition.entries.forEach { position ->
+                    FilterChip(
+                        selected = cfg.outroLogoPosition == position,
+                        onClick = { onSetOutroLogoPosition(position) },
+                        label = { Text(studioText(position.labelAr)) }
+                    )
+                }
+            }
+
+            Text(studioText("موضع «صدق الله العظيم» في الخاتمة"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                WatermarkPosition.entries.forEach { position ->
+                    FilterChip(
+                        selected = cfg.outroSadaqaPosition == position,
+                        onClick = { onSetOutroSadaqaPosition(position) },
+                        label = { Text(studioText(position.labelAr)) }
+                    )
+                }
+            }
+
+            Text(studioText("أنيميشن انتقال الشعار إلى الخاتمة"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LogoAnimationStyle.entries.forEach { animation ->
+                    FilterChip(
+                        selected = cfg.outroLogoAnimation == animation,
+                        onClick = { onSetOutroLogoAnimation(animation) },
+                        label = { Text(studioText(animation.labelAr)) }
+                    )
+                }
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = cfg.outroCallToAction,

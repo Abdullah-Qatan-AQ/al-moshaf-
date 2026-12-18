@@ -633,48 +633,58 @@ fun ShortPreviewCard(
                         WatermarkPosition.BOTTOM_CENTER -> Alignment.BottomCenter
                         WatermarkPosition.BOTTOM_END -> AbsoluteAlignment.BottomLeft
                     }
-                    Column(
-                        modifier = Modifier
-                            .align(sadaqaAlignment)
-                            .padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         if (videoConfig.showOutroSadaqa) {
                             Text(
-                                text = "﴿ صَدَقَ اللَّهُ الْعَظِيمُ ﴾",
+                                text = "صَدَقَ اللَّهُ الْعَظِيمُ",
                                 fontFamily = quranFontFamily,
                                 fontSize = 19.sp,
                                 color = accentColor,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
+                                modifier = if (videoConfig.outroSadaqaPosition == WatermarkPosition.CENTER) {
+                                    Modifier
+                                        .align(Alignment.Center)
+                                        .offset(y = -(maxHeight * 0.03f))
+                                } else {
+                                    Modifier.align(sadaqaAlignment).padding(12.dp)
+                                }
                             )
                         }
-                        brandingConfig.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
-                            Text(
-                                text = channel,
-                                fontFamily = CairoFontFamily,
-                                fontSize = 13.sp,
-                                color = accentColor,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                        brandingConfig.brandTagline.trim().takeIf { it.isNotEmpty() }?.let { tagline ->
-                            Text(
-                                text = tagline,
-                                fontFamily = CairoFontFamily,
-                                fontSize = 11.sp,
-                                color = primaryColor,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                        videoConfig.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let { callToAction ->
-                            Text(
-                                text = callToAction,
-                                fontFamily = CairoFontFamily,
-                                fontSize = 11.sp,
-                                color = primaryColor,
-                                textAlign = TextAlign.Center
-                            )
+
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .padding(top = maxHeight * 0.47f + 24.dp, start = 16.dp, end = 16.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            brandingConfig.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
+                                Text(
+                                    text = channel,
+                                    fontFamily = CairoFontFamily,
+                                    fontSize = 13.sp,
+                                    color = accentColor,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            brandingConfig.brandTagline.trim().takeIf { it.isNotEmpty() }?.let { tagline ->
+                                Text(
+                                    text = tagline,
+                                    fontFamily = CairoFontFamily,
+                                    fontSize = 11.sp,
+                                    color = primaryColor,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
+                            videoConfig.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let { callToAction ->
+                                Text(
+                                    text = callToAction,
+                                    fontFamily = CairoFontFamily,
+                                    fontSize = 11.sp,
+                                    color = primaryColor,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                         }
                     }
                 }

@@ -623,110 +623,73 @@ class ShortFrameRenderer(
         val outroText = textParts.filter { it.isNotBlank() }.joinToString(" ")
         val isArabicOutro = containsArabic(outroText)
         val safeWidth = (width * if (isArabicOutro) 0.90f else 0.84f).toInt().coerceAtLeast(1)
-        data class OutroTextBlock(val text: String, val paint: TextPaint, val gapAfter: Float)
-        val blocks = buildList {
-            if (config.showOutroSadaqa) {
-                add(OutroTextBlock("صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint, 12f * s))
-            }
-            branding.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
-                val channelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                    typeface = cairoTypeface
-                    color = withAlpha(accentColor, (240 * alpha).toInt())
-                    textSize = (if (isArabicOutro) 27f else 30f) * s
-                    textAlign = Paint.Align.CENTER
+        val sadaqaText = "صَدَقَ اللَّهُ الْعَظِيمُ"
+        val shadowInset = 16f * s
+        val textWidth = sadaqaPaint.measureText(sadaqaText) + shadowInset * 2f
+        val textCenterX = outroAnchorX(config.outroSadaqaPosition, textWidth)
+        val verticalInset = 16f * s
+        val minBaseline = verticalInset - sadaqaPaint.ascent() + shadowInset
+        val maxBaseline = height - verticalInset - sadaqaPaint.descent() - shadowInset
+        var sadaqaBaseline = when (config.outroSadaqaPosition) {
+            WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> minBaseline
+            // Preserve the original montage outro's exact centered baseline.
+            WatermarkPosition.CENTER -> height * 0.47f
+            WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> maxBaseline
+        }.coerceIn(minBaseline, maxBaseline)
+
+        if (logoBitmap != null) {
+            val (logoWidth, logoHeight) = logoDrawDimensions(logoSize * animationScale)
+            val logoCenterY = logoY + animationY
+            val logoSlack = 10f * s
+            val logoLeft = logoX - logoWidth / 2f - logoSlack
+            val logoRight = logoX + logoWidth / 2f + logoSlack
+            val logoTop = logoCenterY - logoHeight / 2f - logoSlack
+            val logoBottom = logoCenterY + logoHeight / 2f + logoSlack
+            val textLeft = textCenterX - textWidth / 2f
+            val textRight = textCenterX + textWidth / 2f
+            val overlapsLogoHorizontally = textLeft < logoRight && textRight > logoLeft
+            val textTop = sadaqaBaseline + sadaqaPaint.ascent() - shadowInset
+            val textBottom = sadaqaBaseline + sadaqaPaint.descent() + shadowInset
+            if (overlapsLogoHorizontally && textTop < logoBottom && textBottom > logoTop) {
+                val below = logoBottom + 14f * s - sadaqaPaint.ascent() + shadowInset
+                val above = logoTop - 14f * s - sadaqaPaint.descent() - shadowInset
+                sadaqaBaseline = when {
+                    below <= maxBaseline -> below
+                    above >= minBaseline -> above
+                    else -> sadaqaBaseline
                 }
-                add(OutroTextBlock(channel, channelPaint, 8f * s))
-            }
-            branding.brandTagline.trim().takeIf { it.isNotEmpty() }?.let {
-                add(OutroTextBlock(it, ctaPaint, 8f * s))
-            }
-            config.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let {
-                add(OutroTextBlock(it, ctaPaint, 0f))
             }
         }
-        if (blocks.isNotEmpty()) {
-            val verticalInset = 16f * s
-            val maxBlockWidth = (width - 2f * verticalInset).toInt().coerceAtLeast(1)
-            val sideAnchoredText = when (config.outroSadaqaPosition) {
-                WatermarkPosition.TOP_START,
-                WatermarkPosition.TOP_END,
-                WatermarkPosition.BOTTOM_START,
-                WatermarkPosition.BOTTOM_END -> true
-                WatermarkPosition.TOP_CENTER,
-                WatermarkPosition.CENTER,
-                WatermarkPosition.BOTTOM_CENTER -> false
-            }
-            // Edge placements use a true half-frame text column so the visible
-            // text can sit at the requested physical edge without crossing the
-            // center or being clamped back to the middle.
-            val blockWidth = minOf(
-                safeWidth,
-                maxBlockWidth,
-                if (sideAnchoredText) (width * 0.46f).toInt().coerceAtLeast(1) else maxBlockWidth
-            )
-            val layouts = blocks.map { block ->
-                StaticLayout.Builder
-                    .obtain(block.text, 0, block.text.length, block.paint, blockWidth)
-                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                    .setIncludePad(true)
-                    .setTextDirection(if (containsArabic(block.text)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-                    .build()
-            }
-            val rawGroupHeight = layouts.indices.fold(0f) { total, i ->
-                total + layouts[i].height.toFloat() + blocks[i].gapAfter
-            }.coerceAtLeast(1f)
-            val visibleTextWidth = layouts.maxOfOrNull { layout ->
-                (0 until layout.lineCount).maxOfOrNull { line ->
-                    abs(layout.getLineRight(line) - layout.getLineLeft(line))
-                } ?: 0f
-            }?.coerceAtLeast(1f) ?: 1f
-            val availableHeight = (height - verticalInset * 2f).coerceAtLeast(1f)
-            val groupScale = minOf(1f, availableHeight / rawGroupHeight)
-            val groupHeight = rawGroupHeight * groupScale
-            val visibleGroupWidth = visibleTextWidth * groupScale
-            val textCenterX = outroAnchorX(config.outroSadaqaPosition, visibleGroupWidth)
-            val position = config.outroSadaqaPosition
-            var groupTop = when (position) {
-                WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> verticalInset
-                WatermarkPosition.CENTER -> height * 0.455f
-                WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - verticalInset - groupHeight
-            }.coerceIn(verticalInset, (height - verticalInset - groupHeight).coerceAtLeast(verticalInset))
 
-            if (logoBitmap != null) {
-                val (maxLogoW, maxLogoH) = logoDrawDimensions(logoSize * 1.04f)
-                val logoSlack = 10f * s
-                val logoLeft = logoX - maxLogoW / 2f - logoSlack
-                val logoRight = logoX + maxLogoW / 2f + logoSlack
-                val logoTop = minOf(logoY, logoY + animationY) - maxLogoH / 2f - logoSlack
-                val logoBottom = maxOf(logoY, logoY + animationY) + maxLogoH / 2f + logoSlack
-                val groupLeft = textCenterX - visibleGroupWidth / 2f
-                val groupRight = textCenterX + visibleGroupWidth / 2f
-                val overlapsLogoHorizontally = groupLeft < logoRight && groupRight > logoLeft
-                val overlapsLogoVertically = groupTop < logoBottom && groupTop + groupHeight > logoTop
-                if (overlapsLogoHorizontally && overlapsLogoVertically) {
-                    val below = logoBottom + 14f * s
-                    val above = logoTop - 14f * s - groupHeight
-                    val nonOverlappingTop = if (below + groupHeight <= height - verticalInset) below else above
-                    groupTop = nonOverlappingTop.coerceIn(
-                        verticalInset,
-                        (height - verticalInset - groupHeight).coerceAtLeast(verticalInset)
-                    )
-                }
-            }
+        if (config.showOutroSadaqa) {
+            canvas.drawText(sadaqaText, textCenterX, sadaqaBaseline, sadaqaPaint)
+        }
 
-            canvas.save()
-            canvas.translate(textCenterX, groupTop)
-            canvas.scale(groupScale, groupScale)
-            canvas.translate(-blockWidth / 2f, 0f)
-            var cursorY = 0f
-            layouts.forEachIndexed { index, layout ->
-                canvas.save()
-                canvas.translate(0f, cursorY)
-                layout.draw(canvas)
-                canvas.restore()
-                cursorY += layout.height + blocks[index].gapAfter
+        // Keep the original montage composition for the remaining text: a
+        // fixed centered stack below the sadaqa baseline. Moving the sadaqa
+        // phrase alone must not reflow or reposition channel branding.
+        var cursorY = height * 0.47f + 56f * s
+        val channel = branding.channelName.trim()
+        if (channel.isNotEmpty()) {
+            val channelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                typeface = cairoTypeface
+                color = withAlpha(accentColor, (240 * alpha).toInt())
+                textSize = 30f * s
+                textAlign = Paint.Align.CENTER
             }
-            canvas.restore()
+            canvas.drawText(channel, width / 2f, cursorY, channelPaint)
+            cursorY += 42f * s
+        }
+
+        val tagline = branding.brandTagline.trim()
+        if (tagline.isNotEmpty()) {
+            canvas.drawText(tagline, width / 2f, cursorY, ctaPaint)
+            cursorY += 38f * s
+        }
+
+        val cta = config.outroCallToAction.trim()
+        if (cta.isNotEmpty()) {
+            drawCenteredTextBlock(canvas, cta, ctaPaint, cursorY, safeWidth)
         }
     }
 

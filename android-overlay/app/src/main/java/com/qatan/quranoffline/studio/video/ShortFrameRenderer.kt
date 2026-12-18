@@ -704,9 +704,9 @@ class ShortFrameRenderer(
         val maxX = width - inset - halfContent
         if (minX > maxX) return width / 2f
         return when (position) {
-            WatermarkPosition.TOP_START, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_START -> width - inset - halfContent
+            WatermarkPosition.TOP_START, WatermarkPosition.BOTTOM_START -> width - inset - halfContent
             WatermarkPosition.TOP_END, WatermarkPosition.BOTTOM_END -> inset + halfContent
-            WatermarkPosition.TOP_CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
+            WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
         }.coerceIn(minX, maxX)
     }
 

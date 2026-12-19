@@ -872,7 +872,7 @@ class ShortFrameRenderer(
         activeLayoutCache.wordColorSpans.forEachIndexed { idx, span ->
             span.color = when (config.wordHighlightMode) {
                 WordHighlightMode.WORD_BY_WORD_GOLD -> if (idx <= activeIdx) goldHighlightColor else baseColor
-                WordHighlightMode.SPOTLIGHT -> if (idx == activeIdx) goldHighlightColor else dimColor
+                WordHighlightMode.ACTIVE_WORD_SPOTLIGHT -> if (idx == activeIdx) goldHighlightColor else dimColor
                 WordHighlightMode.NONE -> baseColor
             }
         }

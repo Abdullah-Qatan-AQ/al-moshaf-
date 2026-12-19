@@ -129,6 +129,7 @@ fun ShortPreviewCard(
     onStepAyah: (Int) -> Unit,
     exportedPreviewPath: String? = null,
     exportedPreviewAspectRatioLabel: String? = null,
+    pauseVideoPlayback: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val exportedFile = exportedPreviewPath?.let(::File)?.takeIf { it.exists() && it.length() > 0L }
@@ -154,15 +155,19 @@ fun ShortPreviewCard(
                 .border(1.5.dp, Color(videoConfig.colorTheme.accentArgb).copy(alpha = 0.48f), RoundedCornerShape(22.dp))
                 .background(VideoObsidian)
         ) {
-            VideoLoopPreview(
-                filePath = exportedFile.absolutePath,
-                playbackSpeed = 1.0f,
-                colorFilter = VideoColorFilter.NATURAL,
-                playAudio = true,
-                loop = false,
-                autoPlay = true,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (pauseVideoPlayback) {
+                Box(Modifier.fillMaxSize().background(VideoObsidian))
+            } else {
+                VideoLoopPreview(
+                    filePath = exportedFile.absolutePath,
+                    playbackSpeed = 1.0f,
+                    colorFilter = VideoColorFilter.NATURAL,
+                    playAudio = true,
+                    loop = false,
+                    autoPlay = true,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
         }
         return
     }
@@ -383,12 +388,27 @@ fun ShortPreviewCard(
 
             when {
                 slide.isVideo && slide.customFilePath != null -> {
-                    VideoLoopPreview(
-                        filePath = slide.customFilePath,
-                        playbackSpeed = videoConfig.videoSlidePlaybackSpeed,
-                        colorFilter = videoConfig.videoColorFilter,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    if (pauseVideoPlayback) {
+                        val thumbnailPath = slide.thumbnailPath
+                        if (thumbnailPath != null) {
+                            AsyncImage(
+                                model = File(thumbnailPath),
+                                contentDescription = slide.titleAr,
+                                contentScale = ContentScale.Crop,
+                                colorFilter = composeColorFilter,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            Box(Modifier.fillMaxSize().background(VideoObsidian))
+                        }
+                    } else {
+                        VideoLoopPreview(
+                            filePath = slide.customFilePath,
+                            playbackSpeed = videoConfig.videoSlidePlaybackSpeed,
+                            colorFilter = videoConfig.videoColorFilter,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
                 slide.customFilePath != null -> {
                     AsyncImage(

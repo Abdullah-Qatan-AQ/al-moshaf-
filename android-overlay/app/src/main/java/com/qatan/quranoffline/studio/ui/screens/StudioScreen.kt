@@ -82,6 +82,7 @@ import com.qatan.quranoffline.studio.model.AyahGapMode
 import com.qatan.quranoffline.studio.model.BackgroundMotionMode
 import com.qatan.quranoffline.studio.model.BackgroundPreset
 import com.qatan.quranoffline.studio.model.BackgroundTransitionStyle
+import com.qatan.quranoffline.studio.model.ExportProgressState
 import com.qatan.quranoffline.studio.model.ExportQuality
 import com.qatan.quranoffline.studio.model.FrameBorderStyle
 import com.qatan.quranoffline.studio.model.ParticleStyle
@@ -260,7 +261,10 @@ fun StudioScreen(
                         onTogglePlay = actions.onTogglePlayPreview,
                         onStepAyah = actions.onStepPreviewAyah,
                         exportedPreviewPath = uiState.latestExportedPreview?.filePath,
-                        exportedPreviewAspectRatioLabel = uiState.latestExportedPreview?.aspectRatioLabel
+                        exportedPreviewAspectRatioLabel = uiState.latestExportedPreview?.aspectRatioLabel,
+                        pauseVideoPlayback = uiState.exportState is ExportProgressState.PreparingMedia ||
+                            uiState.exportState is ExportProgressState.RenderingVideo ||
+                            uiState.exportState == ExportProgressState.FinalizingMux
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     SafeZoneAndDurationRow(
@@ -338,7 +342,10 @@ fun StudioScreen(
                     onTogglePlay = actions.onTogglePlayPreview,
                     onStepAyah = actions.onStepPreviewAyah,
                     exportedPreviewPath = uiState.latestExportedPreview?.filePath,
-                    exportedPreviewAspectRatioLabel = uiState.latestExportedPreview?.aspectRatioLabel
+                    exportedPreviewAspectRatioLabel = uiState.latestExportedPreview?.aspectRatioLabel,
+                    pauseVideoPlayback = uiState.exportState is ExportProgressState.PreparingMedia ||
+                        uiState.exportState is ExportProgressState.RenderingVideo ||
+                        uiState.exportState == ExportProgressState.FinalizingMux
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))

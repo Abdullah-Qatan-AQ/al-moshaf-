@@ -165,7 +165,6 @@ data class StudioActions(
     val onSetShowOutroSadaqa: (Boolean) -> Unit,
     val onSetAnimateLogoToOutro: (Boolean) -> Unit,
     val onSetOutroLogoPosition: (com.qatan.quranoffline.studio.model.WatermarkPosition) -> Unit,
-    val onSetOutroSadaqaPosition: (com.qatan.quranoffline.studio.model.WatermarkPosition) -> Unit,
     val onSetOutroLogoAnimation: (com.qatan.quranoffline.studio.model.LogoAnimationStyle) -> Unit,
     val onUpdateOutroCta: (String) -> Unit,
     val onSetShowSafeZonesGuide: (Boolean) -> Unit,
@@ -684,7 +683,6 @@ private fun StudioPrimaryAndAdvancedBody(
         onSetShowOutroSadaqa = actions.onSetShowOutroSadaqa,
         onSetAnimateLogoToOutro = actions.onSetAnimateLogoToOutro,
         onSetOutroLogoPosition = actions.onSetOutroLogoPosition,
-        onSetOutroSadaqaPosition = actions.onSetOutroSadaqaPosition,
         onSetOutroLogoAnimation = actions.onSetOutroLogoAnimation,
         onUpdateOutroCta = actions.onUpdateOutroCta
     )

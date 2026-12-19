@@ -86,6 +86,7 @@ import com.qatan.quranoffline.studio.model.BackgroundMotionMode
 import com.qatan.quranoffline.studio.model.BackgroundTransitionStyle
 import com.qatan.quranoffline.studio.model.BrandingConfig
 import com.qatan.quranoffline.studio.model.FrameBorderStyle
+import com.qatan.quranoffline.studio.model.LogoShape
 import com.qatan.quranoffline.studio.model.ParticleStyle
 import com.qatan.quranoffline.studio.model.QuranFontChoice
 import com.qatan.quranoffline.studio.model.SlideImageItem
@@ -596,7 +597,10 @@ fun ShortPreviewCard(
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = verticalPad),
+                .padding(
+                    horizontal = if (isOutroActive) 0.dp else 18.dp,
+                    vertical = if (isOutroActive) 0.dp else verticalPad
+                ),
             contentAlignment = Alignment.Center
         ) {
             val yOffsetDp = maxHeight * videoConfig.textVerticalOffset * 0.42f
@@ -625,7 +629,7 @@ fun ShortPreviewCard(
                     }
                 }
                 isOutroActive -> {
-                    val sadaqaAlignment = when (videoConfig.outroSadaqaPosition) {
+                    val outroGroupAlignment = when (videoConfig.outroLogoPosition) {
                         WatermarkPosition.TOP_START -> AbsoluteAlignment.TopRight
                         WatermarkPosition.TOP_CENTER -> Alignment.TopCenter
                         WatermarkPosition.TOP_END -> AbsoluteAlignment.TopLeft
@@ -634,58 +638,76 @@ fun ShortPreviewCard(
                         WatermarkPosition.BOTTOM_CENTER -> Alignment.BottomCenter
                         WatermarkPosition.BOTTOM_END -> AbsoluteAlignment.BottomLeft
                     }
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    val logoPreviewSize = minOf(maxWidth * 0.34f, previewContentHeight * 0.14f)
+                    val logoClipShape = when (brandingConfig.logoShape) {
+                        LogoShape.CIRCLE -> CircleShape
+                        LogoShape.ROUNDED -> RoundedCornerShape(12.dp)
+                        LogoShape.ORIGINAL -> androidx.compose.ui.graphics.RectangleShape
+                    }
+                    Column(
+                        modifier = Modifier
+                            .align(outroGroupAlignment)
+                            .padding(12.dp)
+                            .widthIn(max = (maxWidth - 24.dp).coerceAtLeast(1.dp)),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        brandingConfig.logoPath?.let { logoPath ->
+                            AsyncImage(
+                                model = File(logoPath),
+                                contentDescription = "شعار الخاتمة",
+                                contentScale = if (brandingConfig.logoShape == LogoShape.CIRCLE) {
+                                    ContentScale.Crop
+                                } else {
+                                    ContentScale.Fit
+                                },
+                                modifier = Modifier
+                                    .size(logoPreviewSize)
+                                    .clip(logoClipShape)
+                                    .then(
+                                        if (brandingConfig.logoGlowBorder) {
+                                            Modifier.border(1.6.dp, accentColor, logoClipShape)
+                                        } else Modifier
+                                    )
+                            )
+                        }
+
                         if (videoConfig.showOutroSadaqa) {
                             Text(
                                 text = "صَدَقَ اللَّهُ الْعَظِيمُ",
                                 fontFamily = quranFontFamily,
                                 fontSize = 19.sp,
                                 color = accentColor,
-                                textAlign = TextAlign.Center,
-                                modifier = if (videoConfig.outroSadaqaPosition == WatermarkPosition.CENTER) {
-                                    Modifier
-                                        .align(Alignment.Center)
-                                        .offset(y = -(previewContentHeight * 0.03f))
-                                } else {
-                                    Modifier.align(sadaqaAlignment).padding(12.dp)
-                                }
+                                textAlign = TextAlign.Center
                             )
                         }
 
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = previewContentHeight * 0.47f + 24.dp, start = 16.dp, end = 16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            brandingConfig.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
-                                Text(
-                                    text = channel,
-                                    fontFamily = CairoFontFamily,
-                                    fontSize = 13.sp,
-                                    color = accentColor,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            brandingConfig.brandTagline.trim().takeIf { it.isNotEmpty() }?.let { tagline ->
-                                Text(
-                                    text = tagline,
-                                    fontFamily = CairoFontFamily,
-                                    fontSize = 11.sp,
-                                    color = primaryColor,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                            videoConfig.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let { callToAction ->
-                                Text(
-                                    text = callToAction,
-                                    fontFamily = CairoFontFamily,
-                                    fontSize = 11.sp,
-                                    color = primaryColor,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
+                        brandingConfig.channelName.trim().takeIf { it.isNotEmpty() }?.let { channel ->
+                            Text(
+                                text = channel,
+                                fontFamily = CairoFontFamily,
+                                fontSize = 13.sp,
+                                color = accentColor,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        brandingConfig.brandTagline.trim().takeIf { it.isNotEmpty() }?.let { tagline ->
+                            Text(
+                                text = tagline,
+                                fontFamily = CairoFontFamily,
+                                fontSize = 11.sp,
+                                color = primaryColor,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                        videoConfig.outroCallToAction.trim().takeIf { it.isNotEmpty() }?.let { callToAction ->
+                            Text(
+                                text = callToAction,
+                                fontFamily = CairoFontFamily,
+                                fontSize = 11.sp,
+                                color = primaryColor,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
                 }
@@ -913,17 +935,14 @@ fun ShortPreviewCard(
         }
 
         // 8. Animated Watermark Logo & Channel Badge (with Outro Center Glide!)
-        WatermarkPreviewOverlay(
-            brandingConfig = brandingConfig,
-            accentColor = accentColor,
-            isOutroActive = isOutroActive,
-            outroCallToAction = videoConfig.outroCallToAction,
-            outroPosition = videoConfig.outroLogoPosition,
-            outroAnimationStyle = videoConfig.outroLogoAnimation,
-            animateLogoToOutro = videoConfig.animateLogoToOutro,
-            showChannelBadgeInOutro = false,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (!isOutroActive) {
+            WatermarkPreviewOverlay(
+                brandingConfig = brandingConfig,
+                accentColor = accentColor,
+                isOutroActive = false,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
 
         // 9. Safe Zone Guide Overlay
         if (videoConfig.showSafeZonesGuide) {

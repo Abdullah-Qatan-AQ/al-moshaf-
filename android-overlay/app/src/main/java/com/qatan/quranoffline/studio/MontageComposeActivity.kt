@@ -237,7 +237,6 @@ fun TilawahShortsApp(
             onSetShowOutroSadaqa = viewModel::setShowOutroSadaqa,
             onSetAnimateLogoToOutro = viewModel::setAnimateLogoToOutro,
             onSetOutroLogoPosition = viewModel::setOutroLogoPosition,
-            onSetOutroSadaqaPosition = viewModel::setOutroSadaqaPosition,
             onSetOutroLogoAnimation = viewModel::setOutroLogoAnimation,
             onUpdateOutroCta = viewModel::updateOutroCallToAction,
             onSetShowSafeZonesGuide = viewModel::setShowSafeZonesGuide,

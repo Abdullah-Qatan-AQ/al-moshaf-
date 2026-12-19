@@ -159,7 +159,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                         showOutroSadaqa = defaults.showOutroSadaqa,
                         animateLogoToOutro = defaults.animateLogoToOutro,
                         outroLogoPosition = defaults.outroLogoPosition,
-                        outroSadaqaPosition = defaults.outroSadaqaPosition,
+                        outroSadaqaPosition = defaults.outroLogoPosition,
                         outroLogoAnimation = defaults.outroLogoAnimation,
                         outroCallToAction = defaults.outroCallToAction
                     )
@@ -586,13 +586,17 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setOutroLogoPosition(position: WatermarkPosition) {
-        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(outroLogoPosition = position)) }
+        _uiState.update {
+            it.copy(videoConfig = it.videoConfig.copy(
+                outroLogoPosition = position,
+                outroSadaqaPosition = position
+            ))
+        }
         saveStudioDefaultsAsync()
     }
 
     fun setOutroSadaqaPosition(position: WatermarkPosition) {
-        _uiState.update { it.copy(videoConfig = it.videoConfig.copy(outroSadaqaPosition = position)) }
-        saveStudioDefaultsAsync()
+        setOutroLogoPosition(position)
     }
 
     fun setOutroLogoAnimation(animation: LogoAnimationStyle) {

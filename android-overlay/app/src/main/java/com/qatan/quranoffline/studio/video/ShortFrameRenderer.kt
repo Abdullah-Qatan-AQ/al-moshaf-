@@ -568,9 +568,6 @@ class ShortFrameRenderer(
         val alpha = (fadeIn * fadeOut).coerceIn(0f, 1f)
 
         val logoSize = 132f * s
-        val (baseLogoWidth, baseLogoHeight) = logoDrawDimensions(logoSize)
-        val logoX = outroAnchorX(config.outroLogoPosition, baseLogoWidth)
-        val logoY = outroAnchorY(config.outroLogoPosition, baseLogoHeight)
         val animationProgress = (elapsedMs / 720f).coerceIn(0f, 1f)
         val pulse = sin(elapsedMs / 220f * 2f * PI).toFloat()
         val animationScale = when (config.outroLogoAnimation) {
@@ -587,23 +584,6 @@ class ShortFrameRenderer(
             } else 0f
             LogoAnimationStyle.PULSE_GLOW, LogoAnimationStyle.STATIC -> 0f
         }
-        if (logoBitmap != null) {
-            if (config.outroLogoAnimation == LogoAnimationStyle.PULSE_GLOW) {
-                val (pulseW, pulseH) = logoDrawDimensions(logoSize * 1.035f)
-                val glowRadius = maxOf(pulseW, pulseH) * 0.72f
-                val glowAlpha = ((70f + 45f * (pulse + 1f) / 2f) * alpha).toInt().coerceIn(0, 115)
-                val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    shader = RadialGradient(
-                        logoX, logoY, glowRadius,
-                        intArrayOf(withAlpha(accentColor, glowAlpha), withAlpha(accentColor, 0)),
-                        null,
-                        Shader.TileMode.CLAMP
-                    )
-                }
-                canvas.drawCircle(logoX, logoY, glowRadius, glowPaint)
-            }
-            drawShapedLogo(canvas, logoX, logoY + animationY, logoSize * animationScale, (255 * alpha).toInt())
-        }
 
         val sadaqaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = quranTypeface
@@ -619,52 +599,21 @@ class ShortFrameRenderer(
             textAlign = Paint.Align.CENTER
         }
 
-        val sadaqaText = "صَدَقَ اللَّهُ الْعَظِيمُ"
-        val shadowInset = 16f * s
-        val textWidth = sadaqaPaint.measureText(sadaqaText) + shadowInset * 2f
-        val textCenterX = outroAnchorX(config.outroSadaqaPosition, textWidth)
-        val verticalInset = 16f * s
-        val minBaseline = verticalInset - sadaqaPaint.ascent() + shadowInset
-        val maxBaseline = height - verticalInset - sadaqaPaint.descent() - shadowInset
-        var sadaqaBaseline = when (config.outroSadaqaPosition) {
-            WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> minBaseline
-            // Preserve the original montage outro's exact centered baseline.
-            WatermarkPosition.CENTER -> height * 0.47f
-            WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> maxBaseline
-        }.coerceIn(minBaseline, maxBaseline)
-
-        if (logoBitmap != null) {
-            val (logoWidth, logoHeight) = logoDrawDimensions(logoSize * animationScale)
-            val logoCenterY = logoY + animationY
-            val logoSlack = 10f * s
-            val logoLeft = logoX - logoWidth / 2f - logoSlack
-            val logoRight = logoX + logoWidth / 2f + logoSlack
-            val logoTop = logoCenterY - logoHeight / 2f - logoSlack
-            val logoBottom = logoCenterY + logoHeight / 2f + logoSlack
-            val textLeft = textCenterX - textWidth / 2f
-            val textRight = textCenterX + textWidth / 2f
-            val overlapsLogoHorizontally = textLeft < logoRight && textRight > logoLeft
-            val textTop = sadaqaBaseline + sadaqaPaint.ascent() - shadowInset
-            val textBottom = sadaqaBaseline + sadaqaPaint.descent() + shadowInset
-            if (overlapsLogoHorizontally && textTop < logoBottom && textBottom > logoTop) {
-                val below = logoBottom + 14f * s - sadaqaPaint.ascent() + shadowInset
-                val above = logoTop - 14f * s - sadaqaPaint.descent() - shadowInset
-                sadaqaBaseline = when {
-                    below <= maxBaseline -> below
-                    above >= minBaseline -> above
-                    else -> sadaqaBaseline
-                }
-            }
+        val maxTextWidth = (width - 32f * s).toInt().coerceAtLeast(1)
+        val textLayouts = mutableListOf<StaticLayout>()
+        fun addCenteredText(text: String, paint: TextPaint) {
+            if (text.isBlank()) return
+            textLayouts += StaticLayout.Builder
+                .obtain(text, 0, text.length, paint, maxTextWidth)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setIncludePad(false)
+                .setMaxLines(2)
+                .setEllipsize(android.text.TextUtils.TruncateAt.END)
+                .setTextDirection(if (containsArabic(text)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
+                .build()
         }
 
-        if (config.showOutroSadaqa) {
-            canvas.drawText(sadaqaText, textCenterX, sadaqaBaseline, sadaqaPaint)
-        }
-
-        // Keep the original montage composition for the remaining text: a
-        // fixed centered stack below the sadaqa baseline. Moving the sadaqa
-        // phrase alone must not reflow or reposition channel branding.
-        var cursorY = height * 0.47f + 56f * s
+        if (config.showOutroSadaqa) addCenteredText("صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint)
         val channel = branding.channelName.trim()
         if (channel.isNotEmpty()) {
             val channelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -673,28 +622,69 @@ class ShortFrameRenderer(
                 textSize = 30f * s
                 textAlign = Paint.Align.CENTER
             }
-            canvas.drawText(channel, width / 2f, cursorY, channelPaint)
-            cursorY += 42f * s
+            addCenteredText(channel, channelPaint)
         }
 
         val tagline = branding.brandTagline.trim()
-        if (tagline.isNotEmpty()) {
-            canvas.drawText(tagline, width / 2f, cursorY, ctaPaint)
-            cursorY += 38f * s
+        if (tagline.isNotEmpty()) addCenteredText(tagline, ctaPaint)
+        val cta = config.outroCallToAction.trim()
+        if (cta.isNotEmpty()) addCenteredText(cta, ctaPaint)
+
+        val hasLogo = logoBitmap != null
+        val (logoWidth, logoHeight) = if (hasLogo) {
+            logoDrawDimensions(logoSize * animationScale)
+        } else {
+            0f to 0f
+        }
+        val textGap = 10f * s
+        val textStackHeight = textLayouts.fold(0f) { total, layout -> total + layout.height } +
+            (textLayouts.size - 1).coerceAtLeast(0) * textGap
+        val logoGap = if (hasLogo && textLayouts.isNotEmpty()) 18f * s else 0f
+        val groupHeight = logoHeight + logoGap + textStackHeight
+        val textVisualWidth = textLayouts.maxOfOrNull { layout ->
+            (0 until layout.lineCount).maxOfOrNull { line ->
+                layout.getLineRight(line) - layout.getLineLeft(line)
+            } ?: 0f
+        } ?: 0f
+        val groupWidth = (maxOf(logoWidth, textVisualWidth) + 32f * s)
+            .coerceAtMost((width - 32f * s).coerceAtLeast(1f))
+        val groupPosition = config.outroLogoPosition
+        val groupCenterX = outroAnchorX(groupPosition, groupWidth)
+        val verticalInset = 16f * s
+        val maxGroupTop = (height - verticalInset - groupHeight).coerceAtLeast(verticalInset)
+        val groupTop = when (groupPosition) {
+            WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> verticalInset
+            WatermarkPosition.CENTER -> (height - groupHeight) / 2f
+            WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - verticalInset - groupHeight
+        }.coerceIn(verticalInset, maxGroupTop)
+
+        if (hasLogo) {
+            val logoCenterY = groupTop + logoHeight / 2f + animationY
+            if (config.outroLogoAnimation == LogoAnimationStyle.PULSE_GLOW) {
+                val (pulseW, pulseH) = logoDrawDimensions(logoSize * 1.035f)
+                val glowRadius = maxOf(pulseW, pulseH) * 0.72f
+                val glowAlpha = ((70f + 45f * (pulse + 1f) / 2f) * alpha).toInt().coerceIn(0, 115)
+                val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    shader = RadialGradient(
+                        groupCenterX, groupTop + logoHeight / 2f, glowRadius,
+                        intArrayOf(withAlpha(accentColor, glowAlpha), withAlpha(accentColor, 0)),
+                        null,
+                        Shader.TileMode.CLAMP
+                    )
+                }
+                canvas.drawCircle(groupCenterX, groupTop + logoHeight / 2f, glowRadius, glowPaint)
+            }
+            drawShapedLogo(canvas, groupCenterX, logoCenterY, logoSize * animationScale, (255 * alpha).toInt())
         }
 
-        val cta = config.outroCallToAction.trim()
-        if (cta.isNotEmpty()) {
-            val ctaLayoutWidth = (width * 0.78f).toInt().coerceAtLeast(1)
-            val ctaLayout = StaticLayout.Builder
-                .obtain(cta, 0, cta.length, ctaPaint, ctaLayoutWidth)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setTextDirection(if (containsArabic(cta)) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-                .build()
+        var cursorY = groupTop + logoHeight + logoGap
+        textLayouts.forEachIndexed { index, layout ->
             canvas.save()
-            canvas.translate((width - ctaLayoutWidth) / 2f, cursorY)
-            ctaLayout.draw(canvas)
+            canvas.translate(groupCenterX - layout.width / 2f, cursorY)
+            layout.draw(canvas)
             canvas.restore()
+            cursorY += layout.height
+            if (index < textLayouts.lastIndex) cursorY += textGap
         }
     }
 
@@ -711,12 +701,6 @@ class ShortFrameRenderer(
             WatermarkPosition.TOP_CENTER, WatermarkPosition.CENTER, WatermarkPosition.BOTTOM_CENTER -> width / 2f
         }.coerceIn(minX, maxX)
     }
-
-    private fun outroAnchorY(position: WatermarkPosition, contentHeight: Float): Float = when (position) {
-        WatermarkPosition.TOP_START, WatermarkPosition.TOP_CENTER, WatermarkPosition.TOP_END -> height * 0.28f
-        WatermarkPosition.CENTER -> height / 2f
-        WatermarkPosition.BOTTOM_START, WatermarkPosition.BOTTOM_CENTER, WatermarkPosition.BOTTOM_END -> height - 16f * s - contentHeight / 2f
-    }.coerceIn(contentHeight / 2f + 2f * s, height - contentHeight / 2f - 2f * s)
 
     private fun containsArabic(value: String): Boolean =
         value.any { it in '\u0600'..'\u06ff' || it in '\u0750'..'\u077f' || it in '\ufb50'..'\ufdff' || it in '\ufe70'..'\ufeff' }

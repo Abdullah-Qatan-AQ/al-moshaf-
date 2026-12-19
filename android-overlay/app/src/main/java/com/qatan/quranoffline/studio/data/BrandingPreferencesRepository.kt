@@ -543,7 +543,7 @@ data class StudioDefaults(
     val showOutroSadaqa: Boolean = true,
     val animateLogoToOutro: Boolean = true,
     val outroLogoPosition: WatermarkPosition = WatermarkPosition.TOP_CENTER,
-    val outroSadaqaPosition: WatermarkPosition = WatermarkPosition.CENTER,
+    val outroSadaqaPosition: WatermarkPosition = WatermarkPosition.TOP_CENTER,
     val outroLogoAnimation: LogoAnimationStyle = LogoAnimationStyle.GLIDE_TO_OUTRO_CENTER,
     val outroCallToAction: String = ""
 )

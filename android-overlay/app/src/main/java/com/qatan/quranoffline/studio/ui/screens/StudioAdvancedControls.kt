@@ -143,7 +143,6 @@ fun StudioAdvancedControls(
     onSetShowOutroSadaqa: (Boolean) -> Unit,
     onSetAnimateLogoToOutro: (Boolean) -> Unit,
     onSetOutroLogoPosition: (WatermarkPosition) -> Unit,
-    onSetOutroSadaqaPosition: (WatermarkPosition) -> Unit,
     onSetOutroLogoAnimation: (LogoAnimationStyle) -> Unit,
     onUpdateOutroCta: (String) -> Unit
 ) {
@@ -771,23 +770,12 @@ fun StudioAdvancedControls(
             ToggleSettingRow(studioText("إظهار «صدق الله العظيم»"), cfg.showOutroSadaqa, onSetShowOutroSadaqa)
             ToggleSettingRow(studioText("تحريك الشعار إلى موضع الخاتمة"), cfg.animateLogoToOutro, onSetAnimateLogoToOutro)
 
-            Text(studioText("موضع الشعار في الخاتمة"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(studioText("موضع مجموعة الخاتمة"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 WatermarkPosition.entries.forEach { position ->
                     FilterChip(
                         selected = cfg.outroLogoPosition == position,
                         onClick = { onSetOutroLogoPosition(position) },
-                        label = { Text(studioText(position.labelAr)) }
-                    )
-                }
-            }
-
-            Text(studioText("موضع «صدق الله العظيم» في الخاتمة"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                WatermarkPosition.entries.forEach { position ->
-                    FilterChip(
-                        selected = cfg.outroSadaqaPosition == position,
-                        onClick = { onSetOutroSadaqaPosition(position) },
                         label = { Text(studioText(position.labelAr)) }
                     )
                 }

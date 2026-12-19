@@ -19,7 +19,8 @@ import android.text.SpannableStringBuilder
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextDirectionHeuristics
-import android.text.style.ForegroundColorSpan
+import android.text.style.CharacterStyle
+import android.text.style.UpdateAppearance
 import androidx.core.content.res.ResourcesCompat
 import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.data.QuranCatalog
@@ -51,6 +52,21 @@ data class TimedAyahSegment(
     val startMs: Long,
     val endMs: Long,
     val showAyahEndMarker: Boolean
+)
+
+private class DynamicForegroundColorSpan(var color: Int) : CharacterStyle(), UpdateAppearance {
+    override fun updateDrawState(textPaint: TextPaint) {
+        textPaint.color = color
+    }
+}
+
+private data class AyahLayoutCache(
+    val segment: TimedAyahSegment,
+    val arabicLayout: StaticLayout,
+    val secondaryLayout: StaticLayout?,
+    val wordRanges: List<IntRange>,
+    val wordColorSpans: List<DynamicForegroundColorSpan>,
+    val bracketColorSpan: DynamicForegroundColorSpan?
 )
 
 object WordHighlightHelper {
@@ -257,6 +273,7 @@ class ShortFrameRenderer(
     }
 
     private val frameRect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+    private var ayahLayoutCache: AyahLayoutCache? = null
 
     fun renderFrame(bitmap: Bitmap, timeMs: Long) {
         val canvas = Canvas(bitmap)
@@ -794,54 +811,76 @@ class ShortFrameRenderer(
         val segDuration = (segment.endMs - segment.startMs).coerceAtLeast(1L).toFloat()
         val segProgress = (elapsed / segDuration).coerceIn(0f, 1f)
 
-        val spannable = SpannableStringBuilder(fullAyahDisplay)
+        val secondary = segment.secondaryText?.takeIf { it.isNotBlank() }
+        var layoutCache = ayahLayoutCache
+        if (layoutCache == null || layoutCache.segment !== segment) {
+            val spannable = SpannableStringBuilder(fullAyahDisplay)
+            val wordRanges = if (config.wordHighlightMode != WordHighlightMode.NONE) {
+                WordHighlightHelper.computeWordRanges(segment.arabicText)
+            } else emptyList()
+            val wordColorSpans = wordRanges.map { range ->
+                DynamicForegroundColorSpan(primaryColor).also { span ->
+                    spannable.setSpan(span, range.first, range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+            val bracketColorSpan = if (
+                config.wordHighlightMode != WordHighlightMode.NONE &&
+                bracketSuffix.isNotEmpty() && segment.arabicText.length < fullAyahDisplay.length
+            ) {
+                DynamicForegroundColorSpan(accentColor).also { span ->
+                    spannable.setSpan(
+                        span,
+                        segment.arabicText.length,
+                        fullAyahDisplay.length,
+                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                }
+            } else null
+
+            val arabicLayout = StaticLayout.Builder
+                .obtain(spannable, 0, spannable.length, ayahTextPaint, textWidth)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setLineSpacing(8f * s, config.lineSpacingMultiplier.coerceIn(1.0f, 1.6f))
+                .setIncludePad(true)
+                .build()
+
+            secondaryTextPaint.textSize = (23f * config.fontScale).coerceIn(18f, 29f) * s
+            val secondaryLayout = secondary?.let {
+                StaticLayout.Builder
+                    .obtain(it, 0, it.length, secondaryTextPaint, (width * 0.80f).toInt())
+                    .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                    .setLineSpacing(6f * s, 1.18f)
+                    .setIncludePad(true)
+                    .build()
+            }
+            layoutCache = AyahLayoutCache(
+                segment,
+                arabicLayout,
+                secondaryLayout,
+                wordRanges,
+                wordColorSpans,
+                bracketColorSpan
+            )
+            ayahLayoutCache = layoutCache
+        }
+
+        val activeLayoutCache = requireNotNull(layoutCache)
         val baseColor = withAlpha(primaryColor, (255 * alphaFactor).toInt())
         val goldHighlightColor = withAlpha(accentColor, (255 * alphaFactor).toInt())
         val dimColor = withAlpha(primaryColor, (175 * alphaFactor).toInt())
-
-        if (config.wordHighlightMode != WordHighlightMode.NONE) {
-            val wordRanges = WordHighlightHelper.computeWordRanges(segment.arabicText)
-            val activeIdx = WordHighlightHelper.activeWordIndex(wordRanges.size, segProgress)
-            if (config.wordHighlightMode == WordHighlightMode.WORD_BY_WORD_GOLD) {
-                wordRanges.forEachIndexed { idx, range ->
-                    val c = if (idx <= activeIdx) goldHighlightColor else baseColor
-                    spannable.setSpan(ForegroundColorSpan(c), range.first, range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            } else {
-                wordRanges.forEachIndexed { idx, range ->
-                    val c = if (idx == activeIdx) goldHighlightColor else dimColor
-                    spannable.setSpan(ForegroundColorSpan(c), range.first, range.last + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            }
-            if (bracketSuffix.isNotEmpty() && segment.arabicText.length < fullAyahDisplay.length) {
-                spannable.setSpan(
-                    ForegroundColorSpan(goldHighlightColor),
-                    segment.arabicText.length,
-                    fullAyahDisplay.length,
-                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
+        val activeIdx = WordHighlightHelper.activeWordIndex(activeLayoutCache.wordRanges.size, segProgress)
+        activeLayoutCache.wordColorSpans.forEachIndexed { idx, span ->
+            span.color = when (config.wordHighlightMode) {
+                WordHighlightMode.WORD_BY_WORD_GOLD -> if (idx <= activeIdx) goldHighlightColor else baseColor
+                WordHighlightMode.SPOTLIGHT -> if (idx == activeIdx) goldHighlightColor else dimColor
+                WordHighlightMode.NONE -> baseColor
             }
         }
-
-        val arabicLayout = StaticLayout.Builder
-            .obtain(spannable, 0, spannable.length, ayahTextPaint, textWidth)
-            .setAlignment(Layout.Alignment.ALIGN_CENTER)
-            .setLineSpacing(8f * s, config.lineSpacingMultiplier.coerceIn(1.0f, 1.6f))
-            .setIncludePad(true)
-            .build()
-
-        var secondaryLayout: StaticLayout? = null
-        val secondary = segment.secondaryText?.takeIf { it.isNotBlank() }
-        if (secondary != null) {
-            secondaryTextPaint.textSize = (23f * config.fontScale).coerceIn(18f, 29f) * s
-            secondaryTextPaint.color = withAlpha(secondaryColor, (215 * alphaFactor).toInt())
-            secondaryLayout = StaticLayout.Builder
-                .obtain(secondary, 0, secondary.length, secondaryTextPaint, (width * 0.80f).toInt())
-                .setAlignment(Layout.Alignment.ALIGN_CENTER)
-                .setLineSpacing(6f * s, 1.18f)
-                .setIncludePad(true)
-                .build()
-        }
+        activeLayoutCache.bracketColorSpan?.color = goldHighlightColor
+        ayahTextPaint.color = baseColor
+        secondaryTextPaint.color = withAlpha(secondaryColor, (215 * alphaFactor).toInt())
+        val arabicLayout = activeLayoutCache.arabicLayout
+        val secondaryLayout = activeLayoutCache.secondaryLayout
 
         val totalBlockHeight = arabicLayout.height +
             (if (secondaryLayout != null) (44f * s).toInt() + secondaryLayout.height else 0)

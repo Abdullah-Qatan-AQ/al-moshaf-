@@ -589,7 +589,6 @@ class ShortFrameRenderer(
             typeface = quranTypeface
             color = withAlpha(accentColor, (255 * alpha).toInt())
             textSize = 54f * s
-            textAlign = Paint.Align.CENTER
             setShadowLayer(16f * s, 0f, 0f, withAlpha(accentColor, (110 * alpha).toInt()))
         }
         val ctaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -603,6 +602,8 @@ class ShortFrameRenderer(
         val textLayouts = mutableListOf<StaticLayout>()
         fun addCenteredText(text: String, paint: TextPaint) {
             if (text.isBlank()) return
+            // StaticLayout owns line alignment; centered Paint.Align would shift each line again.
+            paint.textAlign = Paint.Align.LEFT
             textLayouts += StaticLayout.Builder
                 .obtain(text, 0, text.length, paint, maxTextWidth)
                 .setAlignment(Layout.Alignment.ALIGN_CENTER)
@@ -620,7 +621,6 @@ class ShortFrameRenderer(
                 typeface = cairoTypeface
                 color = withAlpha(accentColor, (240 * alpha).toInt())
                 textSize = 30f * s
-                textAlign = Paint.Align.CENTER
             }
             addCenteredText(channel, channelPaint)
         }

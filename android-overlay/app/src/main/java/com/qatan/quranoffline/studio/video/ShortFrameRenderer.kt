@@ -235,6 +235,33 @@ class ShortFrameRenderer(
         textSize = 35f * s
         textAlign = Paint.Align.CENTER
     }
+    private val introTitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = quranTypeface
+        textSize = 68f * s
+        textAlign = Paint.Align.CENTER
+    }
+    private val introSubtitlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = cairoTypeface
+        textSize = 30f * s
+        textAlign = Paint.Align.CENTER
+    }
+    private val introIstiPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = quranTypeface
+        textSize = 32f * s
+        textAlign = Paint.Align.CENTER
+    }
+    private val outroSadaqaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = quranTypeface
+        textSize = 54f * s
+    }
+    private val outroCtaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = cairoTypeface
+        textSize = 27f * s
+    }
+    private val outroChannelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = cairoTypeface
+        textSize = 30f * s
+    }
     private val ayahTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = quranTypeface
         color = primaryColor
@@ -273,6 +300,45 @@ class ShortFrameRenderer(
     }
 
     private val frameRect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+    private val outerOrnamentalRect = RectF(28f * s, 28f * s, width - 28f * s, height - 28f * s)
+    private val innerOrnamentalRect = RectF(38f * s, 38f * s, width - 38f * s, height - 38f * s)
+    private val ornamentalBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = withAlpha(accentColor, 65)
+        style = Paint.Style.STROKE
+        strokeWidth = 1.6f * s
+    }
+    private val ornamentalCornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = withAlpha(accentColor, 175)
+        style = Paint.Style.STROKE
+        strokeWidth = 3f * s
+        strokeCap = Paint.Cap.ROUND
+    }
+    private val presetBackgroundShader: LinearGradient = run {
+        val preset = QuranCatalog.backgroundPresets.firstOrNull { it.id == config.backgroundPresetId }
+        LinearGradient(
+            0f, 0f, 0f, height.toFloat(),
+            preset?.gradientTopColor?.toInt() ?: 0xFF071A15.toInt(),
+            preset?.gradientBottomColor?.toInt() ?: 0xFF0E3328.toInt(),
+            Shader.TileMode.CLAMP
+        )
+    }
+    private val atmosphereShader: RadialGradient = run {
+        val rgb = config.scrimTint.rgbColor
+        val r = Color.red(rgb)
+        val g = Color.green(rgb)
+        val b = Color.blue(rgb)
+        val baseAlpha = (config.overlayDarkness.coerceIn(0.2f, 0.85f) * 255).toInt()
+        RadialGradient(
+            width / 2f, height * 0.48f, maxOf(width, height) * 0.72f,
+            intArrayOf(
+                Color.argb((baseAlpha * 0.82f).toInt(), r, g, b),
+                Color.argb(baseAlpha, r, g, b),
+                Color.argb((baseAlpha * 1.15f).coerceAtMost(242f).toInt(), r, g, b)
+            ),
+            floatArrayOf(0f, 0.6f, 1f),
+            Shader.TileMode.CLAMP
+        )
+    }
     private var ayahLayoutCache: AyahLayoutCache? = null
 
     fun renderFrame(bitmap: Bitmap, timeMs: Long) {
@@ -340,13 +406,7 @@ class ShortFrameRenderer(
 
     private fun drawSlideshowBackground(canvas: Canvas, timeMs: Long, totalProgress: Float) {
         if (slideEntries.isEmpty()) {
-            val preset = QuranCatalog.backgroundPresets.firstOrNull { it.id == config.backgroundPresetId }
-            val topColor = preset?.gradientTopColor?.toInt() ?: 0xFF071A15.toInt()
-            val bottomColor = preset?.gradientBottomColor?.toInt() ?: 0xFF0E3328.toInt()
-            scrimPaint.shader = LinearGradient(
-                0f, 0f, 0f, height.toFloat(),
-                topColor, bottomColor, Shader.TileMode.CLAMP
-            )
+            scrimPaint.shader = presetBackgroundShader
             canvas.drawRect(frameRect, scrimPaint)
             scrimPaint.shader = null
             return
@@ -459,21 +519,7 @@ class ShortFrameRenderer(
     }
 
     private fun drawAtmosphereScrim(canvas: Canvas) {
-        val rgb = config.scrimTint.rgbColor
-        val r = Color.red(rgb)
-        val g = Color.green(rgb)
-        val b = Color.blue(rgb)
-        val baseAlpha = (config.overlayDarkness.coerceIn(0.2f, 0.85f) * 255).toInt()
-        scrimPaint.shader = RadialGradient(
-            width / 2f, height * 0.48f, maxOf(width, height) * 0.72f,
-            intArrayOf(
-                Color.argb((baseAlpha * 0.82f).toInt(), r, g, b),
-                Color.argb(baseAlpha, r, g, b),
-                Color.argb((baseAlpha * 1.15f).coerceAtMost(242f).toInt(), r, g, b)
-            ),
-            floatArrayOf(0f, 0.6f, 1f),
-            Shader.TileMode.CLAMP
-        )
+        scrimPaint.shader = atmosphereShader
         canvas.drawRect(frameRect, scrimPaint)
         scrimPaint.shader = null
     }
@@ -511,37 +557,25 @@ class ShortFrameRenderer(
     private fun drawOrnamentalFrame(canvas: Canvas) {
         if (config.frameStyle == FrameBorderStyle.NONE) return
         val inset = 28f * s
-        val rect = RectF(inset, inset, width - inset, height - inset)
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = withAlpha(accentColor, 65)
-            style = Paint.Style.STROKE
-            strokeWidth = 1.6f * s
-        }
-        canvas.drawRoundRect(rect, 34f * s, 34f * s, borderPaint)
+        ornamentalBorderPaint.color = withAlpha(accentColor, 65)
+        canvas.drawRoundRect(outerOrnamentalRect, 34f * s, 34f * s, ornamentalBorderPaint)
 
         if (config.frameStyle == FrameBorderStyle.DOUBLE_ROYAL) {
-            val innerRect = RectF(inset + 10f * s, inset + 10f * s, width - inset - 10f * s, height - inset - 10f * s)
-            borderPaint.color = withAlpha(accentColor, 110)
-            canvas.drawRoundRect(innerRect, 26f * s, 26f * s, borderPaint)
+            ornamentalBorderPaint.color = withAlpha(accentColor, 110)
+            canvas.drawRoundRect(innerOrnamentalRect, 26f * s, 26f * s, ornamentalBorderPaint)
         }
 
         if (config.frameStyle == FrameBorderStyle.GOLD_CORNERS || config.frameStyle == FrameBorderStyle.DOUBLE_ROYAL) {
-            val cornerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = withAlpha(accentColor, 175)
-                style = Paint.Style.STROKE
-                strokeWidth = 3f * s
-                strokeCap = Paint.Cap.ROUND
-            }
             val len = 36f * s
             val c = 18f * s
-            canvas.drawLine(c, c + len, c, c, cornerPaint)
-            canvas.drawLine(c, c, c + len, c, cornerPaint)
-            canvas.drawLine(width - c - len, c, width - c, c, cornerPaint)
-            canvas.drawLine(width - c, c, width - c, c + len, cornerPaint)
-            canvas.drawLine(c, height - c - len, c, height - c, cornerPaint)
-            canvas.drawLine(c, height - c, c + len, height - c, cornerPaint)
-            canvas.drawLine(width - c - len, height - c, width - c, height - c, cornerPaint)
-            canvas.drawLine(width - c, height - c - len, width - c, height - c, cornerPaint)
+            canvas.drawLine(c, c + len, c, c, ornamentalCornerPaint)
+            canvas.drawLine(c, c, c + len, c, ornamentalCornerPaint)
+            canvas.drawLine(width - c - len, c, width - c, c, ornamentalCornerPaint)
+            canvas.drawLine(width - c, c, width - c, c + len, ornamentalCornerPaint)
+            canvas.drawLine(c, height - c - len, c, height - c, ornamentalCornerPaint)
+            canvas.drawLine(c, height - c, c + len, height - c, ornamentalCornerPaint)
+            canvas.drawLine(width - c - len, height - c, width - c, height - c, ornamentalCornerPaint)
+            canvas.drawLine(width - c, height - c - len, width - c, height - c, ornamentalCornerPaint)
         }
     }
 
@@ -550,32 +584,17 @@ class ShortFrameRenderer(
         val alpha = (sin(p * PI).toFloat() * 1.4f).coerceIn(0f, 1f)
         val scale = 0.94f + 0.06f * easeInOutCubic(p)
 
-        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = quranTypeface
-            color = withAlpha(accentColor, (255 * alpha).toInt())
-            textSize = 68f * s
-            textAlign = Paint.Align.CENTER
-            setShadowLayer(18f * s, 0f, 0f, withAlpha(accentColor, (120 * alpha).toInt()))
-        }
-        val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = cairoTypeface
-            color = withAlpha(primaryColor, (235 * alpha).toInt())
-            textSize = 30f * s
-            textAlign = Paint.Align.CENTER
-        }
-        val istiPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = quranTypeface
-            color = withAlpha(secondaryColor, (200 * alpha).toInt())
-            textSize = 32f * s
-            textAlign = Paint.Align.CENTER
-        }
+        introTitlePaint.color = withAlpha(accentColor, (255 * alpha).toInt())
+        introTitlePaint.setShadowLayer(18f * s, 0f, 0f, withAlpha(accentColor, (120 * alpha).toInt()))
+        introSubtitlePaint.color = withAlpha(primaryColor, (235 * alpha).toInt())
+        introIstiPaint.color = withAlpha(secondaryColor, (200 * alpha).toInt())
 
         val cy = height * 0.48f
         canvas.save()
         canvas.scale(scale, scale, width / 2f, cy)
-        canvas.drawText("سورة ${config.surah.arabicName}", width / 2f, cy - 30f * s, titlePaint)
-        canvas.drawText("بصوت القارئ ${config.reciter.arabicName}", width / 2f, cy + 32f * s, subPaint)
-        canvas.drawText("أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", width / 2f, cy + 92f * s, istiPaint)
+        canvas.drawText("سورة ${config.surah.arabicName}", width / 2f, cy - 30f * s, introTitlePaint)
+        canvas.drawText("بصوت القارئ ${config.reciter.arabicName}", width / 2f, cy + 32f * s, introSubtitlePaint)
+        canvas.drawText("أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", width / 2f, cy + 92f * s, introIstiPaint)
         canvas.restore()
     }
 
@@ -602,18 +621,9 @@ class ShortFrameRenderer(
             LogoAnimationStyle.PULSE_GLOW, LogoAnimationStyle.STATIC -> 0f
         }
 
-        val sadaqaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = quranTypeface
-            color = withAlpha(accentColor, (255 * alpha).toInt())
-            textSize = 54f * s
-            setShadowLayer(16f * s, 0f, 0f, withAlpha(accentColor, (110 * alpha).toInt()))
-        }
-        val ctaPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = cairoTypeface
-            color = withAlpha(primaryColor, (230 * alpha).toInt())
-            textSize = 27f * s
-            textAlign = Paint.Align.CENTER
-        }
+        outroSadaqaPaint.color = withAlpha(accentColor, (255 * alpha).toInt())
+        outroSadaqaPaint.setShadowLayer(16f * s, 0f, 0f, withAlpha(accentColor, (110 * alpha).toInt()))
+        outroCtaPaint.color = withAlpha(primaryColor, (230 * alpha).toInt())
 
         val maxTextWidth = (width - 32f * s).toInt().coerceAtLeast(1)
         val textLayouts = mutableListOf<StaticLayout>()
@@ -631,21 +641,17 @@ class ShortFrameRenderer(
                 .build()
         }
 
-        if (config.showOutroSadaqa) addCenteredText("صَدَقَ اللَّهُ الْعَظِيمُ", sadaqaPaint)
+        if (config.showOutroSadaqa) addCenteredText("صَدَقَ اللَّهُ الْعَظِيمُ", outroSadaqaPaint)
         val channel = branding.channelName.trim()
         if (channel.isNotEmpty()) {
-            val channelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                typeface = cairoTypeface
-                color = withAlpha(accentColor, (240 * alpha).toInt())
-                textSize = 30f * s
-            }
-            addCenteredText(channel, channelPaint)
+            outroChannelPaint.color = withAlpha(accentColor, (240 * alpha).toInt())
+            addCenteredText(channel, outroChannelPaint)
         }
 
         val tagline = branding.brandTagline.trim()
-        if (tagline.isNotEmpty()) addCenteredText(tagline, ctaPaint)
+        if (tagline.isNotEmpty()) addCenteredText(tagline, outroCtaPaint)
         val cta = config.outroCallToAction.trim()
-        if (cta.isNotEmpty()) addCenteredText(cta, ctaPaint)
+        if (cta.isNotEmpty()) addCenteredText(cta, outroCtaPaint)
 
         val hasLogo = logoBitmap != null
         val (logoWidth, logoHeight) = if (hasLogo) {

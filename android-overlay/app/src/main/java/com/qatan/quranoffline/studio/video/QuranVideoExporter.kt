@@ -4,8 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.os.Build
+import android.util.Log
 import com.qatan.quranoffline.studio.model.AyahContent
 import com.qatan.quranoffline.studio.model.BrandingConfig
 import com.qatan.quranoffline.studio.model.VideoConfig
@@ -16,6 +19,8 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.coroutines.coroutineContext
+
+private const val EXPORTER_TAG = "QuranVideoExporter"
 
 class QuranVideoExporter(private val context: Context) {
 
@@ -46,7 +51,9 @@ class QuranVideoExporter(private val context: Context) {
         outputFile.parentFile?.mkdirs()
 
         onStage("تجهيز ومزج الصوت المتصل...", 0.05f, 0, 1)
+        val audioPrepStartNs = System.nanoTime()
         val audioResult = buildSynchronizedAacTrack(ayahs, videoConfig)
+        val audioPrepDurationNs = System.nanoTime() - audioPrepStartNs
 
         val totalDurationMs = audioResult.totalDurationMs.coerceAtLeast(1500L)
         val segments = AyahSegmenter.buildTimedSegments(
@@ -93,9 +100,7 @@ class QuranVideoExporter(private val context: Context) {
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             }
 
-            videoEncoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
-                configure(videoFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
-            }
+            videoEncoder = createConfiguredVideoEncoder(videoFormat, width, height, fps)
             val surface = videoEncoder.createInputSurface()
             inputSurface = InputSurfaceHelper(surface)
             videoEncoder.start()
@@ -106,6 +111,9 @@ class QuranVideoExporter(private val context: Context) {
             var muxerStarted = false
 
             val bufferInfo = MediaCodec.BufferInfo()
+            var frameRenderDurationNs = 0L
+            var surfaceSubmitDurationNs = 0L
+            var encoderDrainDurationNs = 0L
 
             fun drainVideoEncoder(endOfStream: Boolean) {
                 if (endOfStream) {
@@ -154,9 +162,15 @@ class QuranVideoExporter(private val context: Context) {
                 val ptsUs = (frameIdx * 1_000_000L) / fps
                 val timeMs = ptsUs / 1000L
 
+                var phaseStartNs = System.nanoTime()
                 frameRenderer.renderFrame(frameBitmap, timeMs)
+                frameRenderDurationNs += System.nanoTime() - phaseStartNs
+                phaseStartNs = System.nanoTime()
                 inputSurface.drawBitmapFrame(frameBitmap, ptsUs)
+                surfaceSubmitDurationNs += System.nanoTime() - phaseStartNs
+                phaseStartNs = System.nanoTime()
                 drainVideoEncoder(endOfStream = false)
+                encoderDrainDurationNs += System.nanoTime() - phaseStartNs
 
                 if (frameIdx % 4 == 0 || frameIdx == totalFrames - 1) {
                     val progress = (frameIdx + 1).toFloat() / totalFrames.toFloat()
@@ -165,7 +179,9 @@ class QuranVideoExporter(private val context: Context) {
             }
 
             onStage("تجميع الفيديو النهائي...", 1f, totalFrames, totalFrames)
+            val finalDrainStartNs = System.nanoTime()
             drainVideoEncoder(endOfStream = true)
+            encoderDrainDurationNs += System.nanoTime() - finalDrainStartNs
 
             if (muxerStarted) {
                 muxer.stop()
@@ -173,6 +189,13 @@ class QuranVideoExporter(private val context: Context) {
                 error("لم يبدأ مسجّل الفيديو بشكل صحيح")
             }
 
+            Log.i(
+                EXPORTER_TAG,
+                "Export timing ms: audio=${audioPrepDurationNs / 1_000_000}, " +
+                    "render=${frameRenderDurationNs / 1_000_000}, " +
+                    "surface=${surfaceSubmitDurationNs / 1_000_000}, " +
+                    "drain=${encoderDrainDurationNs / 1_000_000}, frames=$totalFrames"
+            )
             totalDurationMs
         } finally {
             frameBitmap.recycle()
@@ -181,6 +204,44 @@ class QuranVideoExporter(private val context: Context) {
             runCatching { videoEncoder?.stop() }
             runCatching { videoEncoder?.release() }
             runCatching { muxer?.release() }
+        }
+    }
+
+    private fun createConfiguredVideoEncoder(
+        format: MediaFormat,
+        width: Int,
+        height: Int,
+        fps: Int
+    ): MediaCodec {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val hardwareEncoders = runCatching {
+                MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { info ->
+                    info.isEncoder && info.isHardwareAccelerated &&
+                        info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) } &&
+                        runCatching {
+                            info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC)
+                                .videoCapabilities
+                                .areSizeAndRateSupported(width, height, fps.toDouble())
+                        }.getOrDefault(false)
+                }
+            }.getOrDefault(emptyList())
+
+            for (codecInfo in hardwareEncoders) {
+                val encoder = runCatching { MediaCodec.createByCodecName(codecInfo.name) }.getOrNull() ?: continue
+                try {
+                    encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+                    Log.i(EXPORTER_TAG, "Using hardware AVC encoder ${codecInfo.name} for ${width}x${height}@${fps}")
+                    return encoder
+                } catch (error: Exception) {
+                    runCatching { encoder.release() }
+                    Log.w(EXPORTER_TAG, "Hardware AVC encoder ${codecInfo.name} rejected this format; trying fallback", error)
+                }
+            }
+        }
+
+        return MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
+            configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
+            Log.i(EXPORTER_TAG, "Using default AVC encoder $name")
         }
     }
 

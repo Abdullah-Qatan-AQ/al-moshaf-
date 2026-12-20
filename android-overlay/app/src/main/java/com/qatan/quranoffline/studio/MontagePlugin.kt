@@ -2,6 +2,8 @@ package com.qatan.quranoffline.studio
 
 import android.app.ActivityOptions
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
@@ -11,8 +13,10 @@ import com.getcapacitor.annotation.CapacitorPlugin
 import com.qatan.quranoffline.R
 import com.qatan.quranoffline.studio.data.AudioStore
 import com.qatan.quranoffline.studio.data.QuranCatalog
+import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Bridge between the Al-Moshaf web app and the native Montage studio (JS name: "Montage").
@@ -25,6 +29,15 @@ class MontagePlugin : Plugin() {
     private val worker = Executors.newSingleThreadExecutor()
     private val running = AtomicBoolean(false)
     @Volatile private var cancelRequested = false
+    private val playbackGeneration = AtomicLong(0L)
+    @Volatile private var playbackPlayer: MediaPlayer? = null
+    @Volatile private var playbackFiles: List<File> = emptyList()
+    @Volatile private var playbackAyahs: List<PlaybackAyah> = emptyList()
+    @Volatile private var playbackIndex = 0
+    @Volatile private var playbackReciterId = ""
+    @Volatile private var playbackSessionActive = false
+
+    private data class PlaybackAyah(val surah: Int, val ayah: Int)
 
     @PluginMethod
     fun isAvailable(call: PluginCall) {
@@ -157,6 +170,10 @@ class MontagePlugin : Plugin() {
             call.reject("unknown reciter")
             return
         }
+        if (playbackSessionActive) {
+            call.reject("playback active")
+            return
+        }
         if (running.get()) {
             call.reject("busy")
             return
@@ -164,6 +181,228 @@ class MontagePlugin : Plugin() {
         val surah: Int? = call.getInt("surah")
         val freed = store.delete(reciter.alQuranCloudSlug, surah?.takeIf { it in 1..114 })
         call.resolve(JSObject().put("freedBytes", freed))
+    }
+
+    /** Prepare only the requested ayahs in the same persistent store used by Montage, then play them in order. */
+    @PluginMethod
+    fun playRecitation(call: PluginCall) {
+        val reciter = QuranCatalog.reciters.firstOrNull { it.id == call.getString("reciter") }
+        if (reciter == null) {
+            call.reject("unknown reciter")
+            return
+        }
+        val ayahs = parsePlaybackAyahs(call)
+        if (ayahs.isEmpty() || ayahs.size > MAX_PLAYBACK_AYAHS) {
+            call.reject("invalid ayah selection")
+            return
+        }
+        if (!running.compareAndSet(false, true)) {
+            call.reject("busy")
+            return
+        }
+
+        val token = playbackGeneration.incrementAndGet()
+        playbackReciterId = reciter.id
+        playbackAyahs = ayahs
+        playbackFiles = emptyList()
+        playbackIndex = 0
+        playbackSessionActive = true
+        activity.runOnUiThread { releasePlaybackPlayer() }
+        cancelRequested = false
+        call.resolve(JSObject().put("reciter", reciter.id).put("ayahsTotal", ayahs.size))
+
+        worker.execute {
+            try {
+                val files = ArrayList<File>(ayahs.size)
+                val indexBySurah = HashMap<Int, Map<Int, String>>()
+                ayahs.forEachIndexed { index, item ->
+                    if (playbackGeneration.get() != token) return@execute
+                    emitPlaybackState("preparing", index, ayahs.size, item)
+                    var file: File? = store.file(reciter.alQuranCloudSlug, item.surah, item.ayah)
+                        .takeIf { store.isValid(it) }
+                    var lastError: Exception? = null
+                    if (file == null) {
+                        val indexUrls = indexBySurah.getOrPut(item.surah) {
+                            runCatching { store.indexUrls(reciter.alQuranCloudSlug, item.surah) }.getOrNull().orEmpty()
+                        }
+                        repeat(2) {
+                            if (file == null && playbackGeneration.get() == token) {
+                                try {
+                                    file = store.ensureAyah(reciter.alQuranCloudSlug, item.surah, item.ayah, indexUrls)
+                                } catch (error: Exception) {
+                                    lastError = error
+                                }
+                            }
+                        }
+                    }
+                    if (playbackGeneration.get() != token) return@execute
+                    val ready = file ?: throw lastError ?: IllegalStateException("audio unavailable")
+                    files.add(ready)
+                    emitPlaybackState("preparing", index + 1, ayahs.size, item)
+                }
+                if (playbackGeneration.get() == token) {
+                    playbackFiles = files
+                    activity.runOnUiThread { startPlaybackFile(token) }
+                }
+            } catch (error: Exception) {
+                if (playbackGeneration.get() == token) {
+                    playbackSessionActive = false
+                    notifyPlaybackError(error.message ?: "audio unavailable")
+                }
+            } finally {
+                running.set(false)
+            }
+        }
+    }
+
+    @PluginMethod
+    fun pauseRecitation(call: PluginCall) {
+        val token = playbackGeneration.get()
+        activity.runOnUiThread {
+            if (playbackGeneration.get() != token) return@runOnUiThread
+            val current = playbackPlayer
+            if (current != null && runCatching { current.isPlaying }.getOrDefault(false)) {
+                runCatching { current.pause() }
+                emitPlaybackState("paused", playbackIndex + 1, playbackAyahs.size, playbackAyahs.getOrNull(playbackIndex))
+            }
+        }
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun resumeRecitation(call: PluginCall) {
+        val token = playbackGeneration.get()
+        activity.runOnUiThread {
+            if (playbackGeneration.get() != token) return@runOnUiThread
+            val current = playbackPlayer
+            if (current != null && playbackSessionActive) {
+                runCatching { current.start() }
+                    .onSuccess {
+                        if (runCatching { current.isPlaying }.getOrDefault(false)) {
+                            emitPlaybackState("playing", playbackIndex + 1, playbackAyahs.size, playbackAyahs.getOrNull(playbackIndex))
+                        }
+                    }
+                    .onFailure { failPlayback(token, it.message ?: "audio playback failed") }
+            }
+        }
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun stopRecitation(call: PluginCall) {
+        playbackGeneration.incrementAndGet()
+        activity.runOnUiThread {
+            releasePlaybackPlayer()
+            playbackFiles = emptyList()
+            playbackAyahs = emptyList()
+            playbackIndex = 0
+            playbackSessionActive = false
+            emitPlaybackState("stopped", 0, 0, null)
+        }
+        call.resolve()
+    }
+
+    private fun parsePlaybackAyahs(call: PluginCall): List<PlaybackAyah> {
+        val raw = call.data.optJSONArray("ayahs") ?: return emptyList()
+        if (raw.length() !in 1..MAX_PLAYBACK_AYAHS) return emptyList()
+        val parsed = ArrayList<PlaybackAyah>(raw.length())
+        for (index in 0 until raw.length()) {
+            val row = raw.optJSONObject(index) ?: return emptyList()
+            val surah = row.optInt("surah", 0)
+            val ayah = row.optInt("ayah", 0)
+            if (surah !in 1..114 || ayah !in 1..store.ayahCount(surah)) return emptyList()
+            parsed.add(PlaybackAyah(surah, ayah))
+        }
+        return parsed
+    }
+
+    private fun startPlaybackFile(token: Long) {
+        if (playbackGeneration.get() != token) return
+        val file = playbackFiles.getOrNull(playbackIndex)
+        val ayah = playbackAyahs.getOrNull(playbackIndex)
+        if (file == null || ayah == null) {
+            playbackSessionActive = false
+            releasePlaybackPlayer()
+            emitPlaybackState("complete", playbackAyahs.size, playbackAyahs.size, null)
+            return
+        }
+        releasePlaybackPlayer()
+        val next = MediaPlayer()
+        playbackPlayer = next
+        try {
+            next.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            next.setDataSource(file.absolutePath)
+            next.setOnPreparedListener { prepared ->
+                if (playbackGeneration.get() != token) {
+                    runCatching { prepared.release() }
+                    return@setOnPreparedListener
+                }
+                runCatching { prepared.start() }.onFailure {
+                    failPlayback(token, it.message ?: "audio playback failed")
+                }
+                if (runCatching { prepared.isPlaying }.getOrDefault(false)) {
+                    emitPlaybackState("playing", playbackIndex + 1, playbackAyahs.size, ayah)
+                }
+            }
+            next.setOnCompletionListener {
+                if (playbackGeneration.get() != token) return@setOnCompletionListener
+                releasePlaybackPlayer()
+                playbackIndex++
+                startPlaybackFile(token)
+            }
+            next.setOnErrorListener { _, _, _ ->
+                failPlayback(token, "audio playback failed")
+                true
+            }
+            emitPlaybackState("loading", playbackIndex + 1, playbackAyahs.size, ayah)
+            next.prepareAsync()
+        } catch (error: Exception) {
+            failPlayback(token, error.message ?: "audio playback failed")
+        }
+    }
+
+    private fun failPlayback(token: Long, message: String) {
+        if (playbackGeneration.get() != token) return
+        playbackSessionActive = false
+        releasePlaybackPlayer()
+        notifyPlaybackError(message)
+    }
+
+    private fun releasePlaybackPlayer() {
+        val current = playbackPlayer
+        playbackPlayer = null
+        if (current != null) {
+            runCatching { current.setOnPreparedListener(null) }
+            runCatching { current.setOnCompletionListener(null) }
+            runCatching { current.setOnErrorListener(null) }
+            runCatching { if (current.isPlaying) current.stop() }
+            runCatching { current.release() }
+        }
+    }
+
+    private fun emitPlaybackState(state: String, index: Int, total: Int, item: PlaybackAyah?) {
+        notifyListeners(
+            "readerPlaybackState",
+            JSObject()
+                .put("state", state)
+                .put("reciter", playbackReciterId)
+                .put("surah", item?.surah ?: 0)
+                .put("ayah", item?.ayah ?: 0)
+                .put("index", index)
+                .put("total", total)
+        )
+    }
+
+    private fun notifyPlaybackError(message: String) {
+        notifyListeners(
+            "readerPlaybackState",
+            JSObject().put("state", "error").put("reciter", playbackReciterId).put("message", message)
+        )
     }
 
     private fun parseSurahs(call: PluginCall): List<Int> {
@@ -263,5 +502,6 @@ class MontagePlugin : Plugin() {
     private companion object {
         const val TOTAL_AYAHS = 6236
         const val MAX_CONSECUTIVE_FAILURES = 8
+        const val MAX_PLAYBACK_AYAHS = 286
     }
 }

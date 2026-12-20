@@ -313,3 +313,23 @@ img,video,canvas,iframe{max-width:100%}
 .about-terms{padding-inline-start:22px;margin:6px 0}.about-terms li{font-size:13px;line-height:1.9;color:var(--tx2);margin-bottom:8px}
 .about-doc-links{margin-top:12px;font-size:12px;line-height:2}.about-doc-links a,.about-links a,.license-item a{color:var(--p);overflow-wrap:anywhere}
 #aboutMontageTerms{scroll-margin-top:64px}
+
+/* Reader recitation controls — shares the app palette and Montage audio store. */
+.reader-audio-open{display:flex;align-items:center;gap:5px;flex:0 0 auto;padding:8px 10px;border:1px solid rgba(255,255,255,.38);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:var(--uf);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.reader-audio-open:disabled{opacity:.55;cursor:not-allowed}
+.reader-ayah-audio{width:24px;height:24px;margin-inline-start:4px;border:0;border-radius:50%;background:var(--p);color:#fff;font:700 10px var(--uf);cursor:pointer;vertical-align:middle}
+.reader-ayah-audio:active,.reader-audio-control:active{transform:scale(.92)}
+.reader-audio-bar{display:flex;align-items:center;gap:8px;margin:8px 12px;padding:9px 11px;background:var(--bgc);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh)}
+.reader-audio-bar[hidden],.reader-audio-picker [hidden]{display:none!important}
+.reader-audio-info{min-width:0;flex:1}
+.reader-audio-status{font-size:12px;line-height:1.5;color:var(--tx2);overflow-wrap:anywhere}
+.reader-audio-progress{height:4px;margin-top:6px;background:var(--bd);border-radius:4px;overflow:hidden}
+.reader-audio-progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--p),var(--pl));transition:width .25s}
+.reader-audio-control{flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:var(--p);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.reader-audio-control:disabled{opacity:.45;cursor:not-allowed}
+.reader-audio-stop{background:#8b0000}
+.reader-audio-picker{display:flex;flex-direction:column;gap:12px;padding:4px 2px 16px}
+.reader-audio-picker label{display:flex;flex-direction:column;gap:6px;color:var(--tx2);font-size:13px;font-weight:600}
+.reader-audio-picker select,.reader-audio-picker input{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bgc);color:var(--tx);font:14px var(--uf);outline-color:var(--p)}
+.reader-audio-picker-note{padding:10px 12px;border-radius:10px;background:var(--bgs);color:var(--txm);font-size:11px;line-height:1.7}
+@media(max-width:360px){.reader-audio-open{padding:7px 8px;font-size:11px}.reader-title{font-size:17px}.reader-audio-bar{margin-inline:8px}}

@@ -124,6 +124,10 @@
         return await p.downloadAudio({reciter, surahs});
       } finally { try { await handle?.remove(); } catch (_) {} }
     },
+    async play(reciter, ayahs) { const p = this.plugin(); if (!p) throw new Error('not-android'); return p.playRecitation({reciter, ayahs}); },
+    async pause() { const p = this.plugin(); if (p) return p.pauseRecitation(); },
+    async resume() { const p = this.plugin(); if (p) return p.resumeRecitation(); },
+    async stop() { const p = this.plugin(); if (p) return p.stopRecitation(); },
     async cancel() { const p = this.plugin(); if (p) { try { await p.cancelAudioDownload(); } catch (_) {} } },
     async remove(reciter, surah) { const p = this.plugin(); if (!p) return {freedBytes: 0}; return p.deleteAudio(surah ? {reciter, surah} : {reciter}); }
   };
@@ -189,6 +193,8 @@
   };
   window.changeMontageLaunchReciter = id => { try { localStorage.setItem('mq_montage_audio_reciter', id); } catch (_) {} refreshLaunchAudioStatus(id); };
   window.openMontageFromApp = async function () {
+    const readerPage = el('readerPage');
+    if (readerPage?.classList.contains('active')) window.stopReaderAudioPlayback?.();
     if (Native.available()) {
       try { await Native.open({section: 'studio'}); return; }
       catch (_) { toast(tx().openFail); return; }

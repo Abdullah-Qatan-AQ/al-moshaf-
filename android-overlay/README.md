@@ -30,6 +30,8 @@ android-overlay/app/src/main/
 | `getReciters()` | — | `{reciters:[{id,name,nameEn,edition,…}]}` |
 | `audioStatus({reciter?})` | معرّف القارئ (اختياري) | `{ayahsHave, ayahsTotal, bytes, surahsComplete, surahs:{n:{have,total}}}` أو قائمة لكل القرّاء |
 | `downloadAudio({reciter, surahs})` | `surahs`: `'all'` أو مصفوفة أرقام | `{reciter, downloaded, skipped, failed, bytes, cancelled}` + الحدث `audioProgress` `{reciter, surah, surahsDone, surahsTotal, ayahsDone, ayahsTotal}` |
+| `playRecitation({reciter, ayahs})` | `ayahs`: مصفوفة `{surah, ayah}` (حتى 286 آية) | ينزّل الآيات المطلوبة الناقصة إلى `AudioStore` ثم يشغّلها بالتتابع؛ الحدث `readerPlaybackState` يبلّغ التجهيز والتشغيل والتوقف والإكمال والخطأ |
+| `pauseRecitation()` / `resumeRecitation()` / `stopRecitation()` | — | إيقاف مؤقت أو استئناف أو إيقاف تشغيل قارئ المصحف |
 | `cancelAudioDownload()` | — | يوقف التنزيل الجاري |
 | `deleteAudio({reciter, surah?})` | | `{freedBytes}` |
 
@@ -37,7 +39,7 @@ android-overlay/app/src/main/
 
 ## مصدر البيانات
 
-`data/AppDataSource.kt` يقرأ من المسار نفسه الذي يستخدمه قارئ المصحف: ملفات `filesDir/mushaf-data/` أولًا (نفس ترميز الأسماء في `app.js`)، ثم `raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data`، ثم jsDelivr. التلاوات في `filesDir/montage_audio/<edition>/<SSS>/<AAA>.mp3`.
+`data/AppDataSource.kt` يقرأ من المسار نفسه الذي يستخدمه قارئ المصحف: ملفات `filesDir/mushaf-data/` أولًا (نفس ترميز الأسماء في `app.js`)، ثم `raw.githubusercontent.com/Abdullah-Qatan-AQ/al-moshaf-data`، ثم jsDelivr. تلاوات القارئ ومونتاج في المخزن المشترك `filesDir/montage_audio/<edition>/<SSS>/<AAA>.mp3`.
 
 ## ملاحظات
 

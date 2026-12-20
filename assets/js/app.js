@@ -1455,6 +1455,7 @@ const activeRuqyahCatId = activeRuqyahCategory;
 currentLang = lang;
 document.documentElement.lang = lang;
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+window.QuranReaderAudio?.refreshLabels?.();
 localStorage.setItem('mq_language', lang);
 const sources = tafsirSourcesByLang[lang] || [];
 if (!sources.length) { currentTafsirSource = ''; localStorage.setItem('mq_tafsirSource', ''); }
@@ -1771,6 +1772,8 @@ if(loading) loading.style.display = 'flex';
 if(mushafPage) mushafPage.style.display = 'none';
 if(pageNav) pageNav.style.display = 'none';
 if(bookmarkBar) bookmarkBar.style.display = 'none';
+const readerAudioOpen = document.getElementById('readerAudioOpen');
+if (readerAudioOpen) readerAudioOpen.disabled = true;
 const surahsOnPage = getSurahsOnPage(p);
 const readerTitle = document.getElementById('readerTitle');
 if(readerTitle) readerTitle.textContent = surahsOnPage.map(s => t('surah_with_name') + getSurahName(s)).join(' • ') || 'القرآن الكريم';
@@ -1802,15 +1805,19 @@ localStorage.setItem('mq_lastRead', JSON.stringify(lastRead));
 renderLastReadCard();
 } else {
 if(loading) loading.innerHTML = `<div class="loading-text">${t('load_error')}</div><button onclick="openPage(${p})" style="margin-top:12px;padding:8px 20px;background:var(--p);color:#fff;border:none;border-radius:8px;cursor:pointer">${t('retry')}</button>`;
+if (readerAudioOpen) readerAudioOpen.disabled = false;
 }
 } catch(e) {
 if (loadToken !== pageLoadToken) return;
 console.error('Error loading page:', e);
 if(loading) loading.innerHTML = `<div class="loading-text">${t('load_fail')}</div><button onclick="openPage(${p})" style="margin-top:12px;padding:8px 20px;background:var(--p);color:#fff;border:none;border-radius:8px;cursor:pointer">${t('retry')}</button>`;
+if (readerAudioOpen) readerAudioOpen.disabled = false;
 }
 }
 
 function renderPage(pageData) {const ayahs = pageData.ayahs;
+window.__readerPageAyahs = ayahs.map(ayah => ({surah:Number(ayah.surah.number), ayah:Number(ayah.numberInSurah)}));
+window.__readerPageNumber = currentPage;
 const surahsOnPage = getSurahsOnPage(currentPage);
 const pageSurahTitle = document.getElementById('pageSurahTitle');
 if(pageSurahTitle) pageSurahTitle.textContent = surahsOnPage.map(s => getSurahName(s)).join(' - ');
@@ -1825,9 +1832,9 @@ ayahs.forEach((ayah, idx) => {
 	html += `<div class="basmala">${t('basmala')}</div>`;
 	}
 	const text = displayAyahText(ayah, currentLang, isLTR && readerShowsArabic);
-html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
-if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
-html += ` <span class="ayah-marker" dir="ltr" aria-label="${t('ayah')} ${ayah.numberInSurah}">﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾</span> `;
+	html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
+	if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
+	html += ` <span class="ayah-marker" dir="ltr" aria-label="${t('ayah')} ${ayah.numberInSurah}">﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾<button class="reader-ayah-audio" type="button" onclick="event.stopPropagation();openReaderAudioPicker(${Number(ayah.surah.number)},${Number(ayah.numberInSurah)})" aria-label="${currentLang === 'ar' ? 'استماع إلى الآية' : currentLang === 'id' ? 'Dengarkan ayat' : 'Listen to ayah'}">▶</button></span> `;
 });
 const ayahContent = document.getElementById('ayahContent');
 if(ayahContent) {
@@ -1852,6 +1859,8 @@ if(bookmarkPageNum) bookmarkPageNum.textContent = toArabicNum(currentPage);
 if(pageNumLabel) pageNumLabel.textContent = t('page_of');
 if(prevBtn) prevBtn.disabled = currentPage <= 1;
 if(nextBtn) nextBtn.disabled = currentPage >= 604;
+const readerAudioOpen = document.getElementById('readerAudioOpen');
+if (readerAudioOpen) readerAudioOpen.disabled = false;
 if(mushafPage) mushafPage.scrollTop = 0;
 preloadAdjacentPages();
 }
@@ -2431,6 +2440,8 @@ if (activeItem) activeItem.scrollIntoView({block:'nearest',inline:'nearest',beha
 
 function showPage(page) {
 activeRuqyahCategory = null;
+const readerPage = document.getElementById('readerPage');
+if (readerPage?.classList.contains('active')) window.stopReaderAudioPlayback?.();
 if (typeof pageLoadToken === 'number') pageLoadToken++;
 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
 const map = {

@@ -86,7 +86,8 @@
     if (listenerPromise) return listenerPromise;
     const plugin = native()?.plugin?.();
     if (!plugin?.addListener) return Promise.resolve(false);
-    listenerPromise = plugin.addListener('readerPlaybackState', updatePlaybackState)
+    listenerPromise = Promise.resolve()
+      .then(() => plugin.addListener('readerPlaybackState', updatePlaybackState))
       .then(() => true)
       .catch(() => { listenerPromise = null; return false; });
     return listenerPromise;

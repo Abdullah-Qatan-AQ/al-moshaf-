@@ -1831,10 +1831,10 @@ ayahs.forEach((ayah, idx) => {
 	if (currentLang === 'ar' && ayah.numberInSurah === 1 && ayah.surah.number !== 1 && ayah.surah.number !== 9) {
 	html += `<div class="basmala">${t('basmala')}</div>`;
 	}
-	const text = displayAyahText(ayah, currentLang, isLTR && readerShowsArabic);
-	html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
-	if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
-	html += ` <span class="ayah-marker" dir="ltr" aria-label="${t('ayah')} ${ayah.numberInSurah}">﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾<button class="reader-ayah-audio" type="button" onclick="event.stopPropagation();openReaderAudioPicker(${Number(ayah.surah.number)},${Number(ayah.numberInSurah)})" aria-label="${currentLang === 'ar' ? 'استماع إلى الآية' : currentLang === 'id' ? 'Dengarkan ayat' : 'Listen to ayah'}">▶</button></span> `;
+		const text = displayAyahText(ayah, currentLang, isLTR && readerShowsArabic);
+		html += `<span${isLTR?' class="ltr-text"':''} onclick="showAyahTafsir(${ayah.surah.number},${ayah.numberInSurah})" title="${t('open_tafsir')}" style="cursor:pointer">${escapeHtml(text)}</span>`;
+		if (ayah.sajdah) html += ` <span class="sajdah-tag">${t('sajdah')}</span>`;
+		html += ` <span class="ayah-marker" dir="ltr" aria-label="${t('ayah')} ${ayah.numberInSurah}">﴿<span class="ayah-num-inline">${ayah.numberInSurah}</span>﴾</span> `;
 });
 const ayahContent = document.getElementById('ayahContent');
 if(ayahContent) {

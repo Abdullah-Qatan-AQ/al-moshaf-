@@ -317,8 +317,7 @@ img,video,canvas,iframe{max-width:100%}
 /* Reader recitation controls — shares the app palette and Montage audio store. */
 .reader-audio-open{display:flex;align-items:center;gap:5px;flex:0 0 auto;padding:8px 10px;border:1px solid rgba(255,255,255,.38);border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-family:var(--uf);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
 .reader-audio-open:disabled{opacity:.55;cursor:not-allowed}
-.reader-ayah-audio{width:24px;height:24px;margin-inline-start:4px;border:0;border-radius:50%;background:var(--p);color:#fff;font:700 10px var(--uf);cursor:pointer;vertical-align:middle}
-.reader-ayah-audio:active,.reader-audio-control:active{transform:scale(.92)}
+.reader-audio-control:active{transform:scale(.92)}
 .reader-audio-bar{display:flex;align-items:center;gap:8px;margin:8px 12px;padding:9px 11px;background:var(--bgc);border:1px solid var(--bd);border-radius:12px;box-shadow:var(--sh)}
 .reader-audio-bar[hidden],.reader-audio-picker [hidden]{display:none!important}
 .reader-audio-info{min-width:0;flex:1}

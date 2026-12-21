@@ -30,7 +30,7 @@ android-overlay/app/src/main/
 | `getReciters()` | — | `{reciters:[{id,name,nameEn,edition,…}]}` |
 | `audioStatus({reciter?})` | معرّف القارئ (اختياري) | `{ayahsHave, ayahsTotal, bytes, surahsComplete, surahs:{n:{have,total}}}` أو قائمة لكل القرّاء |
 | `downloadAudio({reciter, surahs})` | `surahs`: `'all'` أو مصفوفة أرقام | `{reciter, downloaded, skipped, failed, bytes, cancelled}` + الحدث `audioProgress` `{reciter, surah, surahsDone, surahsTotal, ayahsDone, ayahsTotal}` |
-| `playRecitation({reciter, ayahs})` | `ayahs`: مصفوفة `{surah, ayah}` (حتى 286 آية) | ينزّل الآيات المطلوبة الناقصة إلى `AudioStore` ثم يشغّلها بالتتابع؛ الحدث `readerPlaybackState` يبلّغ التجهيز والتشغيل والتوقف والإكمال والخطأ |
+| `playRecitation({reciter, ayahs, repeatCount})` | `ayahs`: مصفوفة `{surah, ayah}` (حتى 286 آية)، و`repeatCount`: من 1 إلى 10، أو 0 للتكرار المستمر | ينزّل الآيات المطلوبة الناقصة إلى `AudioStore` ثم يشغّلها بالتتابع؛ الحدث `readerPlaybackState` يبلّغ التجهيز والتشغيل والدورة والتوقف والإكمال أو خطأ مفصل |
 | `pauseRecitation()` / `resumeRecitation()` / `stopRecitation()` | — | إيقاف مؤقت أو استئناف أو إيقاف تشغيل قارئ المصحف |
 | `cancelAudioDownload()` | — | يوقف التنزيل الجاري |
 | `deleteAudio({reciter, surah?})` | | `{freedBytes}` |

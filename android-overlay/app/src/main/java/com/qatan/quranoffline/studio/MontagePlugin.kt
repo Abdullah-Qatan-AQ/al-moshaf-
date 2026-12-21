@@ -34,6 +34,8 @@ class MontagePlugin : Plugin() {
     @Volatile private var playbackFiles: List<File> = emptyList()
     @Volatile private var playbackAyahs: List<PlaybackAyah> = emptyList()
     @Volatile private var playbackIndex = 0
+    @Volatile private var playbackCycle = 1
+    @Volatile private var playbackRepeatCount = 1
     @Volatile private var playbackReciterId = ""
     @Volatile private var playbackSessionActive = false
 
@@ -196,6 +198,11 @@ class MontagePlugin : Plugin() {
             call.reject("invalid ayah selection")
             return
         }
+        val repeatCount = call.getInt("repeatCount", 1) ?: 1
+        if (repeatCount !in 0..MAX_PLAYBACK_REPEATS) {
+            call.reject("invalid repeat count")
+            return
+        }
         if (!running.compareAndSet(false, true)) {
             call.reject("busy")
             return
@@ -206,6 +213,8 @@ class MontagePlugin : Plugin() {
         playbackAyahs = ayahs
         playbackFiles = emptyList()
         playbackIndex = 0
+        playbackCycle = 1
+        playbackRepeatCount = repeatCount
         playbackSessionActive = true
         activity.runOnUiThread { releasePlaybackPlayer() }
         cancelRequested = false
@@ -247,7 +256,7 @@ class MontagePlugin : Plugin() {
             } catch (error: Exception) {
                 if (playbackGeneration.get() == token) {
                     playbackSessionActive = false
-                    notifyPlaybackError(error.message ?: "audio unavailable")
+                    notifyPlaybackError(error)
                 }
             } finally {
                 running.set(false)
@@ -296,6 +305,8 @@ class MontagePlugin : Plugin() {
             playbackFiles = emptyList()
             playbackAyahs = emptyList()
             playbackIndex = 0
+            playbackCycle = 1
+            playbackRepeatCount = 1
             playbackSessionActive = false
             emitPlaybackState("stopped", 0, 0, null)
         }
@@ -353,6 +364,16 @@ class MontagePlugin : Plugin() {
                 if (playbackGeneration.get() != token) return@setOnCompletionListener
                 releasePlaybackPlayer()
                 playbackIndex++
+                if (playbackIndex >= playbackFiles.size) {
+                    if (playbackRepeatCount == 0 || playbackCycle < playbackRepeatCount) {
+                        playbackCycle++
+                        playbackIndex = 0
+                    } else {
+                        playbackSessionActive = false
+                        emitPlaybackState("complete", playbackAyahs.size, playbackAyahs.size, null)
+                        return@setOnCompletionListener
+                    }
+                }
                 startPlaybackFile(token)
             }
             next.setOnErrorListener { _, _, _ ->
@@ -370,7 +391,7 @@ class MontagePlugin : Plugin() {
         if (playbackGeneration.get() != token) return
         playbackSessionActive = false
         releasePlaybackPlayer()
-        notifyPlaybackError(message)
+        notifyPlaybackError(IllegalStateException(message), "playback")
     }
 
     private fun releasePlaybackPlayer() {
@@ -395,13 +416,26 @@ class MontagePlugin : Plugin() {
                 .put("ayah", item?.ayah ?: 0)
                 .put("index", index)
                 .put("total", total)
+                .put("cycle", playbackCycle)
+                .put("repeatCount", playbackRepeatCount)
         )
     }
 
-    private fun notifyPlaybackError(message: String) {
+    private fun notifyPlaybackError(error: Throwable, codeOverride: String? = null) {
+        val message = error.message ?: "audio unavailable"
+        val code = codeOverride ?: when {
+            message == "busy" -> "busy"
+            error is java.io.IOException -> "network"
+            message.startsWith("HTTP", ignoreCase = true) -> "download"
+            else -> "download"
+        }
         notifyListeners(
             "readerPlaybackState",
-            JSObject().put("state", "error").put("reciter", playbackReciterId).put("message", message)
+            JSObject()
+                .put("state", "error")
+                .put("reciter", playbackReciterId)
+                .put("code", code)
+                .put("message", message)
         )
     }
 
@@ -503,5 +537,6 @@ class MontagePlugin : Plugin() {
         const val TOTAL_AYAHS = 6236
         const val MAX_CONSECUTIVE_FAILURES = 8
         const val MAX_PLAYBACK_AYAHS = 286
+        const val MAX_PLAYBACK_REPEATS = 10
     }
 }

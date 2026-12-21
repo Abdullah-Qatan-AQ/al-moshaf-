@@ -124,7 +124,7 @@
         return await p.downloadAudio({reciter, surahs});
       } finally { try { await handle?.remove(); } catch (_) {} }
     },
-    async play(reciter, ayahs) { const p = this.plugin(); if (!p) throw new Error('not-android'); return p.playRecitation({reciter, ayahs}); },
+    async play(reciter, ayahs, repeatCount = 1) { const p = this.plugin(); if (!p) throw new Error('not-android'); return p.playRecitation({reciter, ayahs, repeatCount}); },
     async pause() { const p = this.plugin(); if (p) return p.pauseRecitation(); },
     async resume() { const p = this.plugin(); if (p) return p.resumeRecitation(); },
     async stop() { const p = this.plugin(); if (p) return p.stopRecitation(); },
